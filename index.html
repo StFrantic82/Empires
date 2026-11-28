@@ -1092,7 +1092,7 @@ function gameHTML() {
       </section>
     </div>
     <aside style="display:grid;gap:14px">
-      <section class="panel"><h2>Votre mandala</h2><div class="city">${p.grid.map((c, i) => cellHTML(p, c, i, my)).join('')}</div><p class="note" style="margin-bottom:0">Chaque nouvelle œuvre touche une œuvre déjà accomplie.</p></section>
+      <section class="panel"><h2>Votre mandala</h2><div class="city">${p.grid.map((c, i) => cellHTML(p, c, i, my)).join('')}</div><p class="note" style="margin-bottom:0">1ʳᵉ œuvre dans la colonne de gauche, puis chaque œuvre touche une œuvre par un côté.</p></section>
       <section class="panel"><h2>Joueurs</h2><div class="opp">${opps}</div></section>
       <section class="panel"><h2>Journal</h2><div class="log">${G.log.slice().reverse().map(l => `<div>${esc(l)}</div>`).join('')}</div></section>
     </aside>
@@ -1241,7 +1241,7 @@ const TUTO = [
   { t: 'À vous : déposez une offrande', s: '#tGuilds', act: true, p: 'Cliquez sur une des offrandes. Pour commencer, la Vie ou l’Enseignement sont de bons choix.', until: () => meTurn() && G.mainDone },
   { t: 'Les œuvres', s: '#tMarket1', p: 'Le chiffre dans la flamme {cout}, en haut à gauche d’une carte, est son coût : additionnez les niveaux des âmes que vous y consacrez. Une fois l’œuvre accomplie, ces âmes meurent et renaissent au niveau 0. Les cartes encadrées en vert sont réalisables.' },
   { t: 'À vous : accomplissez une œuvre', s: '#tMarket1', act: true, p: 'Cliquez sur une carte encadrée en vert, puis sur une case de votre mandala. Si rien n’est réalisable, cliquez sur « Tournez votre roue » dans le panneau d’action.', until: () => meTurn() && G.mainDone && !canBuildNow() },
-  { t: 'Votre mandala', s: '.city', p: 'Une grille de 3 × 3 : chaque nouvelle œuvre touche une œuvre déjà accomplie. En bas d’une carte : les tags qu’elle apporte ({P} Prospérité, {M} Dévotion, {S} Connaissance, {C} Arts) et ses points {pv}. Passez la souris sur une œuvre pour revoir ses effets.' },
+  { t: 'Votre mandala', s: '.city', p: 'Une grille de 3 × 3 : la première œuvre se pose dans la colonne de gauche, chaque suivante touche par un côté une œuvre déjà accomplie. En bas d’une carte : les tags qu’elle apporte ({P} Prospérité, {M} Dévotion, {S} Connaissance, {C} Arts) et ses points {pv}. Passez la souris sur une œuvre pour revoir ses effets.' },
   { t: 'À vous : terminez votre tour', s: '#endTurn', act: true, p: 'Cliquez sur « Fin du tour ». Le bot jouera ensuite.', until: () => !G || G.cur !== 0 },
   { t: 'Le bot joue…', act: true, p: 'Le journal, à droite, raconte ce qu’il fait.', until: () => meTurn() && !G.mainDone && !G.pending },
   { t: 'L’Éveil', s: '#tWheel', p: 'Une âme qui dépasse le niveau 5 atteint l’Éveil {eveil} : elle rejoint aussitôt un Sanctuaire {sanct} de votre choix, où elle marque des points. Vous avez 12 âmes à votre couleur, pas une de plus.' },
@@ -1657,7 +1657,7 @@ function rulesFigs() {
     ages: ruleFig(`<div class="rrow">${['br', 'ag', 'or'].map(k => `<b class="zone age" style="background:${AGES[k].bg};font-size:14px;padding:4px 10px"><img src="img/${AGES[k].img}" alt="" style="width:18px;height:18px">${AGES[k].label}</b>`).join('')}</div>`),
     wheel: ruleFig(`<div class="rrow"><div style="width:220px">${wheelSVG(mid, WOOD, {})}</div><div style="display:flex;align-items:center;gap:8px;font-size:15px"><img src="img/eveil.svg" alt="" style="width:34px"> → <img src="img/sanctuaire.svg" alt="" style="width:30px"></div></div>`, 'Quand la roue tourne, chaque âme gagne un niveau. Celle qui dépasse le niveau 5 atteint l’Éveil et rejoint aussitôt un Sanctuaire.'),
     mandala: ruleFig(`<div class="rmand">${[0, 1, 0, 1, 1, 1, 0, 1, 0].map((v, i) => v ? `<div class="on">${art(E.CARDS[(i * 7) % E.CARDS.length], 38)}</div>` : '<div></div>').join('')}</div>`, 'Le mandala : chaque nouvelle œuvre touche une œuvre déjà accomplie.'),
-    wonder: ruleFig(`<div style="width:260px;margin:auto">${wonderPreviewHTML(W)}</div>`, 'Un Sanctuaire : trois places, la première vaut le plus.'),
+    wonder: ruleFig(`<div style="width:260px;margin:auto">${wonderPreviewHTML(W)}</div>`, 'Un Sanctuaire : trois places, la première vaut le plus. Une seule âme par joueur.'),
   };
 }
 // Ajoute l'icône devant chaque élément du jeu cité dans les règles (une fois par paragraphe), hors figures et tableaux
@@ -1738,14 +1738,14 @@ function rulesHTML() {
   <li><strong>Œuvre de sage</strong> (cadre doré) : au moins une âme ancienne. La plupart sont aussi des Sacrifices : l’âme ancienne quitte le cycle.</li></ul>
   <p>Le reste du coût se complète normalement. Avec 2 Karma, on peut ignorer l’âge exigé (un seul élément de prérequis ignoré par œuvre). Une âme ancienne est donc tiraillée : accomplir une œuvre de sage, ou atteindre l’Éveil.</p>
   <h3>Le mandala</h3>
-  <p>Une grille de 3 × 3. La première œuvre se place n’importe où, les suivantes à côté d’une œuvre déjà accomplie. Le placement compte : certaines œuvres marquent selon leur ligne, leur colonne, leurs voisines ou leur position dans un coin, et « Débattre des écritures » redéclenche l’effet immédiat de ses voisines.</p>
+  <p>Une grille de 3 × 3. La première œuvre se place dans la <strong>colonne de gauche</strong> ; les suivantes touchent par un côté (orthogonalement) une œuvre déjà accomplie. Le placement compte : certaines œuvres marquent selon leur ligne, leur colonne, leurs voisines ou leur position dans un coin, et « Débattre des écritures » redéclenche l’effet immédiat de ses voisines.</p>
   ${F.mandala}
   <h3>La roue et l’Éveil</h3>
   <p><strong>Un cycle continu.</strong> Une âme qui entre sur votre roue y reste. « Tournez votre roue » fait avancer toutes vos âmes d’une case. Une âme qui dépasse le niveau 5 atteint l’<strong>Éveil</strong> : elle <strong>rejoint aussitôt le Sanctuaire</strong> de votre choix (première place libre) et y reste ; elle sert de marqueur. Si toutes les places sont prises, elle retourne dans votre réserve. Les âmes des œuvres Sacrifice retournent aussi dans votre réserve.</p>
   <p>Le Joker compte comme le type manquant pour « 1 tag de chaque type », et comme un type de plus pour « tags différents ».</p>
   ${F.wheel}
   <h3>Sanctuaires et fin de partie</h3>
-  <p>Chaque Sanctuaire a 3 places de valeur décroissante ; leurs points sont comptés <strong>en fin de partie</strong>, avec vos tags à ce moment-là : on ne marque aucun PV pendant la partie, tout se calcule à la fin sur le carnet de score. Un joueur peut avoir plusieurs âmes sur le même Sanctuaire. La fin est déclenchée quand il y a <strong>3 âmes par joueur + 2</strong> sur les Sanctuaires (8 à 2 joueurs, 11 à 3, 14 à 4), ou quand un mandala compte 9 œuvres. Elle l’est aussi si les offrandes ou la pioche de niveau 1 sont épuisées. On termine alors le tour de table. Égalité : le plus d’âmes sur la roue.</p>
+  <p>Chaque Sanctuaire a 3 places de valeur décroissante ; leurs points sont comptés <strong>en fin de partie</strong>, avec vos tags à ce moment-là : on ne marque aucun PV pendant la partie, tout se calcule à la fin sur le carnet de score. <strong>Une seule âme par joueur et par Sanctuaire</strong> : si tous les Sanctuaires libres portent déjà une de vos âmes, l’âme éveillée retourne dans votre réserve. La fin est déclenchée quand il y a <strong>3 âmes par joueur + 2</strong> sur les Sanctuaires (8 à 2 joueurs, 11 à 3, 14 à 4), ou quand un mandala compte 9 œuvres. Elle l’est aussi si les offrandes ou la pioche de niveau 1 sont épuisées. On termine alors le tour de table. Égalité : le plus d’âmes sur la roue.</p>
   ${F.wonder}
 <div class="devnote">
   <h3>Équilibrage</h3>

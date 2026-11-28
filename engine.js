@@ -165,6 +165,7 @@ const DEFAULT_OPTS = {
   guildThenBuild: false,         // après une action de guilde, on peut aussi construire dans le même tour
   turnOnBuild: false,            // construire fait aussi tourner la roue d'un cran
   wonderMode: 'track',           // 'auto' : chaque retraite pose un marqueur ; 'track' : un marqueur toutes les N retraites ; 'consecrate' : action volontaire
+  oneEach: true,                 // une seule âme par joueur et par Sanctuaire
   retireStep: 1,                 // une âme qui dépasse le niveau 5 rejoint directement un Sanctuaire                 // N pour 'track'
   supply: 'cycle',               // 'cycle' : un ouvrier dépensé ou parti à la retraite revient au niveau 0 de sa roue ; 'general' : il part dans la réserve générale
   recruitCap: 0,                 // > 0 : on ne peut gagner un ouvrier que si la case 0 en contient moins que ce nombre             // 'general' : ouvriers dépensés ou partis à la retraite vont à la réserve générale ; débloquer en reprend
@@ -416,7 +417,7 @@ function legalCells(G, pi, card, bypass) {
   const any = g.some(Boolean);
   for (let i = 0; i < 9; i++) {
     if (g[i]) { if (card.lvl === 2 && BY_ID[g[i].id].perm && BY_ID[g[i].id].perm.crane) out.push(i); continue; }
-    if (!any) { out.push(i); continue; }
+    if (!any) { if (colOf(i) === 0) out.push(i); continue; } // la première œuvre se pose dans la colonne de gauche
     const r = rowOf(i), c = colOf(i);
     const adj = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(([a, b]) => a >= 0 && a < 3 && b >= 0 && b < 3 && g[a * 3 + b]);
     if (adj) out.push(i);
@@ -522,7 +523,7 @@ function run(G) {
         break;
       }
       case 'eject': {
-        const free = G.wonders.map((w, i) => i).filter(i => G.wonders[i].slots.length < 3);
+        const free = G.wonders.map((w, i) => i).filter(i => G.wonders[i].slots.length < 3 && !(G.opts.oneEach && G.wonders[i].slots.includes(pi))); // oneEach : une seule âme par joueur et par Sanctuaire
         p.st.ejected++;
         if (G.opts.wonderMode && G.opts.wonderMode !== 'auto' && !op.marker) {
           if (G.opts.wonderMode === 'track') {
