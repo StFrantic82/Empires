@@ -65,42 +65,42 @@ const CARDS = [
   // Cadre bronze : payables uniquement avec des ouvriers de niveau 1 ou 2
   { id: 'a56', lvl: 1, f: 'br', name: 'Laver le linge au fleuve', t: { P: 1 }, v: 3, c: [1, 2], pv: 2, imm: [{ op: 'gain', n: 2, lvl: 1, free: true }], d: D.A },
   { id: 'a57', lvl: 1, f: 'br', name: 'Exercer les novices', t: { M: 1 }, v: 4, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 3, by: 1 }], d: D.C },
-  { id: 'b3', lvl: 2, g: 'eru', req: { tags: { S: 1 } }, f: 'ag', name: 'Débattre des écritures', t: { S: 1 }, c: [1, 2], pv: 3, imm: [{ op: 'adjImm' }], d: [{ op: 'progress', n: 3, by: 1 }] },
-  { id: 'b4', lvl: 2, g: 'art', gd: true, name: 'Peindre les fresques', t: { C: 1 }, c: [1, 2, 2], pv: 3, end: { perTag: ['C'], pts: 1 }, d: [{ op: 'vp', n: 2 }] },
-  { id: 'b5', lvl: 2, g: 'mar', req: { tags: { P: 1 } }, name: 'Commercer au port', t: { P: 1 }, end: { guildEach: 2 }, c: [1, 2], pv: 3, perm: { on: 'discard', g: 'mar', ops: [{ op: 'gain', n: 1, lvl: 1 }] }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
-  { id: 'b6', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, name: 'Fonder un ordre', t: { M: 1 }, c: [1, 2], pv: 5, perm: { on: 'build', tag: 'M', ops: [{ op: 'gain', n: 1, lvl: 2, free: true }] }, d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
-  { id: 'b7', lvl: 2, g: 'voy', req: { tags: { S: 1 } }, name: 'Calculer le cours des astres', t: { S: 1 }, v: 3, c: [2, 2], pv: 4, perm: { keep5: true }, d: [{ op: 'turn', n: 2 }] },
-  { id: 'b8', lvl: 2, g: 'art', req: { tags: { P: 1 } }, name: 'Irriguer la vallée', t: { P: 1 }, v: 2, c: [1, 1], pv: 2, end: { row: 'P', pts: 2 }, d: [{ op: 'vp', n: 2 }] },
-  { id: 'b10', lvl: 2, g: 'eru', req: { tags: { P: 1, S: 1 } }, f: 'ag', name: 'Soigner les malades', t: { P: 1, S: 1 }, c: [2, 2], pv: 3, imm: [{ op: 'takeGuild' }, { op: 'turn', n: 1 }], d: [{ op: 'turn', n: 2 }] },
-  { id: 'b11', lvl: 2, g: 'art', req: { tags: { P: 1, C: 1 } }, f: 'ag', name: 'Ouvrir les bains publics', t: { P: 1, C: 1 }, v: 4, c: [3, 3], pv: 3, end: { perWheel: 0.5 }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
-  { id: 'b12', lvl: 2, g: 'mar', req: { tags: { M: 1, S: 1 } }, name: 'Instruire les moines', t: { M: 1, S: 1 }, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 2, by: 2 }], d: [{ op: 'progress', n: 3, by: 1 }] },
-  { id: 'b13', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'ag', name: 'Célébrer les éveillés', t: { M: 1, C: 1 }, c: [2, 2], pv: 5, imm: [{ op: 'gain', n: { c: 'wondW' }, lvl: 3, free: true }], d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
-  { id: 'b14', lvl: 2, g: 'voy', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Fonder la bibliothèque', t: { S: 1, C: 1 }, v: 6, c: [2, 2], pv: 2, end: { perTag: ['S', 'C'], pts: 1 }, d: [{ op: 'vp', n: 2 }] },
-  { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'or', sx: true, name: 'Ériger le grand stupa', t: { M: 3 }, c: [3, 3], pv: 6, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
-  { id: 'b17', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'or', sx: true, name: 'Fonder l’université', t: { S: 3 }, v: 7, c: [3, 3], pv: 4, perm: { discount: 1 }, d: [{ op: 'turn', n: 2 }, { op: 'progress', n: 1, by: 1 }] },
-  { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, c: [3, 4], pv: 8, d: [{ op: 'vp', n: 3 }] },
-  { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: { P: 1, M: 1, S: 1, C: 1 }, c: [1, 2, 3], pv: 6, d: [{ op: 'turn', n: 2 }] },
-  { id: 'b21', lvl: 2, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, c: [1, 1, 2], pv: 3, imm: [{ op: 'gain', n: 1, lvl: 5 }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
-  { id: 'b23', lvl: 2, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { J: 1 }, v: 8, c: [2, 2, 3], pv: 2, end: { lines: 2 }, d: [{ op: 'vp', n: 2 }] },
+  { id: 'b3', lvl: 2, g: 'eru', req: { tags: { S: 1 } }, f: 'ag', name: 'Débattre des écritures', t: { S: 1 }, v: 6, c: [1, 2], pv: 5, imm: [{ op: 'adjImm' }], d: [{ op: 'progress', n: 3, by: 1 }] },
+  { id: 'b4', lvl: 2, req: { tags: { C: 1 } }, g: 'art', gd: true, name: 'Peindre les fresques', t: { C: 1 }, v: 6, c: [1, 2, 2], pv: 4, end: { perTag: ['C'], pts: 1 }, d: [{ op: 'vp', n: 2 }] },
+  { id: 'b5', lvl: 2, g: 'mar', req: { tags: { P: 1 } }, f: 'ag', name: 'Commercer au port', t: { P: 1 }, end: { guildEach: 2 }, v: 6, c: [1, 2], pv: 5, perm: { on: 'discard', g: 'mar', ops: [{ op: 'gain', n: 1, lvl: 1 }] }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
+  { id: 'b6', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Fonder un ordre', t: { M: 1 }, v: 6, c: [1, 2], pv: 7, perm: { on: 'build', tag: 'M', ops: [{ op: 'gain', n: 1, lvl: 2, free: true }] }, d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b7', lvl: 2, g: 'voy', req: { tags: { S: 1 } }, f: 'ag', name: 'Calculer le cours des astres', t: { S: 1 }, v: 6, c: [2, 2], pv: 6, perm: { keep5: true }, d: [{ op: 'turn', n: 2 }] },
+  { id: 'b8', lvl: 2, g: 'art', req: { tags: { P: 1 } }, f: 'ag', name: 'Irriguer la vallée', t: { P: 1 }, v: 6, c: [1, 1], pv: 4, end: { row: 'P', pts: 2 }, d: [{ op: 'vp', n: 2 }] },
+  { id: 'b10', lvl: 2, g: 'eru', req: { tags: { P: 1, S: 1 } }, f: 'ag', name: 'Soigner les malades', t: { P: 1, S: 1 }, v: 6, c: [2, 2], pv: 4, imm: [{ op: 'takeGuild' }, { op: 'turn', n: 1 }], d: [{ op: 'turn', n: 2 }] },
+  { id: 'b11', lvl: 2, g: 'art', req: { tags: { P: 1, C: 1 } }, f: 'ag', name: 'Ouvrir les bains publics', t: { P: 1, C: 1 }, v: 6, c: [3, 3], pv: 4, end: { perWheel: 0.5 }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
+  { id: 'b12', lvl: 2, g: 'mar', req: { tags: { M: 1, S: 1 } }, f: 'ag', name: 'Instruire les moines', t: { M: 1, S: 1 }, v: 6, c: [2, 2], pv: 4, imm: [{ op: 'progress', n: 2, by: 2 }], d: [{ op: 'progress', n: 3, by: 1 }] },
+  { id: 'b13', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'ag', name: 'Célébrer les éveillés', t: { M: 1, C: 1 }, v: 6, c: [2, 2], pv: 6, imm: [{ op: 'gain', n: { c: 'wondW' }, lvl: 3, free: true }], d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b14', lvl: 2, g: 'voy', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Fonder la bibliothèque', t: { S: 1, C: 1 }, v: 7, c: [2, 2], pv: 3, end: { perTag: ['S', 'C'], pts: 1 }, d: [{ op: 'vp', n: 2 }] },
+  { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'or', sx: true, name: 'Ériger le grand stupa', t: { M: 3 }, v: 7, c: [3, 3], pv: 7, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b17', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'or', sx: true, name: 'Fonder l’université', t: { S: 3 }, v: 8, c: [3, 3], pv: 5, perm: { discount: 1 }, d: [{ op: 'turn', n: 2 }, { op: 'progress', n: 1, by: 1 }] },
+  { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 8, c: [3, 4], pv: 9, d: [{ op: 'vp', n: 3 }] },
+  { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: { P: 1, M: 1, S: 1, C: 1 }, v: 7, c: [1, 2, 3], pv: 7, d: [{ op: 'turn', n: 2 }] },
+  { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, c: [1, 1, 2], pv: 4, imm: [{ op: 'gain', n: 1, lvl: 5 }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
+  { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { J: 1 }, v: 9, c: [2, 2, 3], pv: 3, end: { lines: 2 }, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
-  { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, c: [2, 3], pv: 1, end: { atLvl: 3, pts: 1 }, d: D.A },
-  { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, name: 'Former les maîtres', t: { S: 1 }, v: 3, c: [2, 2], pv: 4, perm: { on: 'build', tag: 'S', ops: [{ op: 'progress', n: 1, by: 1 }] }, d: D.A },
-  { id: 'b31', lvl: 2, g: 'mar', f: 'or', sx: true, req: { wonder: 1 }, name: 'Convoquer le concile', t: { M: 1, S: 1 }, c: [3, 5], pv: 6, imm: [{ op: 'guildAct', g: 'max', times: 2 }], d: D.A },
-  { id: 'b32', lvl: 2, g: 'eru', req: { tags: { P: 1 } }, name: 'Purifier les eaux', t: { P: 1 }, v: 6, c: [2, 2], pv: 1, end: { guild: 'art', pts: 1 }, imm: [{ op: 'progress', n: 3, by: 1 }], d: D.A },
-  { id: 'b33', lvl: 2, g: 'mar', f: 'ag', req: { tags: { M: 1 } }, name: 'Honorer les sages', t: { M: 1 }, c: [2, 3], pv: 3, end: { atLvl: 5, pts: 2 }, d: D.A },
-  { id: 'b38', lvl: 2, g: 'eru', f: 'or', sx: true, req: { tags: { P: 2 } }, name: 'Fonder la banque du temple', t: { P: 1 }, v: 6, c: [3, 5], pv: 5, imm: [{ op: 'plan', n: 3 }], end: { perPlans: 1 }, d: D.A },
-  { id: 'b44', lvl: 2, g: 'eru', f: 'or', sx: true, req: { wonder: 1 }, name: 'Bâtir la porte des éveillés', t: { M: 1 }, c: [3, 5], pv: 4, end: { markers: 1 }, d: D.A },
-  { id: 'b45', lvl: 2, g: 'mar', req: { tags: { S: 1 } }, name: 'Consulter l’oracle', t: { S: 1 }, v: 6, c: [3, 3], pv: 1, imm: [{ op: 'choice', options: [[{ op: 'turn', n: 2 }], [{ op: 'progress', n: 2, by: 2 }]] }], d: D.A },
-  { id: 'b49', lvl: 2, g: 'eru', req: { wonder: 1 }, name: 'Accueillir les sages', t: { P: 1 }, c: [2, 3], pv: 3, perm: { retireLvl: 2 }, d: D.A },
-  { id: 'b50', lvl: 2, g: 'mar', f: 'ag', req: { tags: { M: 1 } }, name: 'Guider vers l’Éveil', t: { M: 1 }, v: 3, c: [2, 2], pv: 2, imm: [{ op: 'zone', n: 1, min: 3 }], d: D.A },
+  { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 6, c: [2, 3], pv: 2, end: { atLvl: 3, pts: 1 }, d: D.A },
+  { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, f: 'ag', name: 'Former les maîtres', t: { S: 1 }, v: 6, c: [2, 2], pv: 6, perm: { on: 'build', tag: 'S', ops: [{ op: 'progress', n: 1, by: 1 }] }, d: D.A },
+  { id: 'b31', lvl: 2, g: 'mar', f: 'or', sx: true, req: { wonder: 1 }, name: 'Convoquer le concile', t: { M: 1, S: 1 }, v: 9, c: [3, 5], pv: 7, imm: [{ op: 'guildAct', g: 'max', times: 2 }], d: D.A },
+  { id: 'b32', lvl: 2, g: 'eru', req: { tags: { P: 1 } }, f: 'ag', name: 'Purifier les eaux', t: { P: 1 }, v: 7, c: [2, 2], pv: 2, end: { guild: 'art', pts: 1 }, imm: [{ op: 'progress', n: 3, by: 1 }], d: D.A },
+  { id: 'b33', lvl: 2, g: 'mar', f: 'ag', req: { tags: { M: 1 } }, name: 'Honorer les sages', t: { M: 1 }, v: 6, c: [2, 3], pv: 4, end: { atLvl: 5, pts: 2 }, d: D.A },
+  { id: 'b38', lvl: 2, g: 'eru', f: 'or', sx: true, req: { tags: { P: 2 } }, name: 'Fonder la banque du temple', t: { P: 1 }, v: 7, c: [3, 5], pv: 6, imm: [{ op: 'plan', n: 3 }], end: { perPlans: 1 }, d: D.A },
+  { id: 'b44', lvl: 2, g: 'eru', f: 'or', sx: true, req: { wonder: 1 }, name: 'Bâtir la porte des éveillés', t: { M: 1 }, v: 9, c: [3, 5], pv: 5, end: { markers: 1 }, d: D.A },
+  { id: 'b45', lvl: 2, g: 'mar', req: { tags: { S: 1 } }, f: 'ag', name: 'Consulter l’oracle', t: { S: 1 }, v: 7, c: [3, 3], pv: 2, imm: [{ op: 'choice', options: [[{ op: 'turn', n: 2 }], [{ op: 'progress', n: 2, by: 2 }]] }], d: D.A },
+  { id: 'b49', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'ag', name: 'Accueillir les sages', t: { P: 1 }, v: 6, c: [2, 3], pv: 4, perm: { retireLvl: 2 }, d: D.A },
+  { id: 'b50', lvl: 2, g: 'mar', f: 'ag', req: { tags: { M: 1 } }, name: 'Guider vers l’Éveil', t: { M: 1 }, v: 6, c: [2, 2], pv: 4, imm: [{ op: 'zone', n: 1, min: 3 }], d: D.A },
   // Bâtiments de placement et de guilde
   { id: 'a51', lvl: 1, name: 'Animer la place', t: { C: 1 }, c: [1, 2], pv: 1, end: { adjAny: 1 } },
   { id: 'a52', lvl: 1, name: 'Stocker les récoltes', t: { P: 1 }, c: [1, 1], pv: 1, end: { adjTag: 'P', pts: 2 } },
   { id: 'a53', lvl: 1, name: 'Planter une borne', t: {}, c: [1], pv: 1, end: { corner: 4 } },
   { id: 'a55', lvl: 1, name: 'Sonner le tambour', t: { M: 1 }, c: [1, 2], pv: 2, end: { adjTag: 'M', pts: 2 } },
-  { id: 'b51', lvl: 2, req: { tags: { C: 1 } }, name: 'Ouvrir la grand-place', t: { C: 1 }, v: 5, c: [2, 4], pv: 1, end: { adjAny: 2 } },
-  { id: 'b55', lvl: 2, req: { tags: { C: 1 } }, name: 'Aménager le jardin d’angle', t: { C: 1 }, c: [2, 2], pv: 2, end: { corner: 4 } },
-  { id: 'b56', lvl: 2, f: 'br', req: { tags: { P: 1 } }, name: 'Peupler les faubourgs', t: { P: 1 }, v: 4, c: [2, 2, 2], pv: 3, end: { bronze: 1 }, d: D.A },
+  { id: 'b51', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Ouvrir la grand-place', t: { C: 1 }, v: 6, c: [2, 4], pv: 2, end: { adjAny: 2 } },
+  { id: 'b55', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Aménager le jardin d’angle', t: { C: 1 }, v: 6, c: [2, 2], pv: 3, end: { corner: 4 } },
+  { id: 'b56', lvl: 2, f: 'br', req: { tags: { P: 1 } }, name: 'Peupler les faubourgs', t: { P: 1 }, v: 6, c: [2, 2, 2], pv: 4, end: { bronze: 1 }, d: D.A },
 ];
 // Les bâtiments ne sont plus des cartes de guilde : ils ne gardent un symbole de guilde que s'ils ont une réduction de guilde
 for (const c of CARDS) { if (!c.gd) delete c.g; delete c.d; }
@@ -325,7 +325,7 @@ function bypassPlan(G, pi, card, cell, mode) {
   if (!legalCells(G, pi, card, true).includes(cell)) return null;
   for (const ageIg of card.f ? [false, true] : [false]) {
     const cost = (miss + (ageIg ? 1 : 0)) * BYPASS_COST;
-    if (!cost || (p.plans || 0) < cost) continue;
+    if (!cost || miss + (ageIg ? 1 : 0) > 1 || (p.plans || 0) < cost) continue; // un seul élément ignoré par œuvre
     p.plans -= cost;
     const pay = autoPay(p.wheel, effectiveCost(G, pi, card, cell, false, ageIg), mode || 'exact', ageIg ? 0 : frameMin(G, card));
     p.plans += cost;
