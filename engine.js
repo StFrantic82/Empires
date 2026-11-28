@@ -57,23 +57,23 @@ const CARDS = [
   { id: 'a50', lvl: 1, g: 'voy', name: 'Accueillir un moine errant', t: { J: 1 }, v: 3, c: [1, 1], pv: 1, imm: [{ op: 'takeGuild' }], d: D.A },
   // Niveau 2
   // Cadre bronze : payables uniquement avec des ouvriers de niveau 1 ou 2
-  { id: 'a56', lvl: 1, f: 'br', name: 'Laver le linge au fleuve', t: { P: 1 }, v: 4, c: [1, 2], pv: 2, imm: [{ op: 'gain', n: 2, lvl: 1, free: true }], d: D.A },
-  { id: 'a57', lvl: 1, f: 'br', name: 'Exercer les novices', t: { M: 1 }, v: 5, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 3, by: 1 }], d: D.C },
-  { id: 'b60', lvl: 2, req: { tags: { M: 1 } }, f: 'ag', name: 'Sculpter le grand Bouddha', t: { C: 1 }, v: 7, c: [3, 4], pv: 7 },
+  { id: 'a56', lvl: 1, f: 'br', fn: 2, name: 'Laver le linge au fleuve', t: { P: 1 }, v: 4, c: [1, 2], pv: 2, imm: [{ op: 'gain', n: 2, lvl: 1, free: true }], d: D.A },
+  { id: 'a57', lvl: 1, f: 'br', fn: 3, name: 'Exercer les novices', t: { M: 1 }, v: 5, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 3, by: 1 }], d: D.C },
+  { id: 'b60', lvl: 2, req: { tags: { M: 1 } }, f: 'ag', fn: 2, name: 'Sculpter le grand Bouddha', t: { C: 1 }, v: 7, c: [3, 4], pv: 7 },
   { id: 'b3', lvl: 2, g: 'eru', req: { tags: { S: 1 } }, f: 'ag', name: 'Débattre des écritures', t: { S: 1 }, v: 6, c: [1, 2], pv: 4, imm: [{ op: 'adjImm' }], d: [{ op: 'progress', n: 3, by: 1 }] },
   { id: 'b4', lvl: 2, req: { tags: { C: 1 } }, g: 'art', gd: true, name: 'Peindre les fresques', t: { C: 1 }, v: 6, c: [1, 2, 2], pv: 3, end: { perTag: ['C'], pts: 1 }, d: [{ op: 'vp', n: 2 }] },
   { id: 'b5', lvl: 2, g: 'mar', req: { tags: { P: 1 } }, f: 'ag', name: 'Commercer au port', t: { P: 1 }, end: { guildEach: 2 }, v: 6, c: [1, 2], pv: 4, perm: { on: 'discard', g: 'mar', ops: [{ op: 'gain', n: 1, lvl: 1 }] }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
-  { id: 'b6', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Fonder un ordre', t: { M: 1 }, v: 6, c: [1, 2], pv: 6, perm: { on: 'build', tag: 'M', ops: [{ op: 'gain', n: 1, lvl: 2, free: true }] }, d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b6', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', fn: 2, name: 'Fonder un ordre', t: { M: 1 }, v: 6, c: [1, 2], pv: 6, perm: { on: 'build', tag: 'M', ops: [{ op: 'gain', n: 1, lvl: 2, free: true }] }, d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b7', lvl: 2, g: 'voy', req: { tags: { S: 1 } }, f: 'ag', name: 'Calculer le cours des astres', t: { S: 1 }, v: 6, c: [2, 2], pv: 5, perm: { keep5: true }, d: [{ op: 'turn', n: 2 }] },
   { id: 'b8', lvl: 2, g: 'art', req: { tags: { P: 1 } }, f: 'ag', name: 'Irriguer la vallée', t: { P: 1 }, v: 6, c: [1, 1], pv: 3, end: { row: 'P', pts: 2 }, d: [{ op: 'vp', n: 2 }] },
   { id: 'b10', lvl: 2, g: 'eru', req: { tags: { M: 1, S: 1 } }, f: 'ag', name: 'Soigner les malades', t: { P: 1, S: 1 }, v: 6, c: [2, 2], pv: 3, imm: [{ op: 'takeGuild' }, { op: 'turn', n: 1 }], d: [{ op: 'turn', n: 2 }] },
   { id: 'b11', lvl: 2, g: 'art', req: { tags: { P: 1, C: 1 } }, f: 'ag', name: 'Ouvrir les bains publics', t: { P: 1, C: 1 }, v: 6, c: [3, 3], pv: 3, end: { perWheel: 0.5 }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
   { id: 'b12', lvl: 2, g: 'mar', req: { tags: { M: 1, S: 1 } }, f: 'ag', name: 'Instruire les moines', t: { M: 1, S: 1 }, v: 6, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 2, by: 2 }], d: [{ op: 'progress', n: 3, by: 1 }] },
-  { id: 'b13', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'ag', name: 'Célébrer les éveillés', t: { M: 1, C: 1 }, v: 6, c: [2, 2], pv: 5, imm: [{ op: 'gain', n: { c: 'wondW' }, lvl: 3, free: true }], d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b13', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'ag', fn: 2, name: 'Célébrer les éveillés', t: { M: 1, C: 1 }, v: 6, c: [2, 2], pv: 5, imm: [{ op: 'gain', n: { c: 'wondW' }, lvl: 3, free: true }], d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b14', lvl: 2, g: 'voy', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Fonder la bibliothèque', t: { S: 1, C: 1 }, v: 7, c: [2, 2], pv: 2, end: { perTag: ['S', 'C'], pts: 1 }, d: [{ op: 'vp', n: 2 }] },
   { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'or', sx: true, name: 'Ériger le grand stupa', t: { M: 3 }, v: 7, c: [3, 3], pv: 6, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 8, c: [3, 4], pv: 8, d: [{ op: 'vp', n: 3 }] },
-  { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: { P: 1, M: 1, S: 1, C: 1 }, v: 7, c: [1, 2, 3], pv: 6, d: [{ op: 'turn', n: 2 }] },
+  { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', fn: 2, name: 'Unir le royaume', t: { P: 1, M: 1, S: 1, C: 1 }, v: 7, c: [1, 2, 3], pv: 6, d: [{ op: 'turn', n: 2 }] },
   { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, c: [1, 1, 2], pv: 3, imm: [{ op: 'gain', n: 1, lvl: 5 }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
   { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { J: 1 }, v: 9, c: [2, 2, 3], pv: 2, end: { lines: 2 }, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
@@ -91,7 +91,7 @@ const CARDS = [
   { id: 'a53', lvl: 1, name: 'Planter une borne', t: {}, v: 2, c: [1], pv: 1, end: { corner: 4 } },
   { id: 'a55', lvl: 1, name: 'Sonner le tambour', t: { M: 1 }, v: 4, c: [1, 2], pv: 2, end: { adjTag: 'M', pts: 2 } },
   { id: 'b51', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Ouvrir la grand-place', t: { C: 1 }, v: 6, c: [2, 4], pv: 1, end: { adjAny: 2 } },
-  { id: 'b56', lvl: 2, f: 'br', req: { tags: { P: 1 } }, name: 'Peupler les faubourgs', t: { P: 1 }, v: 6, c: [2, 2, 2], pv: 3, end: { bronze: 1 }, d: D.A },
+  { id: 'b56', lvl: 2, f: 'br', fn: 3, req: { tags: { P: 1 } }, name: 'Peupler les faubourgs', t: { P: 1 }, v: 6, c: [2, 2, 2], pv: 3, end: { bronze: 1 }, d: D.A },
 ];
 // Les bâtiments ne sont plus des cartes de guilde : ils ne gardent un symbole de guilde que s'ils ont une réduction de guilde
 for (const c of CARDS) { if (!c.gd) delete c.g; delete c.d; }
@@ -286,6 +286,9 @@ function effectiveCost(G, pi, card, coverCell, noPlans, ignoreAge) {
 // Cadre argent / or : le paiement doit contenir au moins une âme de la zone argent (niveau 3+) ou or (niveau 5).
 // Cadre bronze : uniquement des âmes de la zone bronze (niveaux 1 et 2) ; codé par une valeur négative = niveau maximal.
 const FRAME_MIN = { ag: 3, or: 5, br: -2 };
+// Âge exigé : le paiement doit contenir au moins n âmes de la tranche (n = nombre de flammes à côté du coût)
+const AGE_RANGE = { br: [1, 2], ag: [3, 5], or: [5, 5] };
+function ageCount(pay, spec) { return pay.filter(l => l >= spec.lo && l <= spec.hi).length; }
 const KARMA_PER_DISCOUNT = 2; // le Karma se dépense toujours par 2 : −1 au coût, ou un élément de prérequis ignoré
 const BYPASS_COST = 2; // Karma par élément de prérequis ignoré (un tag manquant, l'âme sur un Sanctuaire qui manque, l'âge exigé)
 // Nombre d'éléments de prérequis qui manquent (chacun peut être ignoré pour BYPASS_COST Karma)
@@ -325,8 +328,15 @@ function bypassPlan(G, pi, card, cell, mode) {
   }
   return null;
 }
-const frameMin = (G, card) => (G.opts.costMode !== 'levels' && card.f) ? FRAME_MIN[card.f] : 0;
+const frameMin = (G, card) => (G.opts.costMode !== 'levels' && card.f) ? { lo: AGE_RANGE[card.f][0], hi: AGE_RANGE[card.f][1], n: card.fn || 1, f: card.f } : 0;
 function payOk(wheel, reqs, pay, minLvl = 0) {
+  if (minLvl && typeof minLvl === 'object') {
+    const w = wheel.slice(); for (const l of pay) { if (l < 0 || l > 5 || !(w[l] > 0)) return false; w[l]--; }
+    const sum = pay.reduce((x, y) => x + y, 0), q = ageCount(pay, minLvl);
+    if (sum < reqs || q < minLvl.n) return false;
+    // pas d'âme inutile : chacune sert à la somme, ou au nombre d'âmes de l'âge exigé
+    return pay.every(x => sum - x < reqs || (x >= minLvl.lo && x <= minLvl.hi && q <= minLvl.n));
+  }
   if (minLvl < 0) { if (pay.some(l => l > -minLvl)) return false; minLvl = 0; }
   const w = wheel.slice(); for (const l of pay) { if (l < 0 || l > 5 || !(w[l] > 0)) return false; w[l]--; }
   if (typeof reqs === 'number') {
@@ -344,6 +354,21 @@ function payOk(wheel, reqs, pay, minLvl = 0) {
 }
 // Paiement automatique. Mode 'sum' : 'exact' = le moins de gaspillage puis le moins d'ouvriers ; 'old' = d'abord les plus vieux.
 function autoPay(wheel, reqs, mode = 'exact', minLvl = 0) {
+  if (minLvl && typeof minLvl === 'object') {
+    // énumération des paiements possibles (la roue compte peu d'âmes)
+    let best = null; const cnt = [0, 0, 0, 0, 0, 0];
+    const rec = (l) => {
+      if (l > 5) {
+        const pay = []; cnt.forEach((k, lv) => { for (let i = 0; i < k; i++) pay.push(lv); });
+        if (!pay.length || !payOk(wheel, reqs, pay, minLvl)) return;
+        const waste = pay.reduce((x, y) => x + y, 0) - reqs;
+        if (!best || waste < best.waste || (waste === best.waste && pay.length < best.pay.length)) best = { waste, pay };
+        return;
+      }
+      for (let k = 0; k <= (wheel[l] || 0); k++) { cnt[l] = k; rec(l + 1); } cnt[l] = 0;
+    };
+    rec(1); return best ? best.pay : null;
+  }
   if (minLvl < 0) { const w = wheel.map((n, l) => (l > -minLvl ? 0 : n)); return autoPay(w, reqs, mode, 0); }
   if (typeof reqs === 'number') {
     if (minLvl) {
@@ -671,7 +696,7 @@ function apply(G, a) {
       const cover = !!p.grid[a.cell];
       p.plans -= byp;
       const reqs = effectiveCost(G, pi, card, a.cell, false, ageIg);
-      if (!payOk(p.wheel, reqs, a.pay, ageIg ? 0 : frameMin(G, card))) { p.plans += byp; throw new Error(card.f && G.opts.costMode !== 'levels' ? (card.f === 'br' ? 'Œuvre de jeunesse : uniquement des jeunes âmes (niveaux 1 et 2)' : `${card.f === 'or' ? 'Œuvre de sage : il faut une âme ancienne (niveau 5)' : 'Œuvre de maturité : il faut une âme mûre (niveau 3 ou plus)'}`) : 'Paiement insuffisant'); }
+      if (!payOk(p.wheel, reqs, a.pay, ageIg ? 0 : frameMin(G, card))) { p.plans += byp; throw new Error(card.f && G.opts.costMode !== 'levels' ? `Il faut ${card.fn || 1} ${({ br: 'jeune(s) âme(s) (niveaux 1-2)', ag: 'âme(s) mûre(s) (niveau 3+)', or: 'âme(s) ancienne(s) (niveau 5)' })[card.f]} dans le paiement` : 'Paiement insuffisant'); }
       if (G.opts.costMode !== 'levels' && p.plans) { const before = effectiveCost(G, pi, card, a.cell, true, ageIg); p.plans -= Math.max(0, Math.min(p.plans, (before - reqs) * KARMA_PER_DISCOUNT)); } // Karma réellement utilisé (2 par point de réduction)
       for (const l of a.pay) { p.wheel[l]--; if (G.opts.supply === 'cycle' && !card.sx) p.wheel[0]++; else if (G.opts.supply !== 'general' && G.opts.supply !== 'cycle') p.reserve++; }
       G.market[a.L].splice(a.idx, 1); refill(G, a.L);

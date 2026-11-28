@@ -778,9 +778,9 @@ function art(card, h = 74) {
 }
 // Âges de l'âme : jeune (1-2), mûre (3-4), ancienne (5) ; les cadres des œuvres en découlent
 const AGES = {
-  br: { label: 'Jeunesse', img: 'age1.svg', bg: '#d5ebc0', txt: 'Uniquement des jeunes âmes (niveaux 1-2).' },
-  ag: { label: 'Maturité', img: 'age2.svg', bg: '#f7d796', txt: 'Au moins une âme mûre (niveau 3 ou plus).' },
-  or: { label: 'Sagesse', img: 'age3.svg', bg: '#e6d6f0', txt: 'Au moins une âme ancienne (niveau 5).' },
+  br: { label: 'Jeunesse', img: 'age1.svg', bg: '#d5ebc0', txt: 'jeune(s) âme(s) (niveaux 1-2) dans le paiement, une par flamme verte.' },
+  ag: { label: 'Maturité', img: 'age2.svg', bg: '#f7d796', txt: 'âme(s) mûre(s) (niveau 3 ou plus) dans le paiement, une par flamme orange.' },
+  or: { label: 'Sagesse', img: 'age3.svg', bg: '#e6d6f0', txt: 'âme(s) ancienne(s) (niveau 5) dans le paiement, une par flamme violette.' },
 };
 function tagsHTML(t) {
   const out = [];
@@ -793,7 +793,7 @@ function costHTML(card, cost) {
   if (levels && Array.isArray(cost ?? card.c)) return `<div class="cost">${(cost ?? card.c).map(l => meepleNum(l)).join('')}</div>`;
   const v = cost ?? E.cardValue(card);
   const col = card.f === 'or' ? '#7b3fa0' : card.f === 'ag' ? '#d9661a' : card.f === 'br' ? '#4f8a33' : '#5b4a36';
-  return `<div class="cost" title="Coût : somme des niveaux des âmes dépensées${card.f ? (card.f === 'or' ? ' — œuvre de sage : dont une âme ancienne (niveau 5)' : card.f === 'br' ? ' — œuvre de jeunesse : uniquement des jeunes âmes (niveaux 1-2)' : ' — œuvre de maturité : dont une âme mûre (niveau 3 ou plus)') : ''}"><span class="cnum" style="color:${col}">${esc(v)}</span></div>`;
+  return `<div class="cost" title="Coût : somme des niveaux des âmes dépensées${card.f ? ` — dont au moins ${card.fn || 1} ${AGES[card.f].txt}` : ''}"><span class="cnum" style="color:${col}">${esc(v)}</span></div>`;
 }
 // Remplace dans les textes d'effet les mots qui ont un icône : tags, PV, Karma, autels
 const TAGW = { 'Prospérité': 'P', 'Dévotion': 'M', 'Connaissance': 'S', 'Arts': 'C' };
@@ -857,7 +857,7 @@ function cardHTML(card, o = {}) {
   // Zone de coût (haut gauche) : coût + prérequis + réduction de guilde. Zone d'apport (bas droite) : tags fournis + PV.
   const ICON = TAGICON;
   const reqI = [];
-  if (fr) reqI.push(`<img class="agei ${ageMiss ? 'miss' : ''}" src="img/${AGES[fr].img}" alt="${AGES[fr].label}" title="${esc(AGES[fr].label + ' : ' + AGES[fr].txt)}${ageMiss ? ' (manquante)' : ''}">`);
+  if (fr) { const fn = card.fn || 1; const tip = `${AGES[fr].label} : au moins ${fn} ${AGES[fr].txt}`; for (let i = 0; i < fn; i++) reqI.push(`<img class="agei ${ageMiss ? 'miss' : ''}" src="img/${AGES[fr].img}" alt="${AGES[fr].label}" title="${esc(tip)}${ageMiss ? ' (manquante)' : ''}">`); }
   if (card.req && (!G || G.opts.prereqs !== false)) {
     if (card.req.wonder) reqI.push(`<img src="img/sanctuaire.svg" alt="Sanctuaire" title="Avoir au moins 1 âme sur un Sanctuaire">`);
     else if (card.req.tags.all) ['P', 'M', 'S', 'C'].forEach(k => reqI.push(`<img src="img/${ICON[k]}.svg" alt="${E.TAG_NAMES[k]}" title="1 tag de chaque type">`));
@@ -1149,9 +1149,8 @@ function buildInfo(L, idx) {
   if (!E.prereqOk(G, G.cur, card)) return { ok: false, why: 'Prérequis non rempli' };
   const cells = E.legalCells(G, G.cur, card);
   const fm = E.frameMin(G, card), w = G.players[G.cur].wheel;
-  if (fm === 5 && !w[5]) return { ok: false, why: 'Il faut une âme ancienne (niveau 5)', age: true };
-  if (fm === 3 && !(w[3] + w[4] + w[5])) return { ok: false, why: 'Il faut une âme mûre (niveau 3+)', age: true };
-  if (fm < 0) return { ok: false, why: 'Pas assez de jeunes âmes (niveaux 1-2)', age: true };
+  if (fm) { let have = 0; for (let l = fm.lo; l <= fm.hi; l++) have += w[l] || 0;
+    if (have < fm.n) return { ok: false, why: `Il faut ${fm.n} ${({ br: 'jeune(s) âme(s) (1-2)', ag: 'âme(s) mûre(s) (3+)', or: 'âme(s) ancienne(s) (5)' })[fm.f]}`, age: true }; }
   return { ok: false, why: 'Âmes insuffisantes' };
 }
 // Comment payer cette carte à cet emplacement : paiement normal, ou en dépensant 2 Karma par élément de prérequis ignoré
@@ -1744,9 +1743,10 @@ function rulesHTML() {
   <li><strong>Arts</strong> : embellit le mandala (lignes, colonnes, voisins, coins).</li></ul>
   <h3>Les âges de l’âme</h3>
   <p>La roue a trois âges : <strong>jeunes âmes</strong> (niveaux 1-2), <strong>âmes mûres</strong> (3-4) et <strong>âme ancienne</strong> (5). Certaines œuvres exigent un âge :</p>${F.ages}
-  <ul><li><strong>Œuvre de jeunesse</strong> (cadre vert) : uniquement des jeunes âmes (Laver le linge au fleuve, Exercer les novices, Peupler les faubourgs).</li>
-  <li><strong>Œuvre de maturité</strong> (cadre safran) : au moins une âme mûre ; plusieurs jeunes âmes ne suffisent pas. C’est le cas de la plupart des œuvres de niveau 2.</li>
-  <li><strong>Œuvre de sage</strong> (cadre doré) : au moins une âme ancienne. La plupart sont aussi des Sacrifices : l’âme ancienne quitte le cycle.</li></ul>
+  <p><strong>Âge exigé.</strong> Les flammes à côté du coût indiquent l’âge des âmes à consacrer : il faut, dans le paiement, <strong>autant d’âmes de cet âge que de flammes</strong>.</p>
+  <ul><li><strong>Œuvre de jeunesse</strong> (flamme verte) : jeunes âmes (niveaux 1-2).</li>
+  <li><strong>Œuvre de maturité</strong> (flamme orange) : âmes mûres (niveau 3 ou plus). C’est le cas de la plupart des œuvres de niveau 2.</li>
+  <li><strong>Œuvre de sage</strong> (flamme violette) : âmes anciennes (niveau 5). La plupart sont aussi des Sacrifices : l’âme ancienne quitte le cycle.</li></ul>
   <p>Le reste du coût se complète normalement. Avec 2 Karma, on peut ignorer l’âge exigé (un seul élément de prérequis ignoré par œuvre). Une âme ancienne est donc tiraillée : accomplir une œuvre de sage, ou atteindre l’Éveil.</p>
   <h3>Le mandala</h3>
   <p>Une grille de 3 × 3. La première œuvre se place dans la <strong>colonne de gauche</strong> ; les suivantes touchent par un côté (orthogonalement) une œuvre déjà accomplie. Le placement compte : certaines œuvres marquent selon leur ligne, leur colonne, leurs voisines ou leur position dans un coin, et « Débattre des écritures » redéclenche l’effet immédiat de ses voisines.</p>
