@@ -206,6 +206,8 @@
     b61: () => sky('X') + hills() + ground() + stupa(80, 1.25) + scaffold(120, 40, 34) + monk(150, .9, SAF, 'stand') + jar(40, G, '#b0713a', .9),
     b62: () => sky('J') + mountains(.22) + ground() + gate(18, 50) + monk(100, 1, '#c9661e', 'walk') + monk(130, 1, SAF, 'stand') + lantern(150, 20) + bowl(112, G),
     b63: () => sky('J') + ground() + chest(70) + coins(108) + bowl(132, G) + jar(156, G, '#b0713a', .9) + monk(40, 1, SAF, 'stand') + banners(),
+    a61: () => sky('S') + ground() + pavilion(10, 54, '#2e7d5b') + books(92, G) + brush(108, G - 4) + monk(132, 1, SAF, 'sit') + scroll(164, G - 10),
+    a62: () => sky('P') + terraces() + rice(30) + rice(60) + rice(150) + monk(104, 1, SAF, 'walk') + sun(),
     b57: () => sky('C') + ground() + pavilion(40, 106, '#2b5aa8') + crowd(16, 2) + crowd(150, 2),
   };
   window.SCENES = S;
