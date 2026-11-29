@@ -209,6 +209,7 @@ tr[data-hc],tr[data-hw]{cursor:help}tr[data-hc]:hover td,tr[data-hw]:hover td{ba
 .home .big{font-size:20px;font-weight:700;padding:12px 44px;border-radius:10px;background:var(--accent);color:#fff;border:none;cursor:pointer;min-width:220px}
 .home .big:hover{filter:brightness(1.08)}
 .tutoBtn{font-size:16px;padding:9px 22px;border-radius:10px;background:var(--card);color:var(--cardink);border:2px solid var(--gold);cursor:pointer;font-weight:700;min-width:220px}
+.home .play-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.home .big.alt{background:var(--panel);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 .home-links{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;margin-top:4px}
 .home-links a,.home-links button{color:var(--brown);font-weight:700;font-size:15px;background:none;border:none;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .home-remote{max-width:760px;margin:0 auto 24px}
@@ -1069,9 +1070,9 @@ function setupHTML() {
       <div class="skinpick" role="radiogroup" aria-label="Version du jeu">${Object.values(window.SKINS || {}).map(k => `<button role="radio" aria-checked="${window.SKIN && SKIN.id === k.id}" class="${window.SKIN && SKIN.id === k.id ? 'on' : ''}" data-skin="${k.id}"><img src="img/${k.id === 'vies' ? './' : k.id + '/'}samsara.svg" alt=""><b>${rawTxt(k.title)}</b><span>${rawTxt(k.short + ' · ' + k.blurb)}</span></button>`).join('')}</div>
       <p class="small mute" style="margin:0 0 6px">Joueurs autour de cet écran</p>
       ${seatsHTML('l')}
-      <button class="big" id="startLocal">Jouer</button>
+      <div class="play-row"><button class="big" id="startLocal">Jouer en solo</button><button class="big alt" id="goRemote" aria-expanded="${remoteOpen}">${remoteOpen ? 'Masquer le jeu à distance' : 'Jouer à distance'}</button></div>
       <button class="tutoBtn" id="tutoBtn">🎓 Tutoriel : apprendre à jouer</button>
-      <div class="home-links"><button id="goRemote" aria-expanded="${remoteOpen}">${remoteOpen ? 'Masquer le jeu à distance' : 'Jouer à distance'}</button><a href="https://stfrantic82.github.io/Empires/pnp.pdf" target="_blank" rel="noopener">Règles et Print &amp; Play (PDF)</a><a href="#regles">Règles en ligne</a><a href="#cartes">Cartes</a><a href="#simulateur">Atelier</a></div>
+      <div class="home-links"><a href="https://stfrantic82.github.io/Empires/pnp.pdf" target="_blank" rel="noopener">Règles et Print &amp; Play (PDF)</a><a href="#regles">Règles en ligne</a><a href="#cartes">Cartes</a><a href="#simulateur">Atelier</a></div>
     </div>
   </section>
   ${remoteOpen ? `<div class="home-remote">${`  <section class="panel remote" id="remote"><h2>Jouer à distance</h2>
