@@ -685,6 +685,9 @@ aside .city .cell{min-height:84px}
 .sp-grid .sp-tot th,.sp-grid .sp-tot td{font-size:8.5pt}.sp-grid .sp-tie td{height:6mm}
 .tutoBtn{background:#5a3a22!important;color:#fff6e4!important;border:2px solid #c9a96a!important;box-shadow:0 2px 0 rgba(60,30,10,.3)}.tutoBtn:hover{filter:brightness(1.12)}
 .stats .chip.ico{display:inline-flex;align-items:center;gap:3px;padding:1px 6px}.stats .chip.ico .ti{width:18px;height:18px}.stats.recap{margin-top:4px;gap:4px;flex-wrap:wrap}.stats.recap .chip.ico{font-size:12px;padding:0 5px}.stats.recap .chip.ico .ti{width:15px;height:15px}
+.skinpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.skinpick button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;text-align:center;line-height:1.2}.skinpick button img{width:42px;height:42px}.skinpick button b{font-size:14px}.skinpick button span{font-size:11.5px;color:var(--mute)}.skinpick button.on{border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.35);background:var(--panel2)}@media(max-width:560px){.skinpick{grid-template-columns:1fr}}
+:root[data-skin=belle]{--laque:#2f5d50;--laque2:#1f3f36;--or:#c9a227;--accentInk:light-dark(#2f5d50,#9fd3c0);--brown:light-dark(#2f5d50,#c9e0c0);--safran:#c9a227}
+:root[data-skin=cuisine]{--laque:#8e2a1e;--laque2:#5e1a12;--or:#d9a33a;--accentInk:light-dark(#8e2a1e,#f6b28c);--brown:light-dark(#8e2a1e,#f2c46a)}
 </style>
 </head>
 <body>
@@ -705,6 +708,9 @@ aside .city .cell{min-height:84px}
 <script src="firebase-config.js"></script>
 <script src="scenes.js"></script>
 <script src="engine.js"></script>
+<script src="scenes-cuisine.js"></script>
+<script src="scenes-belle.js"></script>
+<script src="skins.js"></script>
 <script>
 {
 const E = window.Empires;
@@ -826,7 +832,7 @@ function recapIcons(G, pi) {
     + chip('<img class="ti" src="img/sanctuaire.svg" alt="">', sanct, `Présent sur ${sanct} Sanctuaire(s)`)
     + ['mar', 'art', 'eru', 'voy'].map(g => { const n = (p.guilds[g] || []).length; return chip(`<img class="ti" src="img/${g}.svg" alt="">`, n, `${E.ALTAR[g]} : ${n} carte(s)`); }).join('') + `</div>`;
 }
-function karmaIco(n, s = 30) { return `<svg class="bico" width="${s}" height="${s}" viewBox="0 0 24 24" role="img" aria-label="${n} Karma"><circle cx="12" cy="12" r="11.4" fill="#5a3592" stroke="#2a1a45" stroke-width=".8"/><circle cx="12" cy="12" r="9.9" fill="none" stroke="#d9c4ff" stroke-width=".9" stroke-dasharray="1.4 1.6"/><text x="12" y="16.9" text-anchor="middle" font-family="'Source Sans 3',system-ui,sans-serif" font-size="${String(n).length > 1 ? 11.5 : 14.5}" font-weight="800" fill="#fff">${n}</text></svg>`; }
+function karmaIco(n, s = 30) { const k = (window.SKIN && SKIN.karmaCol) || ['#5a3592', '#2a1a45', '#d9c4ff', '#fff']; return `<svg class="bico" width="${s}" height="${s}" viewBox="0 0 24 24" role="img" aria-label="${n} Karma"><circle cx="12" cy="12" r="11.4" fill="${k[0]}" stroke="${k[1]}" stroke-width=".8"/><circle cx="12" cy="12" r="9.9" fill="none" stroke="${k[2]}" stroke-width=".9" stroke-dasharray="1.4 1.6"/><text x="12" y="16.9" text-anchor="middle" font-family="'Source Sans 3',system-ui,sans-serif" font-size="${String(n).length > 1 ? 11.5 : 14.5}" font-weight="800" fill="${k[3]}">${n}</text></svg>`; }
 const TURNICO = `<svg class="bico" width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="La roue tourne"><circle cx="12" cy="12" r="11" fill="#5b4a36"/><path d="M17.5 12a5.5 5.5 0 1 1-1.8-4.1" fill="none" stroke="#f4d98a" stroke-width="2.2" stroke-linecap="round"/><path d="M17.8 4.6v4.6h-4.6z" fill="#f4d98a"/></svg>`;
 function jokerIco(g, k, s) { if (g === 'mar') return soulIco(Math.max(0, Math.min(5, k - 2)), s); return k - 1 > 0 ? blessIco(g, k - 1, s) : `<span class="mute" style="font-size:${Math.round(s * .6)}px">∅</span>`; }
 function blessIco(g, k, s) { return g === 'mar' ? soulIco(Math.min(5, k - 1), s) : g === 'art' ? upIco(k, s) : karmaIco(k, s); }
@@ -1007,6 +1013,7 @@ function setupHTML() {
     <p class="lead">Guidez des âmes de vie en vie. Chaque existence les rend plus sages ; leurs œuvres forment votre mandala, et les plus anciennes atteignent l’Éveil dans les grands sanctuaires.</p>
     <p class="credits">Un jeu de <b>Régis Crosnier &amp; Matthieu Verdier</b> · 2 à 4 joueurs · 30 min</p>
     <div class="home-box">
+      <div class="skinpick" role="radiogroup" aria-label="Version du jeu">${Object.values(window.SKINS || {}).map(k => `<button role="radio" aria-checked="${window.SKIN && SKIN.id === k.id}" class="${window.SKIN && SKIN.id === k.id ? 'on' : ''}" data-skin="${k.id}"><img src="img/${k.id === 'vies' ? './' : k.id + '/'}samsara.svg" alt=""><b>${rawTxt(k.title)}</b><span>${rawTxt(k.short + ' · ' + k.blurb)}</span></button>`).join('')}</div>
       <p class="small mute" style="margin:0 0 6px">Joueurs autour de cet écran</p>
       ${seatsHTML('l')}
       <button class="big" id="startLocal">Jouer</button>
@@ -1029,6 +1036,8 @@ function optsForm() { return ''; }
 function readOpts() { return {}; }
 function readSeats(pref) { const out = []; for (let i = 0; i < 4; i++) { const v = seatPick[pref][i]; if (v !== 'x') out.push({ i, bot: v === 'b' }); } return out; }
 
+// Texte protégé du filtre de vocabulaire des versions (entités HTML)
+function rawTxt(s) { return String(s).replace(/[aeiouâéÉÀ-ÿ]/g, c => '&#' + c.charCodeAt(0) + ';'); }
 function startLocal() {
   const s = readSeats('l'); if (s.length < 2) return toast('Il faut au moins 2 sièges.');
   seats = s.map(x => ({ bot: x.bot, color: SEATS[x.i].c, label: SEATS[x.i].n }));
@@ -1302,7 +1311,7 @@ function tutoSync() {
   const fresh = key !== tuto.last; tuto.last = key;
   const n = TUTO.length;
   const cur = Math.min(tuto.i + 1, n), mala = Array.from({ length: n }, (_, k) => `<i class="${k < cur ? 'on' : ''}${k === cur - 1 ? ' now' : ''}"></i>`).join('');
-  b.innerHTML = `<div class="tb-roll"></div><div class="tb-body"><div class="tb-head">${MONK}<div><div class="tb-who">Le vieux moine</div><b>${st.t}</b></div></div><p>${tutoIcons(st.p)}</p>
+  b.innerHTML = `<div class="tb-roll"></div><div class="tb-body"><div class="tb-head">${(window.SKIN && SKIN.guide) || MONK}<div><div class="tb-who">Le vieux moine</div><b>${st.t}</b></div></div><p>${tutoIcons(st.p)}</p>
     <div class="tb-mala" role="img" aria-label="Étape ${cur} sur ${n}">${mala}</div>
     <div class="tb-btns"><button type="button" class="ghost" data-tq>Quitter le tutoriel</button><span class="tb-r">${tuto.i > 0 ? '<button type="button" class="tb-prev" data-tp>← Précédent</button>' : ''}${st.act ? '<span class="small mute">À vous de jouer…</span>' : `<button type="button" class="pri" data-tn>${tuto.i === n - 1 ? 'Terminer 🙏' : 'Suivant'}</button>`}</span></div></div><div class="tb-roll"></div>`;
   b.hidden = false;
@@ -1656,7 +1665,7 @@ function rulesFigs() {
   const mid = { wheel: [1, 0, 2, 1, 1, 1], guilds: { mar: ['x', 'x'], art: ['x', 'x', 'x'], eru: ['x'] }, retired: 1, plans: 3 };
   const ex = E.CARDS.find(c => c.f === 'ag' && c.req && c.req.tags && c.imm) || E.CARDS[0];
   const W = E.WONDERS[0];
-  const legend = [['Coût', 'flamme chiffrée en haut à gauche : somme des niveaux des âmes dépensées'], ['Prérequis', 'icônes à côté du coût : tags (ou une âme sur un Sanctuaire) à avoir déjà'], ['Âge exigé', 'flamme colorée à côté du coût (verte : jeunes âmes seulement, safran : une âme mûre, dorée : une âme ancienne)'], ['Effets', 'Immédiat, Activation, Permanent, Fin de partie, Sacrifice'], ['Apport', 'bandeau du bas : tags apportés et PV']];
+  const legend = [['Coût', 'flamme chiffrée en haut à gauche : somme des niveaux des âmes dépensées'], ['Prérequis', 'icônes à côté du coût : tags (ou une âme sur un Sanctuaire) à avoir déjà'], ['Âge exigé', 'flamme colorée à côté du coût (verte : jeunes âmes, orange : âmes mûres, violette : âmes anciennes ; une âme de cet âge par flamme)'], ['Effets', 'Immédiat, Activation, Permanent, Fin de partie, Sacrifice'], ['Apport', 'bandeau du bas : tags apportés et PV']];
   const icons = [[soulIco(3, 26), 'Âme (ici de niveau 3)'], [upIco(2, 20), 'Niveaux à répartir'], [karmaIco(2, 26), 'Karma'], [pvIcon(3), 'Points de victoire'], [TURNICO, 'La roue tourne'], ['<img class="ri" src="img/eveil.svg" alt="">', 'Éveil'], ['<img class="ri" src="img/sanctuaire.svg" alt="">', 'Sanctuaire'],
     ...['P', 'M', 'S', 'C'].map(k => [`<img class="ri" src="img/${TAGICON[k]}.svg" alt="">`, E.TAG_NAMES[k]]), ...['mar', 'art', 'eru', 'voy'].map(g => [`<img class="ri" src="img/${g}.svg" alt="">`, E.ALTAR[g]])];
   return {
@@ -1665,7 +1674,7 @@ function rulesFigs() {
     altars: ruleFig(`<div style="max-width:340px;margin:auto">${matrixHTML(mid).replace(/<p class="note"[\s\S]*?<\/p>/, '')}</div>`, 'Exemple : 2 offrandes sur la Vie, 3 sur l’Enseignement, 1 sur le Karma. Une colonne est complète : la roue a tourné une fois. La prochaine offrande de Karma donnera 2 Karma.'),
     card: ruleFig(`<div class="rrow"><div>${cardHTML(ex)}</div><ul class="rleg">${legend.map(([a, b]) => `<li><b>${a}</b> : ${b}</li>`).join('')}</ul></div>`, `Anatomie d’une œuvre (${esc(ex.name)}).`),
     ages: ruleFig(`<div class="rrow">${['br', 'ag', 'or'].map(k => `<b class="zone age" style="background:${AGES[k].bg};font-size:14px;padding:4px 10px"><img src="img/${AGES[k].img}" alt="" style="width:18px;height:18px">${AGES[k].label}</b>`).join('')}</div>`),
-    wheel: ruleFig(`<div class="rrow"><div style="width:220px">${wheelSVG(mid, WOOD, {})}</div><div style="display:flex;align-items:center;gap:8px;font-size:15px"><img src="img/eveil.svg" alt="" style="width:34px"> → <img src="img/sanctuaire.svg" alt="" style="width:30px"></div></div>`, 'Quand la roue tourne, chaque âme gagne un niveau. Celle qui dépasse le niveau 5 atteint l’Éveil et rejoint aussitôt un Sanctuaire.'),
+    wheel: ruleFig(`<div class="rrow"><div style="width:220px">${wheelSVG(mid, WOOD, {})}</div><div style="display:flex;align-items:center;gap:8px;font-size:15px"><img src="img/eveil.svg" alt="" style="width:34px"> → <img src="img/sanctuaire.svg" alt="" style="width:30px"></div></div>`, 'Quand la roue tourne, chaque âme gagne un niveau. Celle qui dépasse le niveau 5 atteint l’Éveil ; deux âmes éveillées donnent un marqueur sur un Sanctuaire.'),
     mandala: ruleFig(`<div class="rmand">${[0, 1, 0, 1, 1, 1, 0, 1, 0].map((v, i) => v ? `<div class="on">${art(E.CARDS[(i * 7) % E.CARDS.length], 38)}</div>` : '<div></div>').join('')}</div>`, 'Le mandala : chaque nouvelle œuvre touche une œuvre déjà accomplie.'),
     wonder: ruleFig(`<div style="width:260px;margin:auto">${wonderPreviewHTML(W)}</div>`, 'Un Sanctuaire : trois places, la première vaut le plus. Une seule âme par joueur.'),
   };
@@ -1682,6 +1691,11 @@ function rulesIcons(html) {
     [/(?<![\wÀ-ÿ])PV(?![\wÀ-ÿ])/, img('pv', '')], [/offrandes?/, '<svg class="rti" viewBox="0 0 16 20"><rect x="1.5" y="1" width="13" height="18" rx="2.5" fill="#fffaf0" stroke="#b98a4a" stroke-width="1.6"/><rect x="4" y="5" width="8" height="8" rx="1.6" fill="#c9a96a"/></svg>'],
     [/[Tt]ourn(?:ez|e) (?:votre|sa|la) roue/, TURNICO.replace('width="22" height="22"', 'width="15" height="15"').replace('class="bico"', 'class="rti"')],
   ];
+  // Autres versions du jeu : le texte est d'abord traduit, puis les icônes repèrent les mots de la version
+  if (window.SKIN && SKIN.iconWords) {
+    html = skinText(html);
+    ['mar', 'art', 'eru', 'voy', 'sanct', 'eveil', 'karma', 'P', 'M', 'S', 'C', 'ame'].forEach((k, i) => { if (SKIN.iconWords[k]) R[i][0] = new RegExp(SKIN.iconWords[k]); });
+  }
   let skip = 0, seen = new Set();
   return html.split(/(<[^>]+>)/).map(seg => {
     if (seg.startsWith('<')) {
@@ -1807,6 +1821,7 @@ document.addEventListener('click', e => {
   const id = t.id, ds = t.dataset;
   if (ds.spin) return act({ type: 'spin' });
   if (ds.seat) { const [pref, i, k] = ds.seat.split(':'); seatPick[pref][+i] = k; return render(); }
+  { const sk = e.target.closest('button[data-skin]'); if (sk) { if (!window.SKIN || sk.dataset.skin !== SKIN.id) setSkin(sk.dataset.skin); return; } }
   if (id === 'startLocal') { tutoStop(); return startLocal(); }
   if (id === 'tutoBtn') return startTutorial();
   if (id === 'goRemote') { remoteOpen = !remoteOpen; render(); if (remoteOpen && $('#remote')) $('#remote').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
