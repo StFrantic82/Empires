@@ -854,7 +854,11 @@ function tagImg(k) { return `<img class="ti" src="img/${TAGICON[k]}.svg" alt="${
 // Sur les tuiles Sanctuaire, les PV par rang sont déjà sur les cases : le texte commence par un lotus sans chiffre
 function wonderShort(W) { const t = E.wonderText(W), m = t.match(/^\d+ \/ \d+ \/ \d+ PV\s*/); return m ? `<span class="pv sm" title="${esc(W.vals.join(' / '))} PV"></span>` + iconize(t.slice(m[0].length)) : iconize(t); }
 // Même chose qu'iconize, avec les mots de la langue choisie (I18N[lang].ico)
+// « 1 âme de niveau 3 » → icône de l’âme (chiffre du niveau dedans) ; « 2 âmes… » → 2 × icône
+function soulsIcoTxt(n, l) { const ic = l === 'X' ? soulIco('X', 20).replace(/fill="[^"]*" stroke="#3a2e1f"/, `fill="${(window.SKIN && SKIN.anySoul) || '#8f8f8f'}" stroke="#3a2e1f"`) : soulIco(+l, 20); return (n === '1' ? '' : `${n} × `) + ic; }
+const SOUL_RE = { fr: /(\d+|X) âmes? de niveau (\d|X)(?![\d\wÀ-ÿ]| ou)/g, en: /(\d+|X) (?:level (\d) (?:soul|cook|worker)s?(?![\w])|(?:soul|cook|worker)s? of level (X))/g, it: /(\d+|X) (?:anim[ae]|cuoc[ah]e?|operai[ae]?) di livello (\d|X)(?![\d\w]| o)/g };
 function iconizeL(s, IW, keep, tok) {
+  s = s.replace(SOUL_RE[window.LANG] || SOUL_RE.en, (m, n, l, l2) => tok(soulsIcoTxt(n, typeof l2 === 'string' ? l2 : l)));
   const TW = Object.fromEntries(Object.entries(IW.tags).map(([k, v]) => [v, k])), tagAlt = Object.values(IW.tags).join('|');
   s = s.replace(new RegExp(IW.altar, 'g'), m => { const g = IW.altarOf(m); return tok(`<img class="ti" src="img/${g}.svg" alt="${E.ALTAR[g]}" title="${E.ALTAR[g]}">`); });
   s = s.replace(new RegExp(IW.oneEach, 'g'), () => tok(['P', 'M', 'S', 'C'].map(tagImg).join('')));
@@ -871,6 +875,7 @@ function iconize(raw) {
   let s = esc(window.I18N_ON ? i18nPlain(raw) : raw);
   if (IW) return iconizeL(s, IW, keep, tok);
   s = s.replace(/(?:l’|l')?Autel (?:du Karma|de la Vie|de l’Enseignement|de l'Enseignement)/g, m => { const g = /Karma/.test(m) ? 'eru' : /Vie/.test(m) ? 'mar' : 'art'; return tok(`<img class="ti" src="img/${g}.svg" alt="${E.ALTAR[g]}" title="${E.ALTAR[g]}">`); });
+  s = s.replace(SOUL_RE.fr, (m, n, l) => tok(soulsIcoTxt(n, l)));
   s = s.replace(/1 tag de chaque type/g, () => tok(['P', 'M', 'S', 'C'].map(tagImg).join('')));
   s = s.replace(/\btags? (Prospérité|Dévotion|Connaissance|Arts)/g, (m, w) => tok(tagImg(TAGW[w])));
   s = s.replace(/(Prospérité|Dévotion|Connaissance|Arts)(?![\wÀ-ÿ])/g, (m, w) => tok(tagImg(TAGW[w])));
