@@ -1813,6 +1813,7 @@ function rulesIcons(html) {
   if (window.I18N_ON || (window.SKIN && SKIN.iconWords)) html = (window.textFilter || skinText)(html);
   if (IWd) ['mar', 'art', 'eru', 'voy', 'sanct', 'eveil', 'karma', 'P', 'M', 'S', 'C', 'ame', 'pv', 'offrande', 'tourne'].forEach((k, i) => { if (IWd[k]) R[i][0] = new RegExp(IWd[k]); });
   let skip = 0, seen = new Set();
+  html = html.replace(/(?<![A-Za-zÀ-ÿ])([A-Za-zÀ-ÿ]{1,4}[’'])<(strong|b|em)>/g, '<$2>$1'); // l’<strong>Éveil</strong> → <strong>l’Éveil</strong>, pour que l’icône passe avant l’article
   return html.split(/(<[^>]+>)/).map(seg => {
     if (seg.startsWith('<')) {
       if (/^<(figure|table|h2|h3)[\s>]/.test(seg)) skip++;
