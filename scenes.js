@@ -156,7 +156,7 @@
     a50: () => sky('J') + hills() + ground() + mapRoute() + monk(70, 1.1, '#8a5a3a', 'walk') + house(130, 40, SAF),
     a51: () => sky('C') + ground() + banners() + crowd(30, 3) + drum(110, G, .8) + dancer(150, RED),
     a52: () => sky('P') + ground() + granary(60) + jar(100) + jar(118, G, '#8a5a3a') + jar(136) + sheaf(160),
-    a53: () => sky('X') + hills() + ground() + borne(93) + `<path d="M0 ${G - 1} H186" stroke="#b08a5a" stroke-dasharray="4 4"/>` + person(130, .95, '#8a7a62'),
+    a53: () => sky('S') + hills() + ground() + borne(93) + `<path d="M0 ${G - 1} H186" stroke="#b08a5a" stroke-dasharray="4 4"/>` + person(130, .95, '#8a7a62'),
     a55: () => sky('M') + ground() + drum(93, G, 1.3) + monk(56, 1, SAF) + `<path d="M120 ${G - 34} q8 6 0 12 M130 ${G - 38} q12 10 0 20" fill="none" stroke="${D}" stroke-width="1.2" opacity=".6"/>`,
     a56: () => sky('P') + river(G - 6) + person(56, 1, '#5b7fa8', G + 2) + person(96, .95, RED, G + 2) + `<path d="M120 20 Q150 26 180 20" stroke="${D}" fill="none"/>` + [130, 146, 162].map((x, i) => `<rect x="${x}" y="22" width="10" height="12" fill="${['#f6efd8', SAF, '#8fb36a'][i]}" ${st}/>`).join(''),
     a57: () => sky('M') + ground() + monk(46, 1.15, '#c9661e') + monk(86, .75, SAF) + monk(110, .75, SAF) + monk(134, .75, SAF) + bell(166, G - 6, .5),
