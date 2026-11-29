@@ -92,6 +92,10 @@ const CARDS = [
   { id: 'a55', lvl: 1, name: 'Sonner le tambour', t: { M: 1 }, v: 4, c: [1, 2], pv: 3, end: { adjTag: 'M', pts: 2 } },
   { id: 'b51', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Ouvrir la grand-place', t: { C: 1 }, v: 6, c: [2, 4], pv: 1, end: { adjAny: 2 } },
   { id: 'b56', lvl: 2, f: 'br', fn: 3, req: { tags: { P: 1 } }, name: 'Peupler les faubourgs', t: { P: 1 }, v: 6, c: [2, 2, 2], pv: 4, end: { bronze: 1 }, d: D.A },
+  // Trois œuvres de niveau 2 ajoutées (30 au total) : une sans tag, deux Jokers
+  { id: 'b61', lvl: 2, g: 'mar', req: { tags: { S: 1 } }, f: 'ag', name: 'Restaurer le grand stupa', t: {}, v: 7, c: [3, 4], pv: 8, d: [{ op: 'gain', n: 4, lvl: 0 }] },
+  { id: 'b62', lvl: 2, g: 'art', req: { tags: { P: 1 } }, f: 'ag', name: 'Accueillir le pèlerin', t: { J: 1 }, v: 6, c: [2, 2], pv: 3, imm: [{ op: 'choice', options: [[{ op: 'gain', n: 1, lvl: 3 }], [{ op: 'plan', n: 3 }]] }], d: [{ op: 'vp', n: 2 }] },
+  { id: 'b63', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Rassembler les aumônes', t: { J: 1 }, v: 7, c: [2, 3], pv: 3, end: { guildMax: 1 }, d: [{ op: 'turn', n: 2 }] },
 ];
 // Les bâtiments ne sont plus des cartes de guilde : ils ne gardent un symbole de guilde que s'ils ont une réduction de guilde
 for (const c of CARDS) { if (!c.gd) delete c.g; delete c.d; }

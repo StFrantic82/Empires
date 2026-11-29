@@ -18,6 +18,7 @@
       css: ':root{--bg:light-dark(#f3ead8,#1c1714)}',
       tags: { P: 'Entrée', M: 'Plat', S: 'Dessert', C: 'Boisson' },
       names: {
+        b61: 'Pot-au-feu', b62: 'Plateau de fromages', b63: 'Brunch du dimanche', 
         a60: 'Pad thaï', a1: 'Crêpes', a5: 'Guacamole', a6: 'Plateau de mezzés', a7: 'Soupe à l’oignon', a9: 'Chili con carne', a10: 'Pâtes carbonara',
         a11: 'Taboulé', a12: 'Ramen', a14: 'Thé à la menthe', a15: 'Mojito', a16: 'Chocolat chaud', a20: 'Lassi à la mangue',
         a25: 'Ratatouille', a27: 'Rouleaux de printemps', a28: 'Salade niçoise', a29: 'Gaspacho', a34: 'Mousse au chocolat', a35: 'Rougail saucisse',
@@ -79,6 +80,7 @@
       guideName: 'Le contremaître', guide: '<svg class="tb-monk" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#eef1e6" stroke="#2f5d50" stroke-width="2"/><path d="M10 60c2-14 10-22 22-22s20 8 22 22z" fill="#3d5a7a"/><path d="M28 40l4 8 4-8" fill="#f3e3c0"/><path d="M30 42h4l-1 6h-2z" fill="#a8322a"/><circle cx="32" cy="28" r="10" fill="#e6b183" stroke="#7a4a2a" stroke-width="1.2"/><path d="M27 27q2 1.4 4 0M33 27q2 1.4 4 0" fill="none" stroke="#5a3218" stroke-width="1.3" stroke-linecap="round"/><path d="M25 32q7 -3 14 0q-3 3 -7 1q-4 2 -7 -1z" fill="#5a3218"/><path d="M20 22c0-8 6-11 12-11s12 3 12 11z" fill="#2f3a33"/><path d="M18 22h30q3 0 2 2H19q-2 0-1-2z" fill="#2f3a33"/></svg>', pdf: 'pnp-belle.pdf', karmaCol: ['#e3b744', '#7a5a12', '#fff2c4', '#4a3510'], anySoul: '#8f8f8f', soulPath: 'M3.4 20V15.8C1.2 15.4.4 13.4 1.6 11.6 3 9 6.6 7.4 10.6 7.4c4.4 0 8 2.4 8.4 5.6.2 1.6-.6 2.6-2 2.9V17h2.6c.4 0 .6.5.3.9-.8 1.3-2.2 2.1-3.8 2.1Z', soulHi: 'M3.4 15.8h13.6v1.1H3.4z',
       tags: { P: 'Commerce', M: 'Industrie', S: 'Sciences', C: 'Arts' },
       names: {
+        b61: 'L’Opéra Garnier', b62: 'Le Palais de l’Électricité', b63: 'Le Quai des Nations', 
         a60: 'La Fonderie', a1: 'L’École communale', a5: 'La Boulangerie', a6: 'La Brasserie', a7: 'Les Halles', a9: 'L’Atelier de mécanique',
         a10: 'La Verrerie', a11: 'Le Grand Magasin', a12: 'L’Usine à gaz', a14: 'Le Kiosque à musique', a15: 'Le Cabaret', a16: 'L’Atelier du peintre',
         a20: 'Le Théâtre de quartier', a25: 'Le Dépôt de matériaux', a27: 'Le Marché couvert', a28: 'L’Épicerie fine', a29: 'Le Bureau de poste',

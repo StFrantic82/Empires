@@ -203,6 +203,9 @@
     b52: () => sky('X') + ground() + pavilion(40, 106, SAF) + bowl(40, G) + riceBowl(146) + lamp(166, G, .8),
     b55: () => sky('C') + grass() + `<path d="M0 ${G} V12 H14 V${G - 12} H186 V${G}Z" fill="${STONE}" opacity=".5"/>` + tree(150, 1, '#c8553d') + T(60, G, 1, `<rect x="-4" y="-14" width="8" height="14" fill="#b8ad97" ${st}/><rect x="-11" y="-18" width="22" height="4" fill="#b8ad97" ${st}/><rect x="-7" y="-28" width="14" height="10" fill="#b8ad97" ${st}/><rect x="-3" y="-26" width="6" height="5" fill="#f2b84b"/><path d="M-12 -28 L0 -36 L12 -28Z" fill="#8a7a62" ${st}/>`) + rock(100, .8) + lotus(30, G + 4) + bamboo(170, 2),
     b56: () => sky('P') + hills() + ground() + house(6, 40, SAF) + house(50, 36, '#8a5a3a') + house(90, 40, SAF) + house(134, 46, RED) + child(88),
+    b61: () => sky('X') + hills() + ground() + stupa(80, 1.25) + scaffold(120, 40, 34) + monk(150, .9, SAF, 'stand') + jar(40, G, '#b0713a', .9),
+    b62: () => sky('J') + mountains(.22) + ground() + gate(18, 50) + monk(100, 1, '#c9661e', 'walk') + monk(130, 1, SAF, 'stand') + lantern(150, 20) + bowl(112, G),
+    b63: () => sky('J') + ground() + chest(70) + coins(108) + bowl(132, G) + jar(156, G, '#b0713a', .9) + monk(40, 1, SAF, 'stand') + banners(),
     b57: () => sky('C') + ground() + pavilion(40, 106, '#2b5aa8') + crowd(16, 2) + crowd(150, 2),
   };
   window.SCENES = S;

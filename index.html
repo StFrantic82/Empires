@@ -1706,7 +1706,7 @@ function cardsHTML() {
       <a href="${SHEET_URL}" target="_blank" rel="noopener">La Roue des Vies — données du jeu</a>
       <span class="note">${sheetSync.state === 'ok' ? 'À jour' + (sheetSync.at ? ' (synchronisé le ' + new Date(sheetSync.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ')' : '') : sheetSync.state === 'busy' ? 'Synchronisation en cours…' : sheetSync.state === 'err' || sheetSync.state === 'off' ? esc(sheetSync.msg) : 'Le tableur se met à jour à chaque enregistrement, et à l’ouverture de l’app si les cartes ont changé.'}</span>
       <button id="syncSheet" ${sheetSync.state === 'busy' ? 'disabled' : ''}>Synchroniser maintenant</button></div></section>
-  <section class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 8px">Dos des cartes</h2><div class="row" style="gap:12px;align-items:flex-end;flex-wrap:wrap">${['w1', 'w2', 'sanct'].map(k => cardBackHTML(k)).join('')}<div class="pnp-off" style="width:auto;height:auto">${cardBackHTML('off')}</div></div><p class="note" style="margin-top:8px">Dans le Print &amp; Play, chaque page de cartes est suivie de la page de leurs dos, en miroir : imprimez en recto-verso (retournement sur le bord long).</p></section>
+  <section class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 8px">Dos des cartes</h2><div class="row" style="gap:12px;align-items:flex-end;flex-wrap:wrap">${['w1', 'w2', 'sanct'].map(k => cardBackHTML(k)).join('')}<div class="pnp-off" style="width:auto;height:auto">${cardBackHTML('off')}</div></div><p class="note" style="margin-top:8px">Dans le Print &amp; Play, les cartes sont regroupées par dos : chaque page de dos sert à plusieurs pages de cartes et indique combien de fois l’imprimer et au verso de quelles pages. Les cartes restantes partagent une page « Cartes diverses » avec son propre verso. Imprimez en recto-verso (retournement sur le bord long).</p></section>
   <div style="display:flex;flex-wrap:wrap;gap:12px">${list.map(c => cardHTML(c, { extra: editable ? `<div class="edit row" style="padding:6px 8px;border-top:1px solid #cfc6b4;gap:6px;font-size:12px;color:#4a4337">
       <label>Valeur <input data-ov="${c.id}:v" type="number" min="0" max="20" value="${E.cardValue(c)}"></label>
       <label>PV <input data-ov="${c.id}:pv" type="number" min="0" max="20" value="${c.pv}"></label>
@@ -1761,21 +1761,35 @@ function cardBackHTML(kind) {
 function pnpHTML() {
   const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
   const sheet = (title, inner, cls = '') => `<section class="pnp-sheet ${cls}"><div class="pnp-title">La Roue des Vies — ${title}</div>${inner}</section>`;
-  // œuvres : 12 par page, cartes carrées 63 × 63 mm
-  const works = chunk(E.CARDS, 12).map((g, i, all) => sheet(`Œuvres (${i + 1}/${all.length})`, `<div class="pnp-grid">${g.map(c => `<div class="pnp-card">${cardHTML(c)}</div>`).join('')}</div>`));
-  // offrandes : autant d'exemplaires que dans la pioche
+  // Cartes carrées (œuvres et Sanctuaires, 63 × 63 mm, 12 par page) regroupées par dos :
+  // les pages d'un même dos partagent UNE page de dos, à imprimer en autant d'exemplaires ;
+  // les cartes restantes de chaque sorte se partagent des pages mixtes, qui ont leur propre verso.
+  const mirror = (items, cols, blank) => chunk(items, cols).map(r => { const row = Array(cols).fill(blank); r.forEach((x, j) => { row[cols - 1 - j] = x; }); return row; }).flat();
+  const SQ = [['w1', 'Œuvres de niveau 1', E.CARDS.filter(c => c.lvl === 1).map(c => cardHTML(c))], ['w2', 'Œuvres de niveau 2', E.CARDS.filter(c => c.lvl === 2).map(c => cardHTML(c))], ['sanct', 'Sanctuaires', E.WONDERS.map(W => wonderCardHTML(W))]];
+  const groups = SQ.map(([k, t, l]) => ({ k, t, full: chunk(l.slice(0, Math.floor(l.length / 12) * 12), 12), rest: l.slice(Math.floor(l.length / 12) * 12) }));
+  // tant que les restes ne tiennent pas sur les pages mixtes au mieux remplies, le plus gros reste prend une page à lui
+  while (groups.reduce((a, g) => a + g.rest.length, 0) > 12) { const big = groups.slice().sort((x, y) => y.rest.length - x.rest.length)[0]; big.full.push(big.rest); big.rest = []; }
+  let pageNo = 0; const out = [];
+  const cell = h => `<div class="pnp-card">${h}</div>`, blankSq = '<div class="pnp-card pnp-blank"></div>';
+  const T1 = k => k === 'sanct' ? 'Sanctuaires' : `Œuvres de niveau ${k === 'w1' ? 1 : 2}`;
+  const backT = (k, n, a, b) => n > 1 ? `${T1(k)} : dos, à imprimer ${n} fois (verso des pages ${a} à ${b})` : `${T1(k)} : dos (verso de la page ${a})`;
+  for (const g of groups) if (g.full.length) {
+    const first = pageNo + 1;
+    g.full.forEach((pg, i) => out.push(sheet(`${T1(g.k)} (${i + 1}/${g.full.length}) · page ${++pageNo}`, `<div class="pnp-grid">${pg.map(cell).join('')}${Array(12 - pg.length).fill(blankSq).join('')}</div>`)));
+    out.push(sheet(backT(g.k, g.full.length, first, pageNo), `<div class="pnp-grid">${Array(12).fill(cell(cardBackHTML(g.k))).join('')}</div>`, 'pnp-backs'));
+  }
+  const mixed = groups.flatMap(g => g.rest.map(h => [g.k, h]));
+  chunk(mixed, 12).forEach(pg => {
+    out.push(sheet(`Cartes diverses · page ${++pageNo}`, `<div class="pnp-grid">${pg.map(([, h]) => cell(h)).join('')}${Array(12 - pg.length).fill(blankSq).join('')}</div>`));
+    out.push(sheet(`Cartes diverses : dos (verso de la page ${pageNo})`, `<div class="pnp-grid">${mirror(pg.map(([k]) => cell(cardBackHTML(k))), 3, blankSq).join('')}</div>`, 'pnp-backs'));
+  });
+  const squares = out.join('');
+  // offrandes : autant d'exemplaires que dans la pioche ; toutes ont le même dos : une seule page de dos
   const offer = g => `<div class="pnp-card pnp-off"><div class="po-in"><img src="img/${g}.svg" alt=""><div class="po-n">${esc(E.GUILD_NAMES[g])}</div>${g === 'voy' ? `<div class="po-r">${['mar', 'art', 'eru'].map(x => `<span><img src="img/${x}.svg" alt="" style="width:7mm;height:7mm"> −1</span>`).join('')}</div>` : `<div class="po-r">${[1, 2, 3, 4, 5, 6].map(k => `<span>${blessIco(g, k, 18)}</span>`).join('')}</div>`}</div></div>`;
   const offers = E.GCARDS.map(c => offer(c.g));
   const offs = chunk(offers, 16).map((g, i, all) => sheet(`Offrandes (${i + 1}/${all.length})`, `<div class="pnp-grid pnp-ogrid">${g.join('')}</div>`));
-  // Sanctuaires
-  const wond = chunk(E.WONDERS, 12).map((g, i, all) => sheet(`Sanctuaires (${i + 1}/${all.length})`, `<div class="pnp-grid">${g.map(W => `<div class="pnp-card">${wonderCardHTML(W)}</div>`).join('')}</div>`));
-  // Dos des cartes : une page de dos après chaque page de recto, en miroir horizontal (impression recto-verso, bord long)
-  const mirror = (items, cols, blank) => chunk(items, cols).map(r => { const row = Array(cols).fill(blank); r.forEach((x, j) => { row[cols - 1 - j] = x; }); return row; }).flat();
-  const backs = (title, items, cols, cls, grid) => sheet(`${title} — dos (imprimer au verso)`, `<div class="pnp-grid ${grid}">${mirror(items, cols, `<div class="pnp-card ${cls} pnp-blank"></div>`).join('')}</div>`, 'pnp-backs');
-  const worksB = chunk(E.CARDS, 12).map((g, i, all) => backs(`Œuvres (${i + 1}/${all.length})`, g.map(c => `<div class="pnp-card">${cardBackHTML(c.lvl === 2 ? 'w2' : 'w1')}</div>`), 3, '', ''));
-  const offsB = chunk(E.GCARDS, 16).map((g, i, all) => backs(`Offrandes (${i + 1}/${all.length})`, g.map(() => `<div class="pnp-card pnp-off">${cardBackHTML('off')}</div>`), 4, 'pnp-off', 'pnp-ogrid'));
-  const wondB = chunk(E.WONDERS, 12).map((g, i, all) => backs(`Sanctuaires (${i + 1}/${all.length})`, g.map(() => `<div class="pnp-card">${cardBackHTML('sanct')}</div>`), 3, '', ''));
-  const interleave = (fronts, bk) => fronts.map((f, i) => f + (bk[i] || '')).join('');
+  const offsBack = sheet(`Offrandes : dos, à imprimer ${offs.length} fois (verso de chaque page d’offrandes)`, `<div class="pnp-grid pnp-ogrid">${Array(16).fill(`<div class="pnp-card pnp-off">${cardBackHTML('off')}</div>`).join('')}</div>`, 'pnp-backs');
+  const offPages = offs[0] + offsBack + offs.slice(1).join('');
   // plateaux joueurs : roue, Éveil, autels, mandala
   const blank = { wheel: [0, 0, 0, 0, 0, 0], guilds: { mar: [], art: [], eru: [] }, retired: 0, plans: 0 };
   const board = col => `<div class="pnp-board2" style="--pc:${col}">
@@ -1798,7 +1812,7 @@ function pnpHTML() {
     <p>Ce document est construit directement à partir des données du jeu : il est <strong>toujours à jour</strong> (cartes, coûts, PV, effets, réglages enregistrés). Cliquez sur « Imprimer / PDF » et choisissez <em>Enregistrer au format PDF</em>, format A4, marges par défaut, <em>graphiques d’arrière-plan</em> activés.</p>
     <p class="small mute">Contenu : règles, carnet de score, ${n} œuvres, ${ng} offrandes, ${nw} Sanctuaires, 1 plateau personnel (à imprimer 4 fois), pions. Œuvres en cartes carrées de 63 × 63 mm, offrandes en 41 × 63 mm.</p>
     <a class="cta" href="https://stfrantic82.github.io/Empires/pnp.pdf" target="_blank" rel="noopener">Télécharger le PDF</a> <button id="pnpPrint">Imprimer cette page (version la plus récente)</button></section>
-  <div class="pnp">${rules}${scores}${boards}${interleave(works, worksB)}${interleave(offs, offsB)}${interleave(wond, wondB)}${tokens}</div>`;
+  <div class="pnp">${rules}${scores}${boards}${squares}${offPages}${tokens}</div>`;
 }
 
 // Illustrations des règles : construites avec les vrais éléments du jeu (roue, autels, cartes), donc toujours à jour
