@@ -688,6 +688,19 @@ aside .city .cell{min-height:84px}
 .skinpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.skinpick button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;text-align:center;line-height:1.2}.skinpick button img{width:42px;height:42px}.skinpick button b{font-size:14px}.skinpick button span{font-size:11.5px;color:var(--mute)}.skinpick button.on{border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.35);background:var(--panel2)}@media(max-width:560px){.skinpick{grid-template-columns:1fr}}
 :root[data-skin=belle]{--laque:#2f5d50;--laque2:#1f3f36;--or:#c9a227;--accentInk:light-dark(#2f5d50,#9fd3c0);--brown:light-dark(#2f5d50,#c9e0c0);--safran:#c9a227}
 :root[data-skin=cuisine]{--laque:#8e2a1e;--laque2:#5e1a12;--or:#d9a33a;--accentInk:light-dark(#8e2a1e,#f6b28c);--brown:light-dark(#8e2a1e,#f2c46a)}
+.cardback{width:60mm;height:60mm;border-radius:3mm;box-sizing:border-box;padding:2.2mm;display:flex;background:radial-gradient(rgba(255,240,200,.14) .35mm,transparent .45mm) 0 0/3mm 3mm,var(--cbbg,#6b3a1c);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.pnp-off .cardback{width:38mm;height:60mm}
+.cardback .cb-frame{flex:1;border:.6mm solid var(--cbor,#e9b949);border-radius:2mm;outline:.25mm solid var(--cbor,#e9b949);outline-offset:-1.6mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6mm;color:#fff7e2;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(255,240,200,.28),transparent 62%)}
+.cardback .cb-title{font:600 3.6mm/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.2mm;padding:0 2mm}
+.cardback .cb-logo{width:24mm;height:24mm;border-radius:50%;box-shadow:0 0 0 .6mm var(--cbor,#e9b949),0 0 4mm rgba(255,220,140,.5)}
+.pnp-off .cardback .cb-logo{width:20mm;height:20mm}
+.cardback .cb-kind{font:700 2.6mm/1.2 "Source Sans 3",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.35mm;opacity:.95}
+.cardback .cb-icons{display:flex;gap:1.2mm;align-items:center}.cardback .cb-sub{width:6mm;height:6mm}
+.cardback .cb-lvl{font:700 4.4mm/1 "Cormorant Garamond",Georgia,serif;color:var(--cbor,#e9b949);border:.4mm solid var(--cbor,#e9b949);border-radius:50%;width:8mm;height:8mm;display:grid;place-items:center}
+.cb-w1{--cbbg:#7a4a24}.cb-w2{--cbbg:#5a1f1c}.cb-off{--cbbg:#3f4a3a}.cb-sanct{--cbbg:#4b2a63}
+:root[data-skin=cuisine] .cb-w1{--cbbg:#8e2a1e}:root[data-skin=cuisine] .cb-w2{--cbbg:#3d1b16}:root[data-skin=cuisine] .cb-off{--cbbg:#2f4a3a}:root[data-skin=cuisine] .cb-sanct{--cbbg:#2b2f45}
+:root[data-skin=belle] .cardback{--cbor:#d8b54a}:root[data-skin=belle] .cb-w1{--cbbg:#2f5d50}:root[data-skin=belle] .cb-w2{--cbbg:#1d3d35}:root[data-skin=belle] .cb-off{--cbbg:#5a3a2a}:root[data-skin=belle] .cb-sanct{--cbbg:#2b3450}
+.pnp-blank{outline:none!important;visibility:hidden}
 </style>
 </head>
 <body>
@@ -721,7 +734,7 @@ const WOOD = '#e8902e'; // âmes : flammes ambrées
 const TAGICON = { P: 'prosperite', M: 'devotion', S: 'connaissance', C: 'arts' };
 const TAGC = { P: 'var(--P)', M: 'var(--M)', S: 'var(--S)', C: 'var(--C)', J: 'var(--J)' };
 // Les âmes ont la forme d'une flamme ; les pions des joueurs gardent la forme d'un personnage.
-const FLAME = 'M10.6 1.2c.5 2.6 2.4 4.3 4 6.2 1.5 1.8 2.6 3.7 2.6 6.2 0 4.3-3.3 7.4-7.2 7.4S2.8 17.9 2.8 13.6c0-2.6 1.2-4.6 2.7-6.2.3 1.6 1 2.8 2.2 3.4-.3-3.6.8-6.9 2.9-9.6z';
+const FLAME = (window.SKIN && SKIN.soulPath) || 'M10.6 1.2c.5 2.6 2.4 4.3 4 6.2 1.5 1.8 2.6 3.7 2.6 6.2 0 4.3-3.3 7.4-7.2 7.4S2.8 17.9 2.8 13.6c0-2.6 1.2-4.6 2.7-6.2.3 1.6 1 2.8 2.2 3.4-.3-3.6.8-6.9 2.9-9.6z';
 const MEEPLE = 'M10 1c2.6 0 4.3 1.9 4.3 4.2 0 1.3-.5 2.4-1.4 3.2l5.2 1.9c1.2.4 1.6 1.8.9 2.8-.5.6-1.3.8-2 .5l-2.7-1 3 6.2c.4.9-.2 1.9-1.2 1.9h-3.2L10 15.9l-2.9 4.8H3.9c-1 0-1.6-1-1.2-1.9l3-6.2-2.7 1c-.7.3-1.5.1-2-.5-.7-1-.3-2.4.9-2.8l5.2-1.9C6.2 7.6 5.7 6.5 5.7 5.2 5.7 2.9 7.4 1 10 1z';
 
 let view = 'jouer';
@@ -902,7 +915,7 @@ function wheelSVG(p, color, opts = {}) {
     const n = p.wheel[i], slots = [[52, -16], [52, 16], [86, -18], [86, 0], [86, 18], [52, 0]];
     for (let k = 0; k < Math.min(n, 6); k++) {
       const [mx, my] = pt(slots[k][0], c + slots[k][1]);
-      o.push(`<g transform="translate(${f(mx - 10)} ${f(my - 11)})" pointer-events="none"><path d="${FLAME}" fill="${color}" stroke="${ink}" stroke-width="1.3"/><path d="M10.3 10.5c1.8 1.9 3 3.2 3 5.1 0 1.9-1.4 3.2-3.2 3.2S6.9 17.5 6.9 15.6c0-1.6 1.3-3 3.4-5.1z" fill="#fff3c4" opacity=".85"/></g>`);
+      o.push(`<g transform="translate(${f(mx - 10)} ${f(my - 11)})" pointer-events="none"><path d="${FLAME}" fill="${color}" stroke="${ink}" stroke-width="1.3"/><path d="${(window.SKIN && SKIN.soulHi) || 'M10.3 10.5c1.8 1.9 3 3.2 3 5.1 0 1.9-1.4 3.2-3.2 3.2S6.9 17.5 6.9 15.6c0-1.6 1.3-3 3.4-5.1z'}" fill="#fff3c4" opacity=".85"/></g>`);
     }
     if (n > 6) { const [bx, by] = pt(104, c); o.push(`<g pointer-events="none"><circle cx="${f(bx)}" cy="${f(by)}" r="10" fill="${ink}"/><text x="${f(bx)}" y="${f(by + 4)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fbf7ee">×${n}</text></g>`); }
     { const [ax, ay] = pt(R + 16, c + 15); const col = i >= 5 ? '#7b3fa0' : i >= 3 ? '#d9661a' : i >= 1 ? '#4f8a33' : '#7a6650'; o.push(`<g transform="translate(${f(ax - 7)} ${f(ay - 8)}) scale(.72)" pointer-events="none"><path d="${FLAME}" fill="${col}" stroke="#3a2e1f" stroke-width=".9"/></g>`); } // repère d'âge sur le bord fixe
@@ -1577,6 +1590,7 @@ function cardsHTML() {
       <a href="${SHEET_URL}" target="_blank" rel="noopener">La Roue des Vies — données du jeu</a>
       <span class="note">${sheetSync.state === 'ok' ? 'À jour' + (sheetSync.at ? ' (synchronisé le ' + new Date(sheetSync.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ')' : '') : sheetSync.state === 'busy' ? 'Synchronisation en cours…' : sheetSync.state === 'err' || sheetSync.state === 'off' ? esc(sheetSync.msg) : 'Le tableur se met à jour à chaque enregistrement, et à l’ouverture de l’app si les cartes ont changé.'}</span>
       <button id="syncSheet" ${sheetSync.state === 'busy' ? 'disabled' : ''}>Synchroniser maintenant</button></div></section>
+  <section class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 8px">Dos des cartes</h2><div class="row" style="gap:12px;align-items:flex-end;flex-wrap:wrap">${['w1', 'w2', 'sanct'].map(k => cardBackHTML(k)).join('')}<div class="pnp-off" style="width:auto;height:auto">${cardBackHTML('off')}</div></div><p class="note" style="margin-top:8px">Dans le Print &amp; Play, chaque page de cartes est suivie de la page de leurs dos, en miroir : imprimez en recto-verso (retournement sur le bord long).</p></section>
   <div style="display:flex;flex-wrap:wrap;gap:12px">${list.map(c => cardHTML(c, { extra: editable ? `<div class="edit row" style="padding:6px 8px;border-top:1px solid #cfc6b4;gap:6px;font-size:12px;color:#4a4337">
       <label>Valeur <input data-ov="${c.id}:v" type="number" min="0" max="20" value="${E.cardValue(c)}"></label>
       <label>PV <input data-ov="${c.id}:pv" type="number" min="0" max="20" value="${c.pv}"></label>
@@ -1622,17 +1636,30 @@ function csv() {
 /* ---------- Règles ---------- */
 
 /* ---------- Print & Play : généré à partir des données du jeu, donc toujours à jour ---------- */
+// Dos de carte : motif, roue du jeu au centre, nom du jeu et type de carte (w1, w2 : œuvres ; off : offrandes ; sanct : Sanctuaires)
+function cardBackHTML(kind) {
+  const K = { w1: ['Œuvre', 'Niveau 1', 'I'], w2: ['Œuvre', 'Niveau 2', 'II'], off: ['Offrande', '', ''], sanct: ['Sanctuaire', '', ''] }[kind];
+  const ico = kind === 'off' ? '<img class="cb-sub" src="img/mar.svg" alt=""><img class="cb-sub" src="img/art.svg" alt=""><img class="cb-sub" src="img/eru.svg" alt="">' : kind === 'sanct' ? '<img class="cb-sub" src="img/sanctuaire.svg" alt="">' : `<span class="cb-lvl">${K[2]}</span>`;
+  return `<div class="cardback cb-${kind}"><div class="cb-frame"><div class="cb-title">La Roue des Vies</div><img class="cb-logo" src="img/samsara.svg" alt=""><div class="cb-kind">${K[0]}${K[1] ? ` · ${K[1]}` : ''}</div><div class="cb-icons">${ico}</div></div></div>`;
+}
 function pnpHTML() {
   const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
   const sheet = (title, inner, cls = '') => `<section class="pnp-sheet ${cls}"><div class="pnp-title">La Roue des Vies — ${title}</div>${inner}</section>`;
   // œuvres : 12 par page, cartes carrées 63 × 63 mm
-  const works = chunk(E.CARDS, 12).map((g, i, all) => sheet(`Œuvres (${i + 1}/${all.length})`, `<div class="pnp-grid">${g.map(c => `<div class="pnp-card">${cardHTML(c)}</div>`).join('')}</div>`)).join('');
+  const works = chunk(E.CARDS, 12).map((g, i, all) => sheet(`Œuvres (${i + 1}/${all.length})`, `<div class="pnp-grid">${g.map(c => `<div class="pnp-card">${cardHTML(c)}</div>`).join('')}</div>`));
   // offrandes : autant d'exemplaires que dans la pioche
   const offer = g => `<div class="pnp-card pnp-off"><div class="po-in"><img src="img/${g}.svg" alt=""><div class="po-n">${esc(E.GUILD_NAMES[g])}</div>${g === 'voy' ? `<div class="po-r">${['mar', 'art', 'eru'].map(x => `<span><img src="img/${x}.svg" alt="" style="width:7mm;height:7mm"> −1</span>`).join('')}</div>` : `<div class="po-r">${[1, 2, 3, 4, 5, 6].map(k => `<span>${blessIco(g, k, 18)}</span>`).join('')}</div>`}</div></div>`;
   const offers = E.GCARDS.map(c => offer(c.g));
-  const offs = chunk(offers, 16).map((g, i, all) => sheet(`Offrandes (${i + 1}/${all.length})`, `<div class="pnp-grid pnp-ogrid">${g.join('')}</div>`)).join('');
+  const offs = chunk(offers, 16).map((g, i, all) => sheet(`Offrandes (${i + 1}/${all.length})`, `<div class="pnp-grid pnp-ogrid">${g.join('')}</div>`));
   // Sanctuaires
-  const wond = chunk(E.WONDERS, 12).map((g, i, all) => sheet(`Sanctuaires (${i + 1}/${all.length})`, `<div class="pnp-grid">${g.map(W => `<div class="pnp-card">${wonderCardHTML(W)}</div>`).join('')}</div>`)).join('');
+  const wond = chunk(E.WONDERS, 12).map((g, i, all) => sheet(`Sanctuaires (${i + 1}/${all.length})`, `<div class="pnp-grid">${g.map(W => `<div class="pnp-card">${wonderCardHTML(W)}</div>`).join('')}</div>`));
+  // Dos des cartes : une page de dos après chaque page de recto, en miroir horizontal (impression recto-verso, bord long)
+  const mirror = (items, cols, blank) => chunk(items, cols).map(r => { const row = Array(cols).fill(blank); r.forEach((x, j) => { row[cols - 1 - j] = x; }); return row; }).flat();
+  const backs = (title, items, cols, cls, grid) => sheet(`${title} — dos (imprimer au verso)`, `<div class="pnp-grid ${grid}">${mirror(items, cols, `<div class="pnp-card ${cls} pnp-blank"></div>`).join('')}</div>`, 'pnp-backs');
+  const worksB = chunk(E.CARDS, 12).map((g, i, all) => backs(`Œuvres (${i + 1}/${all.length})`, g.map(c => `<div class="pnp-card">${cardBackHTML(c.lvl === 2 ? 'w2' : 'w1')}</div>`), 3, '', ''));
+  const offsB = chunk(E.GCARDS, 16).map((g, i, all) => backs(`Offrandes (${i + 1}/${all.length})`, g.map(() => `<div class="pnp-card pnp-off">${cardBackHTML('off')}</div>`), 4, 'pnp-off', 'pnp-ogrid'));
+  const wondB = chunk(E.WONDERS, 12).map((g, i, all) => backs(`Sanctuaires (${i + 1}/${all.length})`, g.map(() => `<div class="pnp-card">${cardBackHTML('sanct')}</div>`), 3, '', ''));
+  const interleave = (fronts, bk) => fronts.map((f, i) => f + (bk[i] || '')).join('');
   // plateaux joueurs : roue, Éveil, autels, mandala
   const blank = { wheel: [0, 0, 0, 0, 0, 0], guilds: { mar: [], art: [], eru: [] }, retired: 0, plans: 0 };
   const board = col => `<div class="pnp-board2" style="--pc:${col}">
@@ -1655,7 +1682,7 @@ function pnpHTML() {
     <p>Ce document est construit directement à partir des données du jeu : il est <strong>toujours à jour</strong> (cartes, coûts, PV, effets, réglages enregistrés). Cliquez sur « Imprimer / PDF » et choisissez <em>Enregistrer au format PDF</em>, format A4, marges par défaut, <em>graphiques d’arrière-plan</em> activés.</p>
     <p class="small mute">Contenu : règles, carnet de score, ${n} œuvres, ${ng} offrandes, ${nw} Sanctuaires, 1 plateau personnel (à imprimer 4 fois), pions. Œuvres en cartes carrées de 63 × 63 mm, offrandes en 41 × 63 mm.</p>
     <a class="cta" href="https://stfrantic82.github.io/Empires/pnp.pdf" target="_blank" rel="noopener">Télécharger le PDF</a> <button id="pnpPrint">Imprimer cette page (version la plus récente)</button></section>
-  <div class="pnp">${rules}${scores}${boards}${works}${offs}${wond}${tokens}</div>`;
+  <div class="pnp">${rules}${scores}${boards}${interleave(works, worksB)}${interleave(offs, offsB)}${interleave(wond, wondB)}${tokens}</div>`;
 }
 
 // Illustrations des règles : construites avec les vrais éléments du jeu (roue, autels, cartes), donc toujours à jour
