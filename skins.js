@@ -18,7 +18,7 @@
       css: ':root{--bg:light-dark(#f3ead8,#1c1714)}',
       tags: { P: 'Entrée', M: 'Plat', S: 'Dessert', C: 'Boisson' },
       names: {
-        a61: 'Clafoutis aux cerises', a62: 'Œufs mimosa', 
+        a61: 'Clafoutis aux cerises', a62: 'Pain de campagne', 
         b61: 'Pot-au-feu', b62: 'Plateau de fromages', b63: 'Brunch du dimanche', 
         a60: 'Pad thaï', a1: 'Crêpes', a5: 'Guacamole', a6: 'Plateau de mezzés', a7: 'Soupe à l’oignon', a9: 'Chili con carne', a10: 'Pâtes carbonara',
         a11: 'Taboulé', a12: 'Ramen', a14: 'Thé à la menthe', a15: 'Mojito', a16: 'Chocolat chaud', a20: 'Lassi à la mangue',

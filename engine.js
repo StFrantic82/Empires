@@ -29,7 +29,7 @@ const CARDS = [
   { id: 'a60', lvl: 1, name: 'Contempler le lotus', t: { M: 1 }, v: 4, c: [2, 2], pv: 5 },
   { id: 'a1', lvl: 1, g: 'art', name: 'Bénir les récoltes', t: { S: 1 }, v: 3, c: [1, 1], pv: 4, perm: { on: 'build', tag: 'P', ops: [{ op: 'gain', n: 1, lvl: 0 }] }, d: D.A },
   { id: 'a5', lvl: 1, g: 'art', name: 'Ouvrir une échoppe', t: { P: 1 }, v: 2, c: [1], pv: 2, imm: [{ op: 'gain', n: 1, lvl: { c: 'P', max: 5 } }], d: D.A },
-  { id: 'a6', lvl: 1, g: 'mar', name: 'Accueillir les voyageurs', t: { P: 1 }, v: 3, c: [1, 1], pv: 3, imm: [{ op: 'gain', n: { c: 'P' }, lvl: 1 }], d: D.B },
+  { id: 'a6', lvl: 1, g: 'mar', name: 'Accueillir les voyageurs', t: { P: 2 }, v: 3, c: [1, 1], pv: 2, imm: [{ op: 'gain', n: { c: 'P' }, lvl: 1 }], d: D.B },
   { id: 'a7', lvl: 1, g: 'eru', f: 'ag', name: 'Tenir le marché', t: { P: 1 }, v: 4, c: [2, 2], pv: 3, imm: [{ op: 'gain', n: 1, lvl: 3 }], d: D.C },
   { id: 'a9', lvl: 1, g: 'art', name: 'Veiller au monastère', t: { M: 1 }, v: 3, c: [1, 1], pv: 3, imm: [{ op: 'progress', n: 1, by: { c: 'M' } }], d: D.A },
   { id: 'a10', lvl: 1, g: 'mar', name: 'Gravir la montagne sacrée', t: { M: 1 }, v: 2, c: [1], pv: 3, imm: [{ op: 'gain', n: 1, lvl: { c: 'M', max: 5 } }], d: D.B },
@@ -90,9 +90,9 @@ const CARDS = [
   { id: 'a52', lvl: 1, name: 'Stocker les récoltes', t: { P: 1 }, v: 3, c: [1, 1], pv: 2, end: { adjTag: 'P', pts: 2 } },
   { id: 'a53', lvl: 1, name: 'Planter une borne', t: {}, v: 2, c: [1], pv: 1, end: { corner: 5 } },
   { id: 'a55', lvl: 1, name: 'Sonner le tambour', t: { M: 1 }, v: 4, c: [1, 2], pv: 3, end: { adjTag: 'M', pts: 2 } },
-  // Deux œuvres de niveau 1 ajoutées (36 au total, 3 planches de 12) : voisins Connaissance (comme a52 / a55) et une petite économie Prospérité
+  // Deux œuvres de niveau 1 ajoutées (36 au total, 3 planches de 12) : voisins Connaissance (comme a52 / a55) et une petite économie sans tag
   { id: 'a61', lvl: 1, g: 'art', name: 'Copier les sutras', t: { S: 1 }, v: 3, c: [1, 2], pv: 2, end: { adjTag: 'S', pts: 2 }, d: D.A },
-  { id: 'a62', lvl: 1, g: 'mar', name: 'Semer le riz', t: { P: 1 }, v: 3, c: [1, 2], pv: 2, imm: [{ op: 'gain', n: 1, lvl: 1 }, { op: 'plan', n: 1 }], d: D.A },
+  { id: 'a62', lvl: 1, g: 'mar', name: 'Semer le riz', t: {}, v: 3, c: [1, 2], pv: 2, imm: [{ op: 'gain', n: 1, lvl: 1 }, { op: 'plan', n: 1 }], d: D.A },
   { id: 'b51', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Ouvrir la grand-place', t: { C: 1 }, v: 6, c: [2, 4], pv: 1, end: { adjAny: 2 } },
   { id: 'b56', lvl: 2, f: 'br', fn: 3, req: { tags: { P: 1 } }, name: 'Peupler les faubourgs', t: { P: 1 }, v: 6, c: [2, 2, 2], pv: 4, end: { bronze: 1 }, d: D.A },
   // Trois œuvres de niveau 2 ajoutées (30 au total) : une sans tag, deux Jokers
