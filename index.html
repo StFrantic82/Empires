@@ -1824,7 +1824,8 @@ function rulesIcons(html) {
     for (const [re, ico] of R) {
       if (seen.has(re.source)) continue;
       const m = seg.match(re); if (!m) continue;
-      seen.add(re.source); seg = seg.slice(0, m.index) + `\u0001${R.findIndex(r => r[0] === re)}\u0002` + seg.slice(m.index);
+      seen.add(re.source); let at = m.index; const el = seg.slice(0, at).match(/[A-Za-zÀ-ÿ]+[’']$/); if (el) at -= el[0].length; // l’icône passe avant l’article élidé (d’épices, dell’…)
+      seg = seg.slice(0, at) + `\u0001${R.findIndex(r => r[0] === re)}\u0002` + seg.slice(at);
     }
     return seg.replace(/\u0001(\d+)\u0002/g, (x, i) => R[+i][1]);
   }).join('');
