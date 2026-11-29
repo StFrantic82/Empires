@@ -837,7 +837,7 @@ function endPoints(G, pi) {
     else if (e.perWheel) pts += Math.floor(wheelCount(p) * e.perWheel);
     else if (e.adjAny || e.adjTag) {
       const r = rowOf(i), c = colOf(i);
-      for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) if (a >= 0 && a < 3 && b >= 0 && b < 3 && p.grid[a * 3 + b]) pts += e.adjAny ? e.adjAny : ((BY_ID[p.grid[a * 3 + b].id].t[e.adjTag] || 0) > 0 ? e.pts : 0);
+      for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) if (a >= 0 && a < 3 && b >= 0 && b < 3 && p.grid[a * 3 + b]) pts += e.adjAny ? e.adjAny : (BY_ID[p.grid[a * 3 + b].id].t[e.adjTag] || 0) * e.pts; // chaque symbole compte : une œuvre à 2 symboles rapporte 2 fois
     }
     else if (e.corner) pts += [0, 2, 6, 8].includes(i) ? e.corner : 0;
     else if (e.guildTotal) pts += Math.floor(GUILDS.reduce((a, g) => a + p.guilds[g].length, 0) / e.guildTotal);
@@ -1219,7 +1219,7 @@ function cardText(c) {
     else if (e.perTag) out.end = `${e.pts} PV par tag ${e.perTag.map(k => TAG_NAMES[k]).join(' et ')}.`;
     else if (e.perWheel) out.end = e.perWheel < 1 ? `1 PV par ${Math.round(1 / e.perWheel)} âmes sur votre roue.` : `${e.perWheel} PV par âme sur votre roue.`;
     else if (e.adjAny) out.end = `${e.adjAny} PV par œuvre adjacente.`;
-    else if (e.adjTag) out.end = `${e.pts} PV par œuvre ${TAG_NAMES[e.adjTag]} adjacente.`;
+    else if (e.adjTag) out.end = `${e.pts} PV par tag ${TAG_NAMES[e.adjTag]} adjacent.`;
     else if (e.corner) out.end = `${e.corner} PV si cette œuvre est dans un coin de votre mandala.`;
     else if (e.guildTotal) out.end = `1 PV par ${e.guildTotal} offrandes que vous possédez.`;
     else if (e.atLvl) out.end = `${e.pts} PV par âme de niveau ${e.atLvl}${e.atLvl < 5 ? ' ou plus' : ''} sur votre roue.`;

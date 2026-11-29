@@ -701,6 +701,8 @@ aside .city .cell{min-height:84px}
 :root[data-skin=cuisine] .cb-w1{--cbbg:#8e2a1e}:root[data-skin=cuisine] .cb-w2{--cbbg:#3d1b16}:root[data-skin=cuisine] .cb-off{--cbbg:#2f4a3a}:root[data-skin=cuisine] .cb-sanct{--cbbg:#2b2f45}
 :root[data-skin=belle] .cardback{--cbor:#d8b54a}:root[data-skin=belle] .cb-w1{--cbbg:#2f5d50}:root[data-skin=belle] .cb-w2{--cbbg:#1d3d35}:root[data-skin=belle] .cb-off{--cbbg:#5a3a2a}:root[data-skin=belle] .cb-sanct{--cbbg:#2b3450}
 .pnp-blank{outline:none!important;visibility:hidden}
+.langpick{display:flex;justify-content:center;gap:6px;margin:0 0 10px}.langpick button{padding:3px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer;font:600 13px/1.4 inherit}.langpick button.on{border-color:#c9a227;background:var(--panel2)}
+.pv.sm.pvx2{width:56px!important;height:56px!important;font-size:21px!important;vertical-align:middle!important;padding:6px 0 0!important;align-content:center!important}
 </style>
 </head>
 <body>
@@ -723,7 +725,10 @@ aside .city .cell{min-height:84px}
 <script src="engine.js"></script>
 <script src="scenes-cuisine.js"></script>
 <script src="scenes-belle.js"></script>
+<script src="i18n-en.js"></script>
+<script src="i18n-it.js"></script>
 <script src="skins.js"></script>
+<script src="i18n.js"></script>
 <script>
 {
 const E = window.Empires;
@@ -819,10 +824,23 @@ const TAGW = { 'Prospérité': 'P', 'Dévotion': 'M', 'Connaissance': 'S', 'Arts
 function tagImg(k) { return `<img class="ti" src="img/${TAGICON[k]}.svg" alt="${E.TAG_NAMES[k]}" title="${E.TAG_NAMES[k]}">`; }
 // Sur les tuiles Sanctuaire, les PV par rang sont déjà sur les cases : le texte commence par un lotus sans chiffre
 function wonderShort(W) { const t = E.wonderText(W), m = t.match(/^\d+ \/ \d+ \/ \d+ PV\s*/); return m ? `<span class="pv sm" title="${esc(W.vals.join(' / '))} PV"></span>` + iconize(t.slice(m[0].length)) : iconize(t); }
+// Même chose qu'iconize, avec les mots de la langue choisie (I18N[lang].ico)
+function iconizeL(s, IW, keep, tok) {
+  const TW = Object.fromEntries(Object.entries(IW.tags).map(([k, v]) => [v, k])), tagAlt = Object.values(IW.tags).join('|');
+  s = s.replace(new RegExp(IW.altar, 'g'), m => { const g = IW.altarOf(m); return tok(`<img class="ti" src="img/${g}.svg" alt="${E.ALTAR[g]}" title="${E.ALTAR[g]}">`); });
+  s = s.replace(new RegExp(IW.oneEach, 'g'), () => tok(['P', 'M', 'S', 'C'].map(tagImg).join('')));
+  s = s.replace(new RegExp(`\\b${IW.tagWord} (${tagAlt})(?![\\wÀ-ÿ])`, 'g'), (m, w) => tok(tagImg(TW[w])));
+  s = s.replace(new RegExp(`(?<![\\wÀ-ÿ])(${tagAlt})(?![\\wÀ-ÿ])`, 'g'), (m, w) => tok(tagImg(TW[w])));
+  s = s.replace(new RegExp(`(\\d+(?: / \\d+)*) ${IW.pv}`, 'g'), (m, ns) => tok(ns.split(' / ').map(n => pvIcon(n, 'sm')).join('<span class="mute">/</span>')));
+  s = s.replace(new RegExp(`(\\d+|X) ${IW.karma}`, 'g'), (m, n) => tok(karmaIco(n, 18)));
+  return s.replace(/\u0001(\d+)\u0002/g, (m, k) => keep[+k]);
+}
 function iconize(raw) {
   // Chaque icône est mis de côté sous un jeton, pour que les remplacements suivants ne touchent pas à ses attributs (alt, title)
   const keep = [], tok = html => { keep.push(html); return `\u0001${keep.length - 1}\u0002`; };
-  let s = esc(raw);
+  const IW = window.LANG && window.LANG !== 'fr' && window.I18N[window.LANG].ico;
+  let s = esc(window.I18N_ON ? i18nPlain(raw) : raw);
+  if (IW) return iconizeL(s, IW, keep, tok);
   s = s.replace(/(?:l’|l')?Autel (?:du Karma|de la Vie|de l’Enseignement|de l'Enseignement)/g, m => { const g = /Karma/.test(m) ? 'eru' : /Vie/.test(m) ? 'mar' : 'art'; return tok(`<img class="ti" src="img/${g}.svg" alt="${E.ALTAR[g]}" title="${E.ALTAR[g]}">`); });
   s = s.replace(/1 tag de chaque type/g, () => tok(['P', 'M', 'S', 'C'].map(tagImg).join('')));
   s = s.replace(/\btags? (Prospérité|Dévotion|Connaissance|Arts)/g, (m, w) => tok(tagImg(TAGW[w])));
@@ -1026,6 +1044,7 @@ function setupHTML() {
     <p class="lead">Guidez des âmes de vie en vie. Chaque existence les rend plus sages ; leurs œuvres forment votre mandala, et les plus anciennes atteignent l’Éveil dans les grands sanctuaires.</p>
     <p class="credits">Un jeu de <b>Régis Crosnier &amp; Matthieu Verdier</b> · 2 à 4 joueurs · 30 min</p>
     <div class="home-box">
+      <div class="langpick" role="radiogroup" aria-label="Langue">${[['fr', 'Fran&#231;ais'], ['en', 'English'], ['it', 'Italiano']].map(([l, n]) => `<button role="radio" data-lang="${l}" aria-checked="${(window.LANG || 'fr') === l}" class="${(window.LANG || 'fr') === l ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="skinpick" role="radiogroup" aria-label="Version du jeu">${Object.values(window.SKINS || {}).map(k => `<button role="radio" aria-checked="${window.SKIN && SKIN.id === k.id}" class="${window.SKIN && SKIN.id === k.id ? 'on' : ''}" data-skin="${k.id}"><img src="img/${k.id === 'vies' ? './' : k.id + '/'}samsara.svg" alt=""><b>${rawTxt(k.title)}</b><span>${rawTxt(k.short + ' · ' + k.blurb)}</span></button>`).join('')}</div>
       <p class="small mute" style="margin:0 0 6px">Joueurs autour de cet écran</p>
       ${seatsHTML('l')}
@@ -1085,13 +1104,13 @@ function gameHTML() {
     return `<div id="tMarket${L}"><h3>Œuvres de niveau ${L} <span class="small mute" style="font-family:inherit;font-weight:400">· pioche ${G.decks[L].length}</span></h3><div class="cards">${back}${cards}</div></div>`;
   }).join('');
   const gpick = my && needGuild() && !G.pending;
-  const guildRow = `<div id="tGuilds"><h3>Offrandes <span class="small mute" style="font-family:inherit;font-weight:400">· pioche ${G.gdeck.length}</span></h3><div class="cards">${G.grow.map((id, gi) => { const c = E.BY_ID[id]; return `<div class="gcard ${gpick ? 'click' : ''}" ${gpick ? `data-gc="${gi}" tabindex="0" role="button" aria-label="Prendre la offrande ${esc(c.name)}"` : ''}><img src="img/${c.g}.svg" alt=""><div class="gn">${esc(c.name)}</div><div class="gt">${guildGain(p, c.g)}</div></div>`; }).join('') || '<span class="note">Plus d’offrandes.</span>'}</div></div>`;
+  const guildRow = `<div id="tGuilds"><h3>Offrandes <span class="small mute" style="font-family:inherit;font-weight:400">· pioche ${G.gdeck.length}</span></h3><div class="cards">${G.grow.map((id, gi) => { const c = E.BY_ID[id]; return `<div class="gcard ${gpick ? 'click' : ''}" ${gpick ? `data-gc="${gi}" tabindex="0" role="button" aria-label="Prendre l’offrande ${esc(c.name)}"` : ''}><img src="img/${c.g}.svg" alt=""><div class="gn">${esc(c.name)}</div><div class="gt">${guildGain(p, c.g)}</div></div>`; }).join('') || '<span class="note">Plus d’offrandes.</span>'}</div></div>`;
   const sc = E.scoreOf(G, pi);
   const panel = actionPanel(my);
   const canSpin = my && !G.pending && G.opts.guildChoice && G.mainDone && G.lastMain === 'guild' && !G.bonusBuilt;
   const opps = G.players.map((q, i) => {
     const s = E.scoreOf(G, i);
-    return `<div class="oppc ${i === G.cur ? 'cur' : ''}"><div class="row" style="justify-content:space-between"><strong><span class="dot" style="background:${seats[i].color}"></span> ${esc(seatName(i))}</strong><span class="chip pvi">${pvIcon(s.total, 'sm')}</span></div>
+    return `<div class="oppc ${i === G.cur ? 'cur' : ''}"><div class="row" style="justify-content:space-between"><strong><span class="dot" style="background:${seats[i].color}"></span> ${esc(seatName(i))}</strong><span class="chip pvi">${pvIcon(s.total, 'sm pvx2')}</span></div>
       <div class="ow" style="margin-top:6px">${q.wheel.map((n, l) => `<span title="niveau ${l}">${l}:${n}</span>`).join('')}</div>
       <div class="small mute">${G.opts.supply === 'cycle' ? `Âmes ${E.wheelCount(q) + q.grid.filter(c => c && c.occ).length}${G.opts.soulCap ? ` · réserve ${E.soulsLeft(G, i)}` : ''}` : `Réserve ${q.reserve} · Bloqués ${q.locked}`} · <span title="Karma en stock">${karmaIco(q.plans || 0, 18)}</span></div>
       ${recapIcons(G, i)}
@@ -1212,7 +1231,7 @@ function actionPanel(my) {
       const v = E.effectiveCost(G, G.cur, card, null);
       parts.push(`<div class="row"><strong>${esc(card.name)}</strong> — coût ${Array.isArray(v) ? v.join(', ') : v}
         ${cells.length ? '<span>: cliquez une case dorée de votre mandala.</span>' : '<span class="hot">: vous ne pouvez pas la réaliser.</span>'}
-        <label class="f" style="flex-direction:row">Payer avec <select id="payMode"><option value="exact" ${payMode === 'exact' ? 'selected' : ''}>le moins de gaspillage</option><option value="old" ${payMode === 'old' ? 'selected' : ''}>les âmes les plus vieux</option></select></label>
+        <label class="f" style="flex-direction:row">Payer avec <select id="payMode"><option value="exact" ${payMode === 'exact' ? 'selected' : ''}>le moins de gaspillage</option><option value="old" ${payMode === 'old' ? 'selected' : ''}>les âmes les plus anciennes</option></select></label>
         <button id="unsel">Annuler</button></div>`);
     } else parts.push(`<p style="margin:.3em 0"><strong>${second ? '2. Réalisez une œuvre' : 'Action principale : réalisez une œuvre'}</strong> (choisissez une carte du marché)${second ? ', <strong>ou</strong> <button id="spin">Tournez votre roue d’un cran</button>' : ''}</p>`);
   } else parts.push(`<p style="margin:.3em 0">Tour joué.</p>`);
@@ -1231,8 +1250,8 @@ function pendingHTML() {
   if (pd.type === 'takeGuild') return `<div><strong>Déposez une offrande et recevez sa bénédiction :</strong><div class="row" style="margin-top:6px">${pd.options.map(i => { const c = E.BY_ID[G.grow[i]]; return `<button data-res="${i}"><img src="img/${c.g}.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;border-radius:3px"> ${esc(c.name)}${c.g === 'voy' ? ' (joker)' : ' : ' + esc(E.matrixText(c.g, p.guilds[c.g].length + 1))}</button>`; }).join('')}</div></div>`;
   if (pd.type === 'retire') { const need = E.retireNeed(p, G);
     return `<div><strong>Une âme dépasse la case 5. Que fait-il ?</strong><div class="row" style="margin-top:6px"><button data-ress="zone">Attendre dans la zone d’Éveil (${(p.retired || 0) + 1} / ${need}${(p.retired || 0) + 1 >= need ? ' : marqueur Sanctuaire !' : ''})</button><button data-ress="zero">Revenir tout de suite au niveau 0</button></div></div>`; }
-  if (pd.type === 'eject') return `<div><strong>Une âme dépasse la case 5 et atteint l’Éveil. Sur quelle Sanctuaire ?</strong><div class="row" style="margin-top:6px">${pd.options.map(wi => { const W = E.W_BY_ID[G.wonders[wi].id]; return `<button data-res="${wi}">${esc(W.name)} (+${E.wonderPoints(G, G.cur, wi, G.wonders[wi].slots.length)} PV)</button>`; }).join('')}</div></div>`;
-  if (pd.type === 'retrigger') return `<div class="row"><strong>Déclencher l’effet immédiat de quel œuvre${pd.times > 1 ? ` (${pd.times} fois)` : ''} ?</strong>${pd.cells.map(i => `<button data-res="${i}">${esc(E.BY_ID[p.grid[i].id].name)}</button>`).join('')}<button data-res="-1">Passer</button></div>`;
+  if (pd.type === 'eject') return `<div><strong>Une âme dépasse la case 5 et atteint l’Éveil. Sur quel Sanctuaire ?</strong><div class="row" style="margin-top:6px">${pd.options.map(wi => { const W = E.W_BY_ID[G.wonders[wi].id]; return `<button data-res="${wi}">${esc(W.name)} (+${E.wonderPoints(G, G.cur, wi, G.wonders[wi].slots.length)} PV)</button>`; }).join('')}</div></div>`;
+  if (pd.type === 'retrigger') return `<div class="row"><strong>Déclencher l’effet immédiat de quelle œuvre${pd.times > 1 ? ` (${pd.times} fois)` : ''} ?</strong>${pd.cells.map(i => `<button data-res="${i}">${esc(E.BY_ID[p.grid[i].id].name)}</button>`).join('')}<button data-res="-1">Passer</button></div>`;
   if (pd.type === 'progress') return `<div class="row"><strong>Faites progresser une âme de ${pd.by} niveau${pd.by > 1 ? 'x' : ''} (encore ${pd.left}) — cliquez un niveau sur la roue ou :</strong>
     ${[0, 1, 2, 3, 4, 5].filter(l => p.wheel[l] > 0).map(l => `<button data-res="${l}">${l} → ${l + pd.by > 5 ? 'Sanctuaire' : l + pd.by}</button>`).join('')}<button data-res="-1">Terminer</button></div>`;
   return '';
@@ -1324,7 +1343,7 @@ function tutoSync() {
   const fresh = key !== tuto.last; tuto.last = key;
   const n = TUTO.length;
   const cur = Math.min(tuto.i + 1, n), mala = Array.from({ length: n }, (_, k) => `<i class="${k < cur ? 'on' : ''}${k === cur - 1 ? ' now' : ''}"></i>`).join('');
-  b.innerHTML = `<div class="tb-roll"></div><div class="tb-body"><div class="tb-head">${(window.SKIN && SKIN.guide) || MONK}<div><div class="tb-who">Le vieux moine</div><b>${st.t}</b></div></div><p>${tutoIcons(st.p)}</p>
+  b.innerHTML = `<div class="tb-roll"></div><div class="tb-body"><div class="tb-head">${(window.SKIN && SKIN.guide) || MONK}<div><div class="tb-who">Le vieux moine</div><b>${st.t}</b></div></div><p>${tutoIcons(window.I18N_ON ? textFilter(st.p) : st.p)}</p>
     <div class="tb-mala" role="img" aria-label="Étape ${cur} sur ${n}">${mala}</div>
     <div class="tb-btns"><button type="button" class="ghost" data-tq>Quitter le tutoriel</button><span class="tb-r">${tuto.i > 0 ? '<button type="button" class="tb-prev" data-tp>← Précédent</button>' : ''}${st.act ? '<span class="small mute">À vous de jouer…</span>' : `<button type="button" class="pri" data-tn>${tuto.i === n - 1 ? 'Terminer 🙏' : 'Suivant'}</button>`}</span></div></div><div class="tb-roll"></div>`;
   b.hidden = false;
@@ -1719,10 +1738,9 @@ function rulesIcons(html) {
     [/[Tt]ourn(?:ez|e) (?:votre|sa|la) roue/, TURNICO.replace('width="22" height="22"', 'width="15" height="15"').replace('class="bico"', 'class="rti"')],
   ];
   // Autres versions du jeu : le texte est d'abord traduit, puis les icônes repèrent les mots de la version
-  if (window.SKIN && SKIN.iconWords) {
-    html = skinText(html);
-    ['mar', 'art', 'eru', 'voy', 'sanct', 'eveil', 'karma', 'P', 'M', 'S', 'C', 'ame'].forEach((k, i) => { if (SKIN.iconWords[k]) R[i][0] = new RegExp(SKIN.iconWords[k]); });
-  }
+  const IWd = window.LANG && window.LANG !== 'fr' ? (((window.I18N[LANG].skins || {})[SKIN.id] || {}).iconWords || window.I18N[LANG].iconWords) : (window.SKIN && SKIN.iconWords);
+  if (window.I18N_ON || (window.SKIN && SKIN.iconWords)) html = (window.textFilter || skinText)(html);
+  if (IWd) ['mar', 'art', 'eru', 'voy', 'sanct', 'eveil', 'karma', 'P', 'M', 'S', 'C', 'ame', 'pv', 'offrande', 'tourne'].forEach((k, i) => { if (IWd[k]) R[i][0] = new RegExp(IWd[k]); });
   let skip = 0, seen = new Set();
   return html.split(/(<[^>]+>)/).map(seg => {
     if (seg.startsWith('<')) {
@@ -1848,6 +1866,7 @@ document.addEventListener('click', e => {
   const id = t.id, ds = t.dataset;
   if (ds.spin) return act({ type: 'spin' });
   if (ds.seat) { const [pref, i, k] = ds.seat.split(':'); seatPick[pref][+i] = k; return render(); }
+  { const lg = e.target.closest('button[data-lang]'); if (lg) { if (lg.dataset.lang !== (window.LANG || 'fr')) setLang(lg.dataset.lang); return; } }
   { const sk = e.target.closest('button[data-skin]'); if (sk) { if (!window.SKIN || sk.dataset.skin !== SKIN.id) setSkin(sk.dataset.skin); return; } }
   if (id === 'startLocal') { tutoStop(); return startLocal(); }
   if (id === 'tutoBtn') return startTutorial();

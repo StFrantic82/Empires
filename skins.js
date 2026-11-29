@@ -138,11 +138,24 @@
     return 'vies';
   }
   const S = SKINS[pick()];
-  window.SKINS = SKINS; window.SKIN = S;
+  // Langue : ?lang=fr|en|it, sinon le dernier choix de ce navigateur (données de traduction dans i18n-en.js / i18n-it.js)
+  const LANG = (() => { let q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { }
+    const ok = l => l === 'fr' || (window.I18N && window.I18N[l]);
+    if (q && ok(q)) { try { localStorage.setItem('rdv-lang', q); } catch (e) { } return q; }
+    try { const l = localStorage.getItem('rdv-lang'); if (l && ok(l)) return l; } catch (e) { } return 'fr'; })();
+  window.LANG = LANG;
+  S.pdfName = `pnp${S.id === 'vies' ? '' : '-' + S.id}${LANG === 'fr' ? '' : '-' + LANG}.pdf`;
+  const L = LANG !== 'fr' ? ((window.I18N[LANG].skins || {})[S.id] || {}) : null; // noms et titre de la version dans la langue
+  if (L) for (const k of ['title', 'short', 'blurb', 'lead', 'guideName', 'iconWords']) if (L[k]) S[k] = L[k];
+  for (const k of Object.keys(SKINS)) { const LL = LANG !== 'fr' && window.I18N[LANG].skins && window.I18N[LANG].skins[k]; if (LL && k !== S.id) for (const f of ['title', 'short', 'blurb']) if (LL[f]) SKINS[k][f] = LL[f]; }
+  window.setLang = l => { try { localStorage.setItem('rdv-lang', l); } catch (e) { } const u = new URL(location.href); u.searchParams.set('lang', l); location.href = u.toString(); };
+  window.SKINS = SKINS; window.SKIN = S; window.SKIN_ICONS = ICONS;
   window.setSkin = id => { try { localStorage.setItem('rdv-skin', id); } catch (e) { } const u = new URL(location.href); u.searchParams.set('v', id); location.href = u.toString(); };
-  if (S.id === 'vies') { window.skinText = s => s; return; }
+  window.skinText = s => s;
+  if (S.id !== 'vies' || L) {
 
   document.documentElement.dataset.skin = S.id;
+  if (!L) {
   // ---- Filtre de vocabulaire, construit à partir de S.words ----
   const w = S.words, rules = [...S.text];
   const add = (re, to) => rules.push([re, to]);
@@ -226,40 +239,49 @@
     return s;
   }
   window.skinText = skinText;
+  }
 
   // Noms de cartes et de Sanctuaires cités dans les textes (règles) : ancien nom → nom de la version, en tête du filtre
+  if (!L) {
   const ren = [];
   for (const c of E.CARDS) if (S.names[c.id] && c.name !== S.names[c.id]) ren.push([c.name, S.names[c.id]]);
   for (const W of E.WONDERS) if (S.wonders[W.id] && W.name !== S.wonders[W.id]) ren.push([W.name, S.wonders[W.id]]);
   ren.sort((a, b) => b[0].length - a[0].length);
   rules.unshift(...ren.map(([a, b]) => [a, rawName(b)]));
+  }
   // ---- Données : noms des cartes et des Sanctuaires ----
-  for (const c of E.CARDS) if (S.names[c.id]) c.name = S.names[c.id];
-  for (const c of E.BASE_CARDS || []) if (S.names[c.id]) c.name = S.names[c.id];
-  for (const W of E.WONDERS) if (S.wonders[W.id]) W.name = S.wonders[W.id];
-  for (const W of E.BASE_WONDERS || []) if (S.wonders[W.id]) W.name = S.wonders[W.id];
+  window.BASE_NAMES = {}; for (const c of E.CARDS) BASE_NAMES[c.name] = c.id; for (const W of E.WONDERS) BASE_NAMES[W.name] = W.id; // noms français d'origine (cités dans les textes)
+  const NM = (L && L.names) || S.names || {}, WN = (L && L.wonders) || S.wonders || {};
+  for (const c of E.CARDS) if (NM[c.id]) c.name = NM[c.id];
+  for (const c of E.BASE_CARDS || []) if (NM[c.id]) c.name = NM[c.id];
+  for (const W of E.WONDERS) if (WN[W.id]) W.name = WN[W.id];
+  for (const W of E.BASE_WONDERS || []) if (WN[W.id]) W.name = WN[W.id];
 
+  }
   // ---- Affichage : tout HTML posé dans la page passe par le filtre ----
+  const F = v => (window.textFilter || window.skinText)(v);
   const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
-  Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, this.tagName === 'SCRIPT' || this.tagName === 'STYLE' ? v : skinText(String(v))); } });
-  const ia = Element.prototype.insertAdjacentHTML; Element.prototype.insertAdjacentHTML = function (p, h) { return ia.call(this, p, skinText(h)); };
+  Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, this.tagName === 'SCRIPT' || this.tagName === 'STYLE' ? v : F(String(v))); } });
+  const ia = Element.prototype.insertAdjacentHTML; Element.prototype.insertAdjacentHTML = function (p, h) { return ia.call(this, p, F(h)); };
   const tc = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
-  Object.defineProperty(Node.prototype, 'textContent', { configurable: true, get() { return tc.get.call(this); }, set(v) { tc.set.call(this, this.nodeName === 'SCRIPT' || this.nodeName === 'STYLE' ? v : skinText(String(v))); } });
-  const sa = Element.prototype.setAttribute; Element.prototype.setAttribute = function (n, v) { return sa.call(this, n, (n === 'title' || n === 'aria-label' || n === 'alt') ? skinText(String(v)) : v); };
-  const ttl = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'title'); Object.defineProperty(HTMLElement.prototype, 'title', { configurable: true, get() { return ttl.get.call(this); }, set(v) { ttl.set.call(this, skinText(String(v))); } });
-  const al = window.alert, cf = window.confirm; window.alert = m => al(skinText(String(m))); window.confirm = m => cf(skinText(String(m)));
+  Object.defineProperty(Node.prototype, 'textContent', { configurable: true, get() { return tc.get.call(this); }, set(v) { tc.set.call(this, this.nodeName === 'SCRIPT' || this.nodeName === 'STYLE' ? v : F(String(v))); } });
+  const sa = Element.prototype.setAttribute; Element.prototype.setAttribute = function (n, v) { return sa.call(this, n, (n === 'title' || n === 'aria-label' || n === 'alt') ? F(String(v)) : v); };
+  const ttl = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'title'); Object.defineProperty(HTMLElement.prototype, 'title', { configurable: true, get() { return ttl.get.call(this); }, set(v) { ttl.set.call(this, F(String(v))); } });
+  const al = window.alert, cf = window.confirm; window.alert = m => al(F(String(m))); window.confirm = m => cf(F(String(m)));
 
   // Illustrations et feuille de style
   document.addEventListener('DOMContentLoaded', () => {
     if (window['SCENES_' + S.id]) window.SCENES = window['SCENES_' + S.id];
     if (window['WSCENES_' + S.id]) window.WSCENES = window['WSCENES_' + S.id];
-    document.title = skinText(document.title);
+    document.title = F(document.title);
     // Textes écrits en dur dans la page (en-tête, pied de page)
-    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-    for (let n; (n = tw.nextNode());) { const v = skinText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    for (const root of document.querySelectorAll('body > header, body > footer, body > nav')) { // le reste est rendu par l'app, déjà filtré
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n; (n = tw.nextNode());) { const v = F(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    }
     document.documentElement.dataset.skin = S.id;
-    for (const st of document.querySelectorAll('style')) st.textContent = st.textContent.replace(new RegExp(`url\\(img/(${ICONS.join('|')})\\.svg\\)`, 'g'), `url(img/${S.id}/$1.svg)`);
-    for (const im of document.querySelectorAll('img[src^="img/"]')) im.setAttribute('src', skinText('"' + im.getAttribute('src')).slice(1));
+    if (S.id !== 'vies') for (const st of document.querySelectorAll('style')) st.textContent = st.textContent.replace(new RegExp(`url\\(img/(${ICONS.join('|')})\\.svg\\)`, 'g'), `url(img/${S.id}/$1.svg)`);
+    for (const im of document.querySelectorAll('img[src^="img/"]')) im.setAttribute('src', F('"' + im.getAttribute('src')).slice(1));
   });
   // Les scripts d'illustration sont chargés avant celui-ci : on remplace tout de suite
   if (window['SCENES_' + S.id]) window.SCENES = window['SCENES_' + S.id];
