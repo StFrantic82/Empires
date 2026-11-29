@@ -284,6 +284,21 @@ th{color:var(--brown);font-family:'Yatra One',serif;font-weight:400}
 #tutoBubble .tb-mala i.now{background:radial-gradient(circle at 35% 30%,#ffe08a,#c9971f);border-color:#7a5a10;transform:scale(1.35)}
 #tutoBubble .ghost{color:#8a5a30}
 
+#cardList{position:fixed;inset:0;z-index:85;background:rgba(30,20,10,.55);display:grid;place-items:center;padding:14px}
+#cardList[hidden]{display:none}
+body.cl-open{overflow:hidden}
+#cardList .cl-box{width:min(1180px,100%);height:min(92vh,100%);display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--gold,#b98a4a);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.45);overflow:hidden}
+#cardList .cl-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 6px}
+#cardList .cl-top h2{margin:0}
+#cardList .cl-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:6px 14px 10px;border-bottom:1px solid var(--line,#d8cbb0)}
+#cardList .cl-bar label{display:flex;gap:6px;align-items:center;font-size:14px}
+#cardList .cl-tags{display:flex;gap:4px}
+#cardList .cl-tags button{padding:3px;width:36px;height:36px;display:grid;place-items:center;opacity:.55}
+#cardList .cl-tags button.on{opacity:1;outline:2px solid var(--gold,#b98a4a)}
+#cardList .cl-tags img{width:26px;height:26px}
+#cardList .cl-body{flex:1;overflow:auto;padding:4px 14px 18px}
+#cardList .cl-h{margin:14px 0 8px}
+#cardList .cl-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #leaveDlg{position:fixed;inset:0;z-index:90;background:rgba(40,12,5,.45);display:grid;place-items:center;padding:16px}
 #leaveDlg[hidden]{display:none}
 #leaveDlg .ld-box{width:min(440px,100%);filter:drop-shadow(0 14px 26px rgba(40,10,0,.5))}
@@ -701,6 +716,7 @@ aside .city .cell{min-height:84px}
 :root[data-skin=cuisine] .cb-w1{--cbbg:#8e2a1e}:root[data-skin=cuisine] .cb-w2{--cbbg:#3d1b16}:root[data-skin=cuisine] .cb-off{--cbbg:#2f4a3a}:root[data-skin=cuisine] .cb-sanct{--cbbg:#2b2f45}
 :root[data-skin=belle] .cardback{--cbor:#d8b54a}:root[data-skin=belle] .cb-w1{--cbbg:#2f5d50}:root[data-skin=belle] .cb-w2{--cbbg:#1d3d35}:root[data-skin=belle] .cb-off{--cbbg:#5a3a2a}:root[data-skin=belle] .cb-sanct{--cbbg:#2b3450}
 .pnp-blank{outline:none!important;visibility:hidden}
+.langpick button .flag{width:20px;height:14px;vertical-align:-2px;margin-right:6px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 .langpick{display:flex;justify-content:center;gap:6px;margin:0 0 10px}.langpick button{padding:3px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer;font:600 13px/1.4 inherit}.langpick button.on{border-color:#c9a227;background:var(--panel2)}
 .pv.sm.pvx2{width:56px!important;height:56px!important;font-size:21px!important;vertical-align:middle!important;padding:6px 0 0!important;align-content:center!important}
 </style>
@@ -1027,6 +1043,11 @@ function seatsHTML(pref) {
     return `<div class="seat ${v === 'x' ? 'off' : ''}">${meepleSVG(SEATS[i].c)}<div class="sn">${SEATS[i].n}</div>
       ${pref === 'o' && i === 0 ? '<div class="small mute">vous</div>' : `<div class="seg" role="group" aria-label="${SEATS[i].n}">${['h', 'b', 'x'].map(k => `<button data-seat="${pref}:${i}:${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${labels[k]}</button>`).join('')}</div>`}</div>`; }).join('')}</div>`;
 }
+const FLAGS = {
+  fr: '<svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>',
+  it: '<svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
+  en: '<svg class="flag" viewBox="0 0 60 40" aria-hidden="true"><clipPath id="fgb"><rect width="60" height="40"/></clipPath><g clip-path="url(#fgb)"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/></g></svg>'
+};
 let remoteOpen = false;
 function setupHTML() {
   const lob = lobby.map(g => {
@@ -1044,7 +1065,7 @@ function setupHTML() {
     <p class="lead">Guidez des âmes de vie en vie. Chaque existence les rend plus sages ; leurs œuvres forment votre mandala, et les plus anciennes atteignent l’Éveil dans les grands sanctuaires.</p>
     <p class="credits">Un jeu de <b>Régis Crosnier &amp; Matthieu Verdier</b> · 2 à 4 joueurs · 30 min</p>
     <div class="home-box">
-      <div class="langpick" role="radiogroup" aria-label="Langue">${[['fr', 'Fran&#231;ais'], ['en', 'English'], ['it', 'Italiano']].map(([l, n]) => `<button role="radio" data-lang="${l}" aria-checked="${(window.LANG || 'fr') === l}" class="${(window.LANG || 'fr') === l ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="langpick" role="radiogroup" aria-label="Langue">${[['fr', 'Fran&#231;ais'], ['en', 'English'], ['it', 'Italiano']].map(([l, n]) => `<button role="radio" data-lang="${l}" aria-checked="${(window.LANG || 'fr') === l}" class="${(window.LANG || 'fr') === l ? 'on' : ''}">${FLAGS[l]}${n}</button>`).join('')}</div>
       <div class="skinpick" role="radiogroup" aria-label="Version du jeu">${Object.values(window.SKINS || {}).map(k => `<button role="radio" aria-checked="${window.SKIN && SKIN.id === k.id}" class="${window.SKIN && SKIN.id === k.id ? 'on' : ''}" data-skin="${k.id}"><img src="img/${k.id === 'vies' ? './' : k.id + '/'}samsara.svg" alt=""><b>${rawTxt(k.title)}</b><span>${rawTxt(k.short + ' · ' + k.blurb)}</span></button>`).join('')}</div>
       <p class="small mute" style="margin:0 0 6px">Joueurs autour de cet écran</p>
       ${seatsHTML('l')}
@@ -1120,7 +1141,7 @@ function gameHTML() {
   return `${over}
   <div class="row" style="justify-content:space-between;margin-bottom:10px">
     <div class="row"><span class="chip">Manche ${G.round}</span><span class="chip">Âmes sur les Sanctuaires : ${E.placedOnWonders(G)} / ${G.endAt}</span>${G.endTriggered && !G.over ? '<span class="chip hot">Dernier tour de table</span>' : ''}</div>
-    <div class="row">${mode === 'local' ? '' : `<span class="chip">En ligne</span>`}<button id="quit">Quitter la partie</button></div>
+    <div class="row">${mode === 'local' ? '' : `<span class="chip">En ligne</span>`}<button id="openCardList" title="Consulter toutes les cartes du jeu">Liste des cartes</button><button id="quit">Quitter la partie</button></div>
   </div>
   <section class="panel" style="margin-bottom:14px"><h2 class="h-sanct">Sanctuaires</h2><div class="wonders">${wonders}</div></section>
   <div class="table">
@@ -1594,6 +1615,56 @@ function hideHover() { const box = $('#hoverCard'); if (box) box.style.display =
 document.addEventListener('mousemove', e => { const el = e.target.closest && e.target.closest('[data-hc],[data-hw]'); if (el) showHover(el, e.clientX, e.clientY); else hideHover(); });
 document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('[data-hc],[data-hw]'); if (el) { const r = e.target.getBoundingClientRect(); showHover(el, r.right, r.top); } else hideHover(); });
 document.addEventListener('scroll', hideHover, true);
+
+/* ---------- Liste des cartes consultable en partie ---------- */
+let clv = { show: 'all', sort: 'type', tags: [] };
+function clPrimaryTag(c) { let best = null, n = 0; for (const k of ['P', 'M', 'S', 'C', 'J']) if ((c.t[k] || 0) > n) { n = c.t[k]; best = k; } return best || 'none'; }
+function clFx(c) { return c.perm ? 'perm' : c.act ? 'act' : c.imm ? 'imm' : c.end ? 'end' : 'none'; }
+function cardListHTML() {
+  const FX = { imm: 'Immédiat', act: 'Activation', perm: 'Permanent', end: 'Fin de partie', none: 'Sans effet' };
+  const TG = k => k === 'none' ? 'Sans tag' : E.TAG_NAMES[k];
+  let cards = clv.show === 'wonders' ? [] : E.CARDS.filter(c => clv.show === 'all' || String(c.lvl) === clv.show);
+  if (clv.tags.length) cards = cards.filter(c => clv.tags.some(k => (c.t[k] || 0) > 0));
+  const byCost = (a, b) => a.lvl - b.lvl || E.cardValue(a) - E.cardValue(b) || a.name.localeCompare(b.name);
+  let groups;
+  if (clv.sort === 'type') groups = ['P', 'M', 'S', 'C', 'J', 'none'].map(k => [TG(k), cards.filter(c => clPrimaryTag(c) === k).sort(byCost)]);
+  else if (clv.sort === 'lvl') groups = [1, 2, 3].map(l => ['Niveau ' + l, cards.filter(c => c.lvl === l).sort(byCost)]);
+  else if (clv.sort === 'fx') groups = ['imm', 'act', 'perm', 'end', 'none'].map(k => [FX[k], cards.filter(c => clFx(c) === k).sort(byCost)]);
+  else {
+    const f = { cost: (a, b) => E.cardValue(a) - E.cardValue(b) || b.pv - a.pv, pv: (a, b) => b.pv - a.pv || E.cardValue(a) - E.cardValue(b), name: (a, b) => a.name.localeCompare(b.name) }[clv.sort];
+    groups = [['', cards.slice().sort(f)]];
+  }
+  const wonders = clv.show === 'all' || clv.show === 'wonders' ? E.WONDERS : [];
+  const body = groups.filter(([, l]) => l.length).map(([h, l]) => `${h ? `<h3 class="cl-h">${esc(h)} <span class="mute small">· ${l.length}</span></h3>` : ''}<div class="cl-grid">${l.map(c => cardHTML(c)).join('')}</div>`).join('')
+    + (wonders.length ? `<h3 class="cl-h h-sanct">Sanctuaires <span class="mute small">· ${wonders.length}</span></h3><div class="cl-grid">${wonders.map(W => wonderCardHTML(W, [])).join('')}</div>` : '');
+  const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
+  return `<div class="cl-box" role="dialog" aria-modal="true" aria-label="Liste des cartes">
+    <div class="cl-top"><h2>Liste des cartes</h2><button id="clClose" aria-label="Fermer">✕</button></div>
+    <div class="cl-bar">
+      <label>Afficher <select id="clShow">${opt('all', 'Toutes', clv.show)}${opt('1', 'Niveau 1', clv.show)}${opt('2', 'Niveau 2', clv.show)}${opt('wonders', 'Sanctuaires', clv.show)}</select></label>
+      <label>Trier par <select id="clSort">${opt('type', 'Type (tag)', clv.sort)}${opt('lvl', 'Niveau', clv.sort)}${opt('fx', 'Type d’effet', clv.sort)}${opt('cost', 'Coût', clv.sort)}${opt('pv', 'PV', clv.sort)}${opt('name', 'Nom', clv.sort)}</select></label>
+      <span class="cl-tags" role="group" aria-label="Filtrer par tag">${['P', 'M', 'S', 'C', 'J'].map(k => `<button data-cltag="${k}" class="${clv.tags.includes(k) ? 'on' : ''}" aria-pressed="${clv.tags.includes(k)}" title="${esc(E.TAG_NAMES[k])}">${TAGICON[k] ? `<img src="img/${TAGICON[k]}.svg" alt="${esc(E.TAG_NAMES[k])}">` : '★'}</button>`).join('')}</span>
+      <span class="mute small">${cards.length + wonders.length} carte(s)</span>
+    </div>
+    <div class="cl-body">${body || '<p class="note">Aucune carte ne correspond.</p>'}</div></div>`;
+}
+function cardListOpen() {
+  let d = document.getElementById('cardList');
+  if (!d) { d = document.createElement('div'); d.id = 'cardList'; document.body.appendChild(d); }
+  const sc = d.querySelector('.cl-body'), top = sc ? sc.scrollTop : 0;
+  d.innerHTML = cardListHTML(); d.hidden = false; document.body.classList.add('cl-open');
+  fitCards();
+  const nb = d.querySelector('.cl-body'); if (nb) nb.scrollTop = top;
+}
+function cardListClose() { const d = document.getElementById('cardList'); if (d) { d.hidden = true; d.innerHTML = ''; } document.body.classList.remove('cl-open'); }
+document.addEventListener('click', e => {
+  if (e.target.closest('#openCardList')) { e.preventDefault(); return cardListOpen(); }
+  const d = document.getElementById('cardList'); if (!d || d.hidden) return;
+  if (e.target === d || e.target.closest('#clClose')) return cardListClose();
+  const tg = e.target.closest('[data-cltag]'); if (tg) { const k = tg.dataset.cltag; clv.tags = clv.tags.includes(k) ? clv.tags.filter(x => x !== k) : clv.tags.concat(k); cardListOpen(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'clShow') { clv.show = e.target.value; cardListOpen(); } else if (e.target.id === 'clSort') { clv.sort = e.target.value; cardListOpen(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const d = document.getElementById('cardList'); if (d && !d.hidden) cardListClose(); } });
 
 /* ---------- Cartes (catalogue + réglages partagés) ---------- */
 let cardFilter = 'all';

@@ -155,9 +155,10 @@
   if (S.id !== 'vies' || L) {
 
   document.documentElement.dataset.skin = S.id;
+  let rules = [];
   if (!L) {
   // ---- Filtre de vocabulaire, construit à partir de S.words ----
-  const w = S.words, rules = [...S.text];
+  const w = S.words; rules = [...S.text];
   const add = (re, to) => rules.push([re, to]);
   const lb = '(?<![\\w/\\-])'; // pas dans un chemin d'image ni un identifiant
   // noms d'autels complets
