@@ -285,6 +285,18 @@ th{color:var(--brown);font-family:'Yatra One',serif;font-weight:400}
 #tutoBubble .tb-mala i.now{background:radial-gradient(circle at 35% 30%,#ffe08a,#c9971f);border-color:#7a5a10;transform:scale(1.35)}
 #tutoBubble .ghost{color:#8a5a30}
 
+#cardList .cl-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px;justify-content:flex-start;margin:0}
+#cardList .cl-tabs button{border-radius:999px;padding:5px 12px;font-weight:600}
+#cardList .cl-tabs button span{opacity:.6;font-weight:400;margin-left:3px}
+#cardList .cl-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#cardList .cl-g{width:150px;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
+#cardList .cl-g img{width:70px;height:70px}
+.home .decklinks{width:100%;align-self:stretch;margin:14px 0 6px;padding-top:12px;border-top:2px dashed var(--line)}
+.home .decklinks .dl-h{display:block;font-weight:700;margin-bottom:8px;text-align:center}
+.home .deck-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}
+.home .deck-btns button{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px}
+.home .deck-btns button:hover{border-color:var(--accent)}
+.home .deck-btns b{flex:1;text-align:left}.home .deck-btns span{opacity:.6;font-size:12px}.home .deck-btns img{width:24px;height:24px}
 #cardList{position:fixed;inset:0;z-index:85;background:rgba(30,20,10,.55);display:grid;place-items:center;padding:14px}
 #cardList[hidden]{display:none}
 body.cl-open{overflow:hidden}
@@ -1072,7 +1084,8 @@ function setupHTML() {
       ${seatsHTML('l')}
       <div class="play-row"><button class="big" id="startLocal">Jouer en solo</button><button class="big alt" id="goRemote" aria-expanded="${remoteOpen}">${remoteOpen ? 'Masquer le jeu à distance' : 'Jouer à distance'}</button></div>
       <button class="tutoBtn" id="tutoBtn">🎓 Tutoriel : apprendre à jouer</button>
-      <div class="home-links"><a href="https://stfrantic82.github.io/Empires/pnp.pdf" target="_blank" rel="noopener">Règles et Print &amp; Play (PDF)</a><a href="#regles">Règles en ligne</a><a href="#cartes">Cartes</a><a href="#simulateur">Atelier</a></div>
+      <div class="decklinks"><span class="dl-h">Les cartes</span><div class="deck-btns">${CL_DECKS.filter(([k]) => k !== 'all').map(([k, l]) => `<button type="button" data-open-deck="${k}"><img src="img/${{ '1': 'age1', '2': 'age2', wonders: 'sanctuaire', off: 'mar', backs: 'samsara' }[k]}.svg" alt=""><b>${l}</b><span>${clCount(k)}</span></button>`).join('')}</div></div>
+      <div class="home-links"><a href="https://stfrantic82.github.io/Empires/pnp.pdf" target="_blank" rel="noopener">Règles et Print &amp; Play (PDF)</a><a href="#regles">Règles en ligne</a><a href="#simulateur">Atelier</a></div>
     </div>
   </section>
   ${remoteOpen ? `<div class="home-remote">${`  <section class="panel remote" id="remote"><h2>Jouer à distance</h2>
@@ -1142,7 +1155,7 @@ function gameHTML() {
   return `${over}
   <div class="row" style="justify-content:space-between;margin-bottom:10px">
     <div class="row"><span class="chip">Manche ${G.round}</span><span class="chip">Âmes sur les Sanctuaires : ${E.placedOnWonders(G)} / ${G.endAt}</span>${G.endTriggered && !G.over ? '<span class="chip hot">Dernier tour de table</span>' : ''}</div>
-    <div class="row">${mode === 'local' ? '' : `<span class="chip">En ligne</span>`}<button id="openCardList" title="Consulter toutes les cartes du jeu">Liste des cartes</button><button id="quit">Quitter la partie</button></div>
+    <div class="row">${mode === 'local' ? '' : `<span class="chip">En ligne</span>`}<button id="openCardList" title="Consulter toutes les cartes du jeu">Les cartes</button><button id="quit">Quitter la partie</button></div>
   </div>
   <section class="panel" style="margin-bottom:14px"><h2 class="h-sanct">Sanctuaires</h2><div class="wonders">${wonders}</div></section>
   <div class="table">
@@ -1621,10 +1634,12 @@ document.addEventListener('scroll', hideHover, true);
 let clv = { show: 'all', sort: 'type', tags: [] };
 function clPrimaryTag(c) { let best = null, n = 0; for (const k of ['P', 'M', 'S', 'C', 'J']) if ((c.t[k] || 0) > n) { n = c.t[k]; best = k; } return best || 'none'; }
 function clFx(c) { return c.perm ? 'perm' : c.act ? 'act' : c.imm ? 'imm' : c.end ? 'end' : 'none'; }
+const CL_DECKS = [['all', 'Toutes les œuvres'], ['1', 'Œuvres de niveau 1'], ['2', 'Œuvres de niveau 2'], ['wonders', 'Sanctuaires'], ['off', 'Offrandes'], ['backs', 'Dos des cartes']];
+function clCount(k) { return k === 'all' ? E.CARDS.length : k === '1' || k === '2' ? E.CARDS.filter(c => String(c.lvl) === k).length : k === 'wonders' ? E.WONDERS.length : k === 'off' ? E.GCARDS.length : 4; }
 function cardListHTML() {
   const FX = { imm: 'Immédiat', act: 'Activation', perm: 'Permanent', end: 'Fin de partie', none: 'Sans effet' };
   const TG = k => k === 'none' ? 'Sans tag' : E.TAG_NAMES[k];
-  let cards = clv.show === 'wonders' ? [] : E.CARDS.filter(c => clv.show === 'all' || String(c.lvl) === clv.show);
+  let cards = !['all', '1', '2'].includes(clv.show) ? [] : E.CARDS.filter(c => clv.show === 'all' || String(c.lvl) === clv.show);
   if (clv.tags.length) cards = cards.filter(c => clv.tags.some(k => (c.t[k] || 0) > 0));
   const byCost = (a, b) => a.lvl - b.lvl || E.cardValue(a) - E.cardValue(b) || a.name.localeCompare(b.name);
   let groups;
@@ -1635,21 +1650,24 @@ function cardListHTML() {
     const f = { cost: (a, b) => E.cardValue(a) - E.cardValue(b) || b.pv - a.pv, pv: (a, b) => b.pv - a.pv || E.cardValue(a) - E.cardValue(b), name: (a, b) => a.name.localeCompare(b.name) }[clv.sort];
     groups = [['', cards.slice().sort(f)]];
   }
-  const wonders = clv.show === 'all' || clv.show === 'wonders' ? E.WONDERS : [];
+  const wonders = clv.show === 'wonders' ? E.WONDERS : [];
   const body = groups.filter(([, l]) => l.length).map(([h, l]) => `${h ? `<h3 class="cl-h">${esc(h)} <span class="mute small">· ${l.length}</span></h3>` : ''}<div class="cl-grid">${l.map(c => cardHTML(c)).join('')}</div>`).join('')
-    + (wonders.length ? `<h3 class="cl-h h-sanct">Sanctuaires <span class="mute small">· ${wonders.length}</span></h3><div class="cl-grid">${wonders.map(W => wonderCardHTML(W, [])).join('')}</div>` : '');
+    + (wonders.length ? `<div class="cl-grid">${wonders.map(W => wonderCardHTML(W, [])).join('')}</div>` : '')
+    + (clv.show === 'off' ? `<p class="note">${E.GCARDS.length} offrandes sans texte : leur effet dépend de l’autel où on les pose.</p><div class="cl-grid">${['mar', 'art', 'eru', 'voy'].map(g => `<div class="gcard cl-g"><img src="img/${g}.svg" alt=""><div class="gn">${esc(E.GUILD_NAMES[g])}</div><div class="gt">× ${E.GCARDS.filter(c => c.g === g).length}</div></div>`).join('')}</div>` : '')
+    + (clv.show === 'backs' ? `<div class="cl-grid" style="align-items:flex-end">${['w1', 'w2', 'sanct'].map(k => cardBackHTML(k)).join('')}<div class="pnp-off" style="width:auto;height:auto">${cardBackHTML('off')}</div></div>` : '');
   const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
-  return `<div class="cl-box" role="dialog" aria-modal="true" aria-label="Liste des cartes">
-    <div class="cl-top"><h2>Liste des cartes</h2><button id="clClose" aria-label="Fermer">✕</button></div>
-    <div class="cl-bar">
-      <label>Afficher <select id="clShow">${opt('all', 'Toutes', clv.show)}${opt('1', 'Niveau 1', clv.show)}${opt('2', 'Niveau 2', clv.show)}${opt('wonders', 'Sanctuaires', clv.show)}</select></label>
+  return `<div class="cl-box" role="dialog" aria-modal="true" aria-label="Les cartes">
+    <div class="cl-top"><h2>Les cartes</h2><button id="clClose" aria-label="Fermer">✕</button></div>
+    <nav class="cl-tabs" aria-label="Choisir un paquet">${CL_DECKS.map(([k, l]) => `<button data-cltab="${k}" class="${clv.show === k ? 'on' : ''}" aria-current="${clv.show === k}">${l} <span>${clCount(k)}</span></button>`).join('')}</nav>
+    ${clv.show === '1' || clv.show === '2' || clv.show === 'all' ? `<div class="cl-bar">
       <label>Trier par <select id="clSort">${opt('type', 'Type (tag)', clv.sort)}${opt('lvl', 'Niveau', clv.sort)}${opt('fx', 'Type d’effet', clv.sort)}${opt('cost', 'Coût', clv.sort)}${opt('pv', 'PV', clv.sort)}${opt('name', 'Nom', clv.sort)}</select></label>
       <span class="cl-tags" role="group" aria-label="Filtrer par tag">${['P', 'M', 'S', 'C', 'J'].map(k => `<button data-cltag="${k}" class="${clv.tags.includes(k) ? 'on' : ''}" aria-pressed="${clv.tags.includes(k)}" title="${esc(E.TAG_NAMES[k])}">${TAGICON[k] ? `<img src="img/${TAGICON[k]}.svg" alt="${esc(E.TAG_NAMES[k])}">` : '★'}</button>`).join('')}</span>
-      <span class="mute small">${cards.length + wonders.length} carte(s)</span>
-    </div>
+      <span class="mute small">${cards.length} carte(s)</span>
+    </div>` : ''}
     <div class="cl-body">${body || '<p class="note">Aucune carte ne correspond.</p>'}</div></div>`;
 }
-function cardListOpen() {
+function cardListOpen(deck) {
+  if (deck) { clv.show = deck; clv.tags = []; }
   let d = document.getElementById('cardList');
   if (!d) { d = document.createElement('div'); d.id = 'cardList'; document.body.appendChild(d); }
   const sc = d.querySelector('.cl-body'), top = sc ? sc.scrollTop : 0;
@@ -1659,12 +1677,14 @@ function cardListOpen() {
 }
 function cardListClose() { const d = document.getElementById('cardList'); if (d) { d.hidden = true; d.innerHTML = ''; } document.body.classList.remove('cl-open'); }
 document.addEventListener('click', e => {
-  if (e.target.closest('#openCardList')) { e.preventDefault(); return cardListOpen(); }
+  if (e.target.closest('#openCardList')) { e.preventDefault(); return cardListOpen('all'); }
+  const od = e.target.closest('[data-open-deck]'); if (od) { e.preventDefault(); return cardListOpen(od.dataset.openDeck); }
   const d = document.getElementById('cardList'); if (!d || d.hidden) return;
   if (e.target === d || e.target.closest('#clClose')) return cardListClose();
+  const tb = e.target.closest('[data-cltab]'); if (tb) { clv.show = tb.dataset.cltab; clv.tags = []; const b = d.querySelector('.cl-body'); if (b) b.scrollTop = 0; d.innerHTML = ''; return cardListOpen(); }
   const tg = e.target.closest('[data-cltag]'); if (tg) { const k = tg.dataset.cltag; clv.tags = clv.tags.includes(k) ? clv.tags.filter(x => x !== k) : clv.tags.concat(k); cardListOpen(); }
 });
-document.addEventListener('change', e => { if (e.target.id === 'clShow') { clv.show = e.target.value; cardListOpen(); } else if (e.target.id === 'clSort') { clv.sort = e.target.value; cardListOpen(); } });
+document.addEventListener('change', e => { if (e.target.id === 'clSort') { clv.sort = e.target.value; cardListOpen(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const d = document.getElementById('cardList'); if (d && !d.hidden) cardListClose(); } });
 
 /* ---------- Cartes (catalogue + réglages partagés) ---------- */
