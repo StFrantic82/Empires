@@ -117,25 +117,25 @@ for (const c of GCARDS) BY_ID[c.id] = c;
 
 const WONDERS = [
   // Valeur fixe : la cible des joueurs pressés
-  { id: 'M1', name: 'Mont Kailash', vals: [8, 6, 4] },
+  { id: 'M1', name: 'Mont Kailash', vals: [8, 6] },
   // Un tag chacune : récompense la spécialisation
-  { id: 'M2', name: 'Shwedagon', vals: [2, 1, 1], mult: 'M' },
-  { id: 'M3', name: 'Angkor', vals: [2, 1, 1], mult: 'P' },
-  { id: 'M4', name: 'Nalanda', vals: [2, 1, 1], mult: 'S' },
-  { id: 'M5', name: 'Ellora', vals: [2, 1, 1], mult: 'C' },
+  { id: 'M2', name: 'Shwedagon', vals: [2, 1], mult: 'M' },
+  { id: 'M3', name: 'Angkor', vals: [2, 1], mult: 'P' },
+  { id: 'M4', name: 'Nalanda', vals: [2, 1], mult: 'S' },
+  { id: 'M5', name: 'Ellora', vals: [2, 1], mult: 'C' },
   // La forme de la ville, la variété, les vétérans, les guildes
-  { id: 'M6', name: 'Borobudur', vals: [2, 1, 1], by: 'lines' },
-  { id: 'M7', name: 'Potala', vals: [2, 1, 1], by: 'lvl2' },
-  { id: 'M8', name: 'Mont Wutai', vals: [2, 1, 1], by: 'diff' },
-  { id: 'M9', name: 'Bodh-Gaya', vals: [3, 2, 1], by: 'vets' },
-  { id: 'M10', name: 'Lumbini', vals: [3, 2, 1], by: 'sets' },
+  { id: 'M6', name: 'Borobudur', vals: [2, 1], by: 'lines' },
+  { id: 'M7', name: 'Potala', vals: [2, 1], by: 'lvl2' },
+  { id: 'M8', name: 'Mont Wutai', vals: [2, 1], by: 'diff' },
+  { id: 'M9', name: 'Bodh-Gaya', vals: [3, 2], by: 'vets' },
+  { id: 'M10', name: 'Lumbini', vals: [3, 2], by: 'sets' },
   // Peu de points, mais un effet immédiat : du tempo
-  { id: 'M11', name: 'Varanasi', vals: [6, 4, 3], bonus: [{ op: 'retrigger', times: 1 }] },
-  { id: 'M12', name: 'Tōdai-ji', vals: [7, 5, 3], bonus: [{ op: 'plan', n: 2 }] },
-  { id: 'M13', name: 'Kinkaku-ji', vals: [7, 5, 3], bonus: [{ op: 'takeGuild' }] },
-  { id: 'M14', name: 'Mont Kōya', vals: [7, 5, 3], bonus: [{ op: 'gain', n: 1, lvl: 3, free: true }] },
-  { id: 'M15', name: 'Shaolin', vals: [7, 5, 3], bonus: [{ op: 'progress', n: 3, by: 1 }] },
-  { id: 'M16', name: 'Kushinagar', vals: [7, 5, 3], bonus: [{ op: 'zone', n: 1, min: 3 }] },
+  { id: 'M11', name: 'Varanasi', vals: [6, 4], bonus: [{ op: 'retrigger', times: 1 }] },
+  { id: 'M12', name: 'Tōdai-ji', vals: [7, 5], bonus: [{ op: 'plan', n: 2 }] },
+  { id: 'M13', name: 'Kinkaku-ji', vals: [7, 5], bonus: [{ op: 'takeGuild' }] },
+  { id: 'M14', name: 'Mont Kōya', vals: [7, 5], bonus: [{ op: 'gain', n: 1, lvl: 3, free: true }] },
+  { id: 'M15', name: 'Shaolin', vals: [7, 5], bonus: [{ op: 'progress', n: 3, by: 1 }] },
+  { id: 'M16', name: 'Kushinagar', vals: [7, 5], bonus: [{ op: 'zone', n: 1, min: 3 }] },
 ];
 const W_BY_ID = Object.fromEntries(WONDERS.map(w => [w.id, w]));
 const BASE_WONDERS = JSON.parse(JSON.stringify(WONDERS));
@@ -211,8 +211,9 @@ function newGame(names, opts = {}, seed) {
   G.gmarket = { 1: [], 2: [] };
   if (o.guildFrom === 'row') for (const L of [1, 2]) for (let i = 0; i < (o.guildRow || 2); i++) if (G.decks[L].length) G.gmarket[L].push(G.decks[L].pop());
   G.wonders = shuffle(G, WONDERS.map(w => w.id)).slice(0, Math.min(WONDERS.length, n + 2)).map(id => ({ id, slots: [] }));
-  // Fin : 3 âmes par joueur + 2 sur les Sanctuaires (8 à 2 joueurs, 11 à 3, 14 à 4), sans dépasser le nombre de places
-  G.endAt = o.endWonders || Math.min(3 * n + 2, 3 * G.wonders.length);
+  // Sanctuaires à 2 places. Fin : 2 âmes par joueur + 1 sur les Sanctuaires (5 à 2 joueurs, 7 à 3, 9 à 4)
+  G.wslots = o.wonderSlots || 2;
+  G.endAt = o.endWonders || Math.min((o.endPer || 2) * n + (o.endPlus != null ? o.endPlus : 1), G.wslots * G.wonders.length);
   G.start = G.cur = Math.floor(rnd(G) * n);
   // compensation selon l'ordre du tour (k = 0 pour le premier joueur)
   // compensation par défaut : les joueurs suivants commencent avec des âmes en plus (le 1er joueur prend les meilleures places des Sanctuaires)
@@ -548,7 +549,7 @@ function run(G) {
         break;
       }
       case 'eject': {
-        const free = G.wonders.map((w, i) => i).filter(i => G.wonders[i].slots.length < 3 && !(G.opts.oneEach && G.wonders[i].slots.includes(pi))); // oneEach : une seule âme par joueur et par Sanctuaire
+        const free = G.wonders.map((w, i) => i).filter(i => G.wonders[i].slots.length < (G.wslots || 3) && !(G.opts.oneEach && G.wonders[i].slots.includes(pi))); // oneEach : une seule âme par joueur et par Sanctuaire
         p.st.ejected++;
         if (G.opts.wonderMode && G.opts.wonderMode !== 'auto' && !op.marker) {
           if (G.opts.wonderMode === 'track') {
@@ -760,7 +761,7 @@ function apply(G, a) {
       if (G.opts.wonderMode !== 'consecrate') throw new Error('Variante inactive');
       if (G.actUsed) throw new Error('Activation déjà utilisée ce tour');
       if (!(p.wheel[5] > 0)) throw new Error('Il faut une âme de niveau 5');
-      if (!G.wonders.some(w => w.slots.length < 3)) throw new Error('Sanctuaires complets');
+      if (!G.wonders.some(w => w.slots.length < (G.wslots || 3))) throw new Error('Sanctuaires complets');
       p.wheel[5]--; G.actUsed = true; p.st.consecrated = (p.st.consecrated || 0) + 1;
       log(G, `${p.name} consacre un vétéran à un Sanctuaire.`);
       G.queue.unshift({ op: { op: 'eject', marker: true, noReturn: true } }); run(G); return G;
@@ -1273,7 +1274,7 @@ function exportTables(opts) {
     cards.push([c.id, c.name, c.lvl, GUILD_NAMES[c.g] || '', tagStr(c.t) || 'aucun', cardValue(c), c.f === 'or' ? 'Œuvre de sage (une âme ancienne, niveau 5)' : c.f === 'ag' ? 'Œuvre de maturité (une âme mûre, niveau 3+)' : c.f === 'br' ? 'Œuvre de jeunesse (jeunes âmes uniquement, niveaux 1-2)' : '', c.sx ? 'oui' : '', t.req || '', c.gd && c.g !== 'voy' ? '−1 par carte ' + GUILD_NAMES[c.g] + ' (max 3)' : '', c.pv, t.imm || '', t.act || '', t.perm || '', t.end || '']);
   }
   const wonders = [['ID', 'Sanctuaire', '1re âme', '2e âme', '3e âme', 'Multiplicateur', 'Bonus', 'Texte']];
-  for (const W of WONDERS) wonders.push([W.id, W.name, W.vals[0], W.vals[1], W.vals[2], W.by ? WONDER_BY[W.by] : W.multG ? 'nb de cartes ' + GUILD_NAMES[W.multG] : W.mult ? 'nb de ' + TAG_NAMES[W.mult] : '', W.bonus ? opsTxt(W.bonus) : '', wonderText(W)]);
+  for (const W of WONDERS) wonders.push([W.id, W.name, W.vals[0], W.vals[1], '', W.by ? WONDER_BY[W.by] : W.multG ? 'nb de cartes ' + GUILD_NAMES[W.multG] : W.mult ? 'nb de ' + TAG_NAMES[W.mult] : '', W.bonus ? opsTxt(W.bonus) : '', wonderText(W)]);
   const theme = { art: 'Vos âmes apprennent : des niveaux à répartir', eru: 'Du Karma : réduit le coût des œuvres, ou fait ignorer un prérequis ou un âge exigé', mar: 'Une âme s’incarne', voy: 'Joker : autel au choix' };
   const guilds = [['Autel', 'Bénédiction', 'Nombre d’offrandes', 'Œuvres avec réduction de cet autel']];
   for (const g of ['art', 'eru', 'mar', 'voy']) guilds.push([ALTAR[g], theme[g], GCARDS.filter(c => c.g === g).length, CARDS.filter(c => c.gd && c.g === g).length]);

@@ -697,7 +697,7 @@ aside .city .cell{min-height:84px}
 .wc-fx b{font-size:8px;color:#fff;border-radius:4px;padding:0 5px;margin-right:4px;font-weight:700}
 .wc-fx .ti{width:15px;height:15px;vertical-align:-3px}.wc-fx .pv.sm{width:22px!important;height:22px!important;font-size:8.5px!important;padding-top:2px!important;vertical-align:-7px}
 .wc-mult{display:flex;flex-direction:column;align-items:center;gap:1px}.wc-mi{font-weight:700;font-size:11px}.wc-mi .ti,.wc-mi img,.wc-mi svg{width:30px!important;height:30px!important;vertical-align:-9px}.wc-mi{font-size:12.5px}
-.wc-places{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px 6px 5px;background:linear-gradient(0deg,#f3ecfa,#faf6fd);border-top:1px solid #d9c9ea}
+.wc-places{flex:none;display:grid;grid-template-columns:repeat(2,1fr);gap:2px;padding:4px 6px 5px;background:linear-gradient(0deg,#f3ecfa,#faf6fd);border-top:1px solid #d9c9ea}
 .wc-pl{display:flex;align-items:center;justify-content:center;gap:3px}
 .wc-pl .wc-slot{width:7mm;height:7mm}.wc-v{display:inline-flex;align-items:center;gap:1px;font-weight:800;color:#4a2a6a}.wc-v i{font-style:normal;font-size:12px}
 .wc-v .pv.sm{width:24px!important;height:24px!important;font-size:9.5px!important;padding-top:2.3px!important}
@@ -1363,9 +1363,9 @@ const TUTO = [
   { t: 'À vous : terminez votre tour', s: '#endTurn', act: true, p: 'Cliquez sur « Fin du tour ». Le bot jouera ensuite.', until: () => !G || G.cur !== 0 },
   { t: 'Le bot joue…', act: true, p: 'Le journal, à droite, raconte ce qu’il fait.', until: () => meTurn() && !G.mainDone && !G.pending },
   { t: 'L’Éveil', s: '#tWheel', p: 'Une âme qui dépasse le niveau 5 atteint l’Éveil {eveil} et rejoint aussitôt le Sanctuaire {sanct} de votre choix, où elle marquera des points. Vous avez 12 âmes à votre couleur, pas une de plus.' },
-  { t: 'Les Sanctuaires', s: '.wonders', p: 'Chaque Sanctuaire {sanct} rapporte des points {pv} ; la première place vaut le plus. Une seule âme par joueur et par Sanctuaire. La partie s’arrête le plus souvent quand un mandala compte 9 œuvres (ou, plus rarement, quand il y a 3 âmes par joueur + 2 sur les Sanctuaires). On finit alors le tour de table.' },
+  { t: 'Les Sanctuaires', s: '.wonders', p: 'Chaque Sanctuaire {sanct} rapporte des points {pv} ; la première place vaut le plus. Une seule âme par joueur et par Sanctuaire. La partie s’arrête le plus souvent quand un mandala compte 9 œuvres (ou quand il y a 2 âmes par joueur + 1 sur les Sanctuaires). On finit alors le tour de table.' },
   { t: 'Le Karma', s: '#tKarma', p: 'Le Karma {karma} se dépense toujours par 2. Vous pouvez dépenser 2 Karma pour réduire de 1 le coût d’une œuvre, autant de fois que vous voulez. Vous pouvez aussi dépenser 2 Karma pour ignorer un élément de prérequis : un tag manquant, l’âme sur un Sanctuaire qui manque ou l’âge exigé. Ces cartes affichent un bandeau bleu.' },
-  { t: 'La fin de la partie', p: 'La partie se termine de deux façons : quand un joueur remplit son mandala de 9 œuvres, ou quand il y a sur les Sanctuaires {sanct} 3 âmes par joueur + 2. Dans les deux cas, on finit le tour de table, puis on compte les points {pv} : PV des œuvres, effets « Fin » et Sanctuaires. Le plus haut total l’emporte.' },
+  { t: 'La fin de la partie', p: 'La partie se termine de deux façons : quand un joueur remplit son mandala de 9 œuvres, ou quand il y a sur les Sanctuaires {sanct} 2 âmes par joueur + 1. Dans les deux cas, on finit le tour de table, puis on compte les points {pv} : PV des œuvres, effets « Fin » et Sanctuaires. Le plus haut total l’emporte.' },
   { t: 'À vous de jouer !', p: 'Vous connaissez l’essentiel. Continuez la partie librement ; les règles complètes sont dans l’onglet Règles.' },
 ];
 let tuto = { on: false, i: 0, last: -1 };
@@ -1610,7 +1610,7 @@ function wonderCardHTML(W, slots) {
   // effet au milieu, comme sur les œuvres
   const fx = bonus ? `<div><b class="k-imm">Immédiat</b>${iconize(rest.replace(/^\+\s*/, '').replace(/^./, c => c.toUpperCase()))}</div>`
     : mult ? `<div class="wc-mult"><span class="wc-mi">${iconize(multTxt.replace(/^./, c => c.toUpperCase()))}</span></div>` : '';
-  // score en bas : 3 places de gauche à droite, chacune avec son lotus (× si multiplicateur)
+  // score en bas : 2 places de gauche à droite, chacune avec son lotus (× si multiplicateur)
   const places = W.vals.map((v, i) => `<div class="wc-pl"><span class="wc-slot">${slots && slots[i] != null ? `<svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${seats[slots[i]].color}" stroke="#3a2e1f" stroke-width="1"/></svg>` : ''}</span><span class="wc-v">${mult ? '<i>×</i>' : ''}${pvIcon(v, 'sm')}</span></div>`).join('');
   return `<div class="wcard"><div class="wc-h"><img src="img/sanctuaire.svg" alt=""><span>${esc(W.name)}</span></div>
     <svg class="wc-art" viewBox="0 0 186 74" preserveAspectRatio="xMidYMid slice">${window.WSCENES && WSCENES[W.id] ? WSCENES[W.id]() : ''}</svg>
@@ -1758,7 +1758,7 @@ function collectOverrides() {
   });
   document.querySelectorAll('[data-wov]').forEach(inp => {
     const id = inp.dataset.wov, base = E.BASE_WONDERS.find(b => b.id === id);
-    const vals = inp.value.split(',').map(x => +x || 0).slice(0, 3); while (vals.length < 3) vals.push(0);
+    const vals = inp.value.split(',').map(x => +x || 0).slice(0, 2); while (vals.length < 2) vals.push(0);
     if (JSON.stringify(vals) === JSON.stringify(base.vals)) delete ov.wonders[id]; else ov.wonders[id] = { vals };
   });
   return ov;
@@ -1861,7 +1861,7 @@ function rulesFigs() {
     ages: ruleFig(`<div class="rrow">${['br', 'ag', 'or'].map(k => `<b class="zone age" style="background:${AGES[k].bg};font-size:14px;padding:4px 10px"><img src="img/${AGES[k].img}" alt="" style="width:18px;height:18px">${AGES[k].label}</b>`).join('')}</div>`),
     wheel: ruleFig(`<div class="rrow"><div style="width:220px">${wheelSVG(mid, WOOD, {})}</div><div style="display:flex;align-items:center;gap:8px;font-size:15px"><img src="img/eveil.svg" alt="" style="width:34px"> → <img src="img/sanctuaire.svg" alt="" style="width:30px"></div></div>`, 'Quand la roue tourne, chaque âme gagne un niveau. Celle qui dépasse le niveau 5 atteint l’Éveil et rejoint aussitôt un Sanctuaire, comme marqueur.'),
     mandala: ruleFig(`<div class="rmand">${[0, 1, 0, 1, 1, 1, 0, 1, 0].map((v, i) => v ? `<div class="on">${art(E.CARDS[(i * 7) % E.CARDS.length], 38)}</div>` : '<div></div>').join('')}</div>`, 'Le mandala : chaque nouvelle œuvre touche une œuvre déjà accomplie.'),
-    wonder: ruleFig(`<div class="rfig-wonder" style="width:260px;margin:auto">${wonderPreviewHTML(W)}</div>`, 'Un Sanctuaire : trois places, la première vaut le plus. Une seule âme par joueur.'),
+    wonder: ruleFig(`<div class="rfig-wonder" style="width:260px;margin:auto">${wonderPreviewHTML(W)}</div>`, 'Un Sanctuaire : deux places, la première vaut le plus. Une seule âme par joueur.'),
   };
 }
 // Ajoute l'icône devant chaque élément du jeu cité dans les règles (une fois par paragraphe), hors figures et tableaux
@@ -1956,7 +1956,7 @@ function rulesHTML() {
   <p>Le Joker compte comme le type manquant pour « 1 tag de chaque type », et comme un type de plus pour « tags différents ».</p>
   ${F.wheel}
   <h3>Sanctuaires et fin de partie</h3>
-  <p>Chaque Sanctuaire a 3 places de valeur décroissante ; leurs points sont comptés <strong>en fin de partie</strong>, avec vos tags à ce moment-là : on ne marque aucun PV pendant la partie, tout se calcule à la fin sur le carnet de score. <strong>Une seule âme par joueur et par Sanctuaire</strong> : si tous les Sanctuaires libres portent déjà une de vos âmes, l’âme éveillée retourne dans votre réserve. La fin est déclenchée quand <strong>un mandala compte 9 œuvres</strong>, ou quand il y a <strong>3 âmes par joueur + 2</strong> sur les Sanctuaires (8 à 2 joueurs, 11 à 3, 14 à 4). Elle l’est aussi si les offrandes ou la pioche de niveau 1 sont épuisées. On termine alors le tour de table. Égalité : le plus d’âmes sur la roue.</p>
+  <p>Chaque Sanctuaire a 2 places, la première vaut le plus ; leurs points sont comptés <strong>en fin de partie</strong>, avec vos tags à ce moment-là : on ne marque aucun PV pendant la partie, tout se calcule à la fin sur le carnet de score. <strong>Une seule âme par joueur et par Sanctuaire</strong> : si tous les Sanctuaires libres portent déjà une de vos âmes, l’âme éveillée retourne dans votre réserve. La fin est déclenchée quand <strong>un mandala compte 9 œuvres</strong>, ou quand il y a <strong>2 âmes par joueur + 1</strong> sur les Sanctuaires (5 à 2 joueurs, 7 à 3, 9 à 4). Elle l’est aussi si les offrandes ou la pioche de niveau 1 sont épuisées. On termine alors le tour de table. Égalité : le plus d’âmes sur la roue.</p>
   ${F.wonder}
 <div class="devnote">
   <h3>Équilibrage</h3>
