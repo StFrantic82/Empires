@@ -61,11 +61,12 @@
         R(/flammes/g, 'toques'), R(/flamme/g, 'toque'), R(/Flamme/g, 'Toque'),
         R(/[Ss]acrifice/g, m => m[0] === 'S' ? 'Départ' : 'départ'), R(/SACRIFICE/g, 'DÉPART'),
       ],
+      offerNames: { mar: 'Candidature', art: 'Masterclass', eru: 'Livraison d’épices', voy: 'Chef invité' },
       words: {
         ame: ['toque', 'toques', 'Toque', 'Toques'], jeune: ['jeune toque', 'jeunes toques'], mure: ['toque confirmée', 'toques confirmées'], anc: ['grande toque', 'grandes toques'],
         eveil: 'Étoile', eveilAdj: ['étoilée', 'étoilées'], atteint: 'décroche', atteignent: 'décrochent', incarne: 'est embauchée',
         sanct: { f: true, s: 'Grande Table', p: 'Grandes Tables' }, oeuvre: ['recette', 'recettes', 'Recette', 'Recettes'], accomplir: ['cuisiner', 'cuisinez', 'Cuisinez', 'cuisinée', 'cuisinées', 'Cuisiner', 'cuisinent'],
-        mandala: ['menu', 'Menu'], autel: { s: 'poste', p: 'postes', S: 'Poste', m: true }, offrande: ['commande', 'commandes', 'Commande', 'Commandes'], bened: ['astuce', 'astuces'],
+        mandala: ['menu', 'Menu'], autel: { s: 'poste', p: 'postes', S: 'Poste', m: true }, offrande: ['renfort', 'renforts', 'Renfort', 'Renforts'], offrandeM: true, bened: ['astuce', 'astuces'],
         honore: ['approvisionné', 'approvisionnés', 'approvisionner', 'Approvisionner'], sagesse: 'métier',
         vie: 'Embauche', ens: 'Formation', karma: { f: true, s: 'épice', p: 'épices', label: 'Épices' }, moine: ['Chef invité', 'chef invité'],
         autelVie: 'Poste d’embauche', autelEns: 'Poste de formation', autelKarma: 'Poste des épices',
@@ -205,6 +206,14 @@
   // autels
   const at = w.autel, art = at.m ? 'le ' : 'la ';
   add(/l’autel/g, art + at.s); add(/L’autel/g, (at.m ? 'Le ' : 'La ') + at.s); add(/d’autel/g, 'de ' + at.s); add(/autels/g, at.p); add(/autel/g, at.s); add(/Autel/g, at.S);
+  if (w.offrandeM) { // offrande (féminin) → mot masculin : accords
+    const o = w.offrande[0], os = w.offrande[1];
+    add(/La prochaine offrande/g, 'Le prochain ' + o); add(/la prochaine offrande/g, 'le prochain ' + o);
+    add(/\b([Uu])ne des offrandes/g, (m, u) => u + 'n des ' + os); add(/\b([Uu])ne offrande/g, (m, u) => u + 'n ' + o); add(/qu’une offrande/g, 'qu’un ' + o); add(/qu'une offrande/g, "qu'un " + o);
+    add(/\bl’offrande/g, 'le ' + o); add(/\bL’offrande/g, 'Le ' + o); add(/\bd’offrandes/g, 'de ' + os); add(/\bd’offrande/g, 'de ' + o);
+    add(/offrandes déjà posées/g, os + ' déjà posés'); add(/(\d)re offrande/g, '$1er ' + o); add(/selon le rang qu'elle/g, "selon le rang qu'il");
+    add(/Prendre l’offrande/g, 'Prendre le ' + o); add(/qu’elle représente/g, 'qu’il représente'); add(/(offrandes ou la pioche[^.]*?) épuisées/g, '$1 épuisés'); add(/\(posée\)/g, '(posé)'); add(/Plus d’offrandes/g, 'Plus de ' + os); add(/Plus d’offrande/g, 'Plus de ' + o);
+  }
   add(/offrandes/g, w.offrande[1]); add(/offrande/g, w.offrande[0]); add(/Offrandes/g, w.offrande[3]); add(/Offrande/g, w.offrande[2]);
   add(/bénédictions/g, w.bened[1]); add(/bénédiction/g, w.bened[0]);
   add(/honorés/g, w.honore[1]); add(/honoré/g, w.honore[0]); add(/Honorer/g, w.honore[3]); add(/honorer/g, w.honore[2]); add(/honore les trois/g, 'sollicite les trois');
@@ -224,6 +233,7 @@
   add(/Empires\/pnp\.pdf/g, 'Empires/' + S.pdf); add(/La Roue des Vies/g, S.title); add(/Roue des Vies/g, S.title.replace(/^La /, ''));
   // accords après remplacement (l’toque → la toque, de Entrée → d’Entrée…)
   add(/\bson (?=commande|astuce|prime)/g, m => w.offrande[0] === 'commande' ? 'sa ' : m);
+  add(/\bde le (?=(?:poste|renfort|rang)s?\b)/g, 'du '); add(/\bà le (?=(?:poste|renfort|rang)s?\b)/g, 'au ');
   add(/\bsa (?=[aeéiouâê])/g, 'son '); add(/\b(la|La) (?=[aeéiouâê])/g, (m, l) => l[0] + '’');
   // l’ devant consonne après remplacement (l’toque → la toque)
   add(/([lL])’(?=[bcdfgjklmnpqrstvwxzBCDFGJKLMNPQRSTVWXZ])/g, (m, l) => l === 'l' ? 'la ' : 'La ');
@@ -261,6 +271,8 @@
   for (const c of E.BASE_CARDS || []) if (NM[c.id]) c.name = NM[c.id];
   for (const W of E.WONDERS) if (WN[W.id]) W.name = WN[W.id];
   for (const W of E.BASE_WONDERS || []) if (WN[W.id]) W.name = WN[W.id];
+  const ON = (L && L.offerNames) || S.offerNames; if (ON) for (const c of E.GCARDS) if (ON[c.g]) c.name = ON[c.g];
+  window.offerName = g => (ON && ON[g]) || E.GUILD_NAMES[g];
 
   }
   // ---- Affichage : tout HTML posé dans la page passe par le filtre ----

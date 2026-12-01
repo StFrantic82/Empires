@@ -637,8 +637,9 @@ I.ico = { altar: '(?:the )?Altar of (?:Karma|Life|Teaching)', altarOf: m => /Kar
 I.iconWords = { mar: 'Altar of Life', art: 'Altar of Teaching', eru: 'Altar of Karma', voy: 'Wandering Monk', sanct: 'Sanctuar(?:y|ies)', eveil: 'Awakening', karma: '(?<!Altar of )Karma', P: 'Prosperity', M: 'Devotion', S: 'Knowledge', C: '(?<![\\wÀ-ÿ])Arts(?![\\wÀ-ÿ])', ame: '(?<![\\wÀ-ÿ])souls?(?![\\wÀ-ÿ])', pv: '(?<![\\wÀ-ÿ])VP(?![\\wÀ-ÿ])', offrande: 'offerings?', tourne: '[Tt]urn (?:your|the|their) wheel' };
 I.skins.vies.title = 'The Wheel of Lives'; I.skins.vies.short = 'Reincarnation'; I.skins.vies.blurb = 'Souls from life to life, all the way to Awakening.';
 Object.assign(I.skins.cuisine, {
+  offerNames: { mar: 'Application', art: 'Masterclass', eru: 'Spice delivery', voy: 'Guest Chef' },
   title: 'The Wheel of Flavours', short: 'Cooking', blurb: 'A kitchen brigade, from dishwasher to starred chef.', guideName: 'The chef',
-  iconWords: { mar: 'Hiring station', art: 'Training station', eru: 'Spice station', voy: 'Guest Chef', sanct: 'Grand Tables?', eveil: 'Star', karma: '(?<!Spice )(?<![\\wÀ-ÿ])[Ss]pices?(?![\\wÀ-ÿ])', P: 'Starters?', M: 'Mains?', S: 'Dessert', C: 'Drink', ame: '(?<![\\wÀ-ÿ])cooks?(?![\\wÀ-ÿ])', pv: '(?<![\\wÀ-ÿ])VP(?![\\wÀ-ÿ])', offrande: 'orders?', tourne: '[Tt]urn (?:your|the|their) wheel' },
+  iconWords: { mar: 'Hiring station', art: 'Training station', eru: 'Spice station', voy: 'Guest Chef', sanct: 'Grand Tables?', eveil: 'Star', karma: '(?<!Spice )(?<![\\wÀ-ÿ])[Ss]pices?(?![\\wÀ-ÿ])', P: 'Starters?', M: 'Mains?', S: 'Dessert', C: 'Drink', ame: '(?<![\\wÀ-ÿ])cooks?(?![\\wÀ-ÿ])', pv: '(?<![\\wÀ-ÿ])VP(?![\\wÀ-ÿ])', offrande: 'reinforcements?', tourne: '[Tt]urn (?:your|the|their) wheel' },
   rules: [
     [/Guide souls from life to life\.[^<]*sanctuaries\./g, 'Build your brigade, from dishwasher to chef. Each service makes it more skilled; its recipes make up your menu, and the finest head chefs earn their Star at the Grand Tables.'],
     [/You guide (<strong>)?souls(<\/strong>)? around the wheel of Samsara\. With each life they grow wiser\. They accomplish/g, 'You run a brigade of $1cooks$2 turning on the service wheel. With each service they gain skill. They cook'],
@@ -667,14 +668,14 @@ Object.assign(I.skins.cuisine, {
     [W('Youth work'), 'Commis recipe'], [W('Maturity work'), 'Line cook recipe'], [W('Wisdom work'), 'Head chef recipe'], [W('maturity work'), 'line cook recipe'], [W('wisdom works?'), 'head chef recipe'],
     [W('works'), 'recipes'], [W('work'), 'recipe'], [W('Works'), 'Recipes'], [W('Work'), 'Recipe'], [/recipe’s/g, 'recipe’s'],
     [W('mandala'), 'menu'], [W('Mandala'), 'Menu'], [W('altars'), 'stations'], [W('altar'), 'station'], [W('Altar'), 'Station'],
-    [W('offerings'), 'orders'], [W('offering'), 'order'], [W('Offerings'), 'Orders'], [W('Offering'), 'Order'], [W('blessings'), 'tips'], [W('blessing'), 'tip'],
+    [W('offerings'), 'reinforcements'], [W('offering'), 'reinforcement'], [W('Offerings'), 'Reinforcements'], [W('Offering'), 'Reinforcement'], [W('blessings'), 'tips'], [W('blessing'), 'tip'],
     [W('honoured'), 'stocked'], [W('Honouring'), 'Stocking'], [W('honouring'), 'stocking'], [W('honours'), 'stocks'],
     ...KARMA('spice', 'spices', 'Spices'),
     [W('Life'), 'Hiring'], [W('Teaching'), 'Training'],
     [W('Prosperity'), 'Starter'], [W('Devotion'), 'Main'], [W('Knowledge'), 'Dessert'], [W('Arts'), 'Drink'],
     [W('Youth'), 'Commis'], [W('Maturity'), 'Line cook'], [W('Wisdom'), 'Head chef'], [/\(youth, maturity, wisdom\)/g, '(commis, line cook, head chef)'],
     [W('wisdom'), 'skill'], [W('wiser'), 'more skilled'], [W('Sacrifices'), 'Departures'], [W('Sacrifice'), 'Departure'],
-    [/\ban (?=(?:station|recipe|cook|tip|menu)\b)/g, 'a '], [/\bAn (?=(?:station|recipe|cook|tip|menu)\b)/g, 'A '], [/\ba (?=order\b)/g, 'an '], [W('souls'), 'cooks'], [W('soul'), 'cook'], [W('Souls'), 'Cooks'], [W('Soul'), 'Cook'], [W('flames'), 'toques'], [W('flame'), 'toque'],
+    [/\ban (?=(?:station|recipe|cook|tip|menu|reinforcement)\b)/g, 'a '], [/\bAn (?=(?:station|recipe|cook|tip|menu|reinforcement)\b)/g, 'A '], [W('souls'), 'cooks'], [W('soul'), 'cook'], [W('Souls'), 'Cooks'], [W('Soul'), 'Cook'], [W('flames'), 'toques'], [W('flame'), 'toque'],
   ],
 });
 Object.assign(I.skins.belle, {

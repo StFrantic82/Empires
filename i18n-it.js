@@ -642,8 +642,9 @@ const common = (o) => [
   [/Altare della Vita/g, o.AltLife], [/Altare dell’Insegnamento/g, o.AltTeach], [/Altare del Karma/g, o.AltKarma],
 ];
 Object.assign(I.skins.cuisine, {
+  offerNames: { mar: 'Candidatura', art: 'Masterclass', eru: 'Consegna di spezie', voy: 'Chef ospite' },
   title: 'La Ruota dei Sapori', short: 'Cucina', blurb: 'Una brigata, dal lavapiatti allo chef stellato.', guideName: 'La chef',
-  iconWords: { mar: 'Banco delle assunzioni', art: 'Banco della formazione', eru: 'Banco delle spezie', voy: 'Chef ospite', sanct: 'Grand[ei] Ristorant[ei]', eveil: 'Stella', karma: '(?<!Banco delle )(?<![\\wÀ-ÿ])[Ss]pezi[ae](?![\\wÀ-ÿ])', P: 'Antipast[oi]', M: 'Piatt[oi]', S: 'Dolce', C: 'Bevanda', ame: '(?<![\\wÀ-ÿ])cuoc(?:a|he)(?![\\wÀ-ÿ])', pv: '(?<![\\wÀ-ÿ])PV(?![\\wÀ-ÿ])', offrande: 'comand[ae]', tourne: '[Gg]ira (?:la tua |la )ruota' },
+  iconWords: { mar: 'Banco delle assunzioni', art: 'Banco della formazione', eru: 'Banco delle spezie', voy: 'Chef ospite', sanct: 'Grand[ei] Ristorant[ei]', eveil: 'Stella', karma: '(?<!Banco delle )(?<![\\wÀ-ÿ])[Ss]pezi[ae](?![\\wÀ-ÿ])', P: 'Antipast[oi]', M: 'Piatt[oi]', S: 'Dolce', C: 'Bevanda', ame: '(?<![\\wÀ-ÿ])cuoc(?:a|he)(?![\\wÀ-ÿ])', pv: '(?<![\\wÀ-ÿ])PV(?![\\wÀ-ÿ])', offrande: 'rinforz[oi]', tourne: '[Gg]ira (?:la tua |la )ruota' },
   rules: [
     [/Guida le anime di vita in vita\.[^<]*santuari\./g, 'Forma la tua brigata, dal lavapiatti allo chef. Ogni servizio la rende più abile; le sue ricette compongono il tuo menù e le migliori chef conquistano la loro Stella nei Grandi Ristoranti.'],
     [/Guidi delle (<strong>)?anime(<\/strong>)? sulla ruota del Samsara\. A ogni vita diventano più sagge\. Compiono delle/g, 'Dirigi una brigata di $1cuoche$2 che girano sulla ruota del servizio. A ogni servizio diventano più abili. Cucinano delle'],
@@ -670,8 +671,8 @@ Object.assign(I.skins.cuisine, {
     [/un’opera/g, 'una ricetta'], [/l’opera/g, 'la ricetta'], [/quest’opera/g, 'questa ricetta'], [/un’Opera/g, 'una Ricetta'],
     [W('opere'), 'ricette'], [W('opera'), 'ricetta'], [W('Opere'), 'Ricette'], [W('Opera'), 'Ricetta'],
     [W('mandala'), 'menù'], [W('Mandala'), 'Menù'],
-    [/l’altare/g, 'il banco'], [/dell’altare/g, 'del banco'], [/sull’altare/g, 'sul banco'], [/all’altare/g, 'al banco'], [/d’altare/g, 'di banco'], [W('altari'), 'banchi'], [W('altare'), 'banco'], [W('Altari'), 'Banchi'], [W('Altare'), 'Banco'],
-    [/un’offerta/g, 'una comanda'], [/l’offerta/g, 'la comanda'], [/dell’offerta/g, 'della comanda'], [W('offerte'), 'comande'], [W('offerta'), 'comanda'], [W('Offerte'), 'Comande'], [W('Offerta'), 'Comanda'],
+    [/(?<![\wÀ-ÿ])l’altare/g, 'il banco'], [/dell’altare/g, 'del banco'], [/sull’altare/g, 'sul banco'], [/all’altare/g, 'al banco'], [/d’altare/g, 'di banco'], [W('altari'), 'banchi'], [W('altare'), 'banco'], [W('Altari'), 'Banchi'], [W('Altare'), 'Banco'],
+    [/un’offerta/g, 'un rinforzo'], [/Un’offerta/g, 'Un rinforzo'], [/l’offerta/g, 'il rinforzo'], [/L’offerta/g, 'Il rinforzo'], [/dell’offerta/g, 'del rinforzo'], [/sull’offerta/g, 'sul rinforzo'], [/\bla sua offerta/g, 'il suo rinforzo'], [/\bla prossima offerta/g, 'il prossimo rinforzo'], [/\bLa prossima offerta/g, 'Il prossimo rinforzo'], [/\b([Ll])e offerte/g, (m, l) => (l === 'L' ? 'I' : 'i') + ' rinforzi'], [/\bdelle offerte/g, 'dei rinforzi'], [/\balle offerte/g, 'ai rinforzi'], [/\bdi offerte/g, 'di rinforzi'], [/offerte già posate/g, 'rinforzi già posati'], [/già deposte/g, 'già deposti'], [/la tua 1ª offerta/g, 'il tuo 1º rinforzo'], [/poi la 2ª/g, 'poi il 2º'], [/\(deposta\)/g, '(deposto)'], [/tra le (\d) visibili/g, 'tra i $1 visibili'], [W('offerte'), 'rinforzi'], [W('offerta'), 'rinforzo'], [W('Offerte'), 'Rinforzi'], [W('Offerta'), 'Rinforzo'],
     [W('benedizioni'), 'ricompense'], [W('benedizione'), 'ricompensa'],
     [W('onorato'), 'rifornito'], [W('onorati'), 'riforniti'], [W('Onorare'), 'Rifornire'], [W('onorarli'), 'rifornirli'], [W('onora'), 'rifornisce'],
     [/(\d+|X) Karma\b/g, (m, n) => `${n} ${n === '1' ? 'spezia' : 'spezie'}`], [/il Karma/g, 'le spezie'], [/Il Karma/g, 'Le spezie'], [/del Karma/g, 'delle spezie'], [/sul Karma/g, 'sulle spezie'], [/di Karma/g, 'di spezie'], [/>Karma</g, '>Spezie<'], [/\bKarma\b/g, 'spezie'],

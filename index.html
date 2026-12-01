@@ -1658,7 +1658,7 @@ function cardListHTML() {
   const wonders = clv.show === 'wonders' ? E.WONDERS : [];
   const body = groups.filter(([, l]) => l.length).map(([h, l]) => `${h ? `<h3 class="cl-h">${esc(h)} <span class="mute small">· ${l.length}</span></h3>` : ''}<div class="cl-grid">${l.map(c => cardHTML(c)).join('')}</div>`).join('')
     + (wonders.length ? `<div class="cl-grid">${wonders.map(W => wonderCardHTML(W, [])).join('')}</div>` : '')
-    + (clv.show === 'off' ? `<p class="note">${E.GCARDS.length} offrandes sans texte : leur effet dépend de l’autel où on les pose.</p><div class="cl-grid">${['mar', 'art', 'eru', 'voy'].map(g => `<div class="gcard cl-g"><img src="img/${g}.svg" alt=""><div class="gn">${esc(E.GUILD_NAMES[g])}</div><div class="gt">× ${E.GCARDS.filter(c => c.g === g).length}</div></div>`).join('')}</div>` : '')
+    + (clv.show === 'off' ? `<p class="note">${E.GCARDS.length} offrandes sans texte : leur effet dépend de l’autel où on les pose.</p><div class="cl-grid">${['mar', 'art', 'eru', 'voy'].map(g => `<div class="gcard cl-g"><img src="img/${g}.svg" alt=""><div class="gn">${esc((window.offerName || (x => E.GUILD_NAMES[x]))(g))}</div><div class="gt">× ${E.GCARDS.filter(c => c.g === g).length}</div></div>`).join('')}</div>` : '')
     + (clv.show === 'backs' ? `<div class="cl-grid" style="align-items:flex-end">${['w1', 'w2', 'sanct'].map(k => cardBackHTML(k)).join('')}<div class="pnp-off" style="width:auto;height:auto">${cardBackHTML('off')}</div></div>` : '');
   const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
   return `<div class="cl-box" role="dialog" aria-modal="true" aria-label="Les cartes">
@@ -1785,7 +1785,7 @@ function pnpHTML() {
   });
   const squares = out.join('');
   // offrandes : autant d'exemplaires que dans la pioche ; toutes ont le même dos : une seule page de dos
-  const offer = g => `<div class="pnp-card pnp-off"><div class="po-in"><img src="img/${g}.svg" alt=""><div class="po-n">${esc(E.GUILD_NAMES[g])}</div>${g === 'voy' ? `<div class="po-r">${['mar', 'art', 'eru'].map(x => `<span><img src="img/${x}.svg" alt="" style="width:7mm;height:7mm"> −1</span>`).join('')}</div>` : `<div class="po-r">${[1, 2, 3, 4, 5, 6].map(k => `<span>${blessIco(g, k, 18)}</span>`).join('')}</div>`}</div></div>`;
+  const offer = g => `<div class="pnp-card pnp-off"><div class="po-in"><img src="img/${g}.svg" alt=""><div class="po-n">${esc((window.offerName || (x => E.GUILD_NAMES[x]))(g))}</div>${g === 'voy' ? `<div class="po-r">${['mar', 'art', 'eru'].map(x => `<span><img src="img/${x}.svg" alt="" style="width:7mm;height:7mm"> −1</span>`).join('')}</div>` : `<div class="po-r">${[1, 2, 3, 4, 5, 6].map(k => `<span>${blessIco(g, k, 18)}</span>`).join('')}</div>`}</div></div>`;
   const offers = E.GCARDS.map(c => offer(c.g));
   const offs = chunk(offers, 16).map((g, i, all) => sheet(`Offrandes (${i + 1}/${all.length})`, `<div class="pnp-grid pnp-ogrid">${g.join('')}</div>`));
   const offsBack = sheet(`Offrandes : dos, à imprimer ${offs.length} fois (verso de chaque page d’offrandes)`, `<div class="pnp-grid pnp-ogrid">${Array(16).fill(`<div class="pnp-card pnp-off">${cardBackHTML('off')}</div>`).join('')}</div>`, 'pnp-backs');
@@ -1877,7 +1877,7 @@ function rulesHTML() {
   <h2>Règles illustrées</h2>
   <h3>Matériel</h3>
   <ul class="rmat"><li>${E.CARDS.filter(c => c.lvl === 1).length} œuvres de niveau 1 et ${E.CARDS.filter(c => c.lvl === 2).length} de niveau 2 (cartes carrées 63 × 63 mm)</li>
-  <li>${E.GCARDS.length} offrandes (41 × 63 mm) : ${['mar', 'art', 'eru', 'voy'].map(g => `${E.GCARDS.filter(c => c.g === g).length} ${E.GUILD_NAMES[g]}`).join(', ')}</li>
+  <li>${E.GCARDS.length} offrandes (41 × 63 mm) : ${['mar', 'art', 'eru', 'voy'].map(g => `${E.GCARDS.filter(c => c.g === g).length} ${(window.offerName || (x => E.GUILD_NAMES[x]))(g)}`).join(', ')}</li>
   <li>${E.WONDERS.length} Sanctuaires (cartes carrées 63 × 63 mm)</li>
   <li>4 plateaux personnels (20 × 20 cm) : la roue, avec des encoches pour les offrandes (à gauche) et le mandala (à droite)</li>
   <li>48 âmes : 12 par joueur, à sa couleur (Noir, Blanc, Rose, Turquoise)</li>
