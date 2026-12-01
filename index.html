@@ -741,6 +741,7 @@ aside .city .cell{min-height:84px}
 .pnp-sheet.pnp-flow{padding-bottom:0!important;min-height:0!important}.pnp-rules>:last-child{margin-bottom:0!important}
 .pnp-rules{line-height:1.31}
 .skinpick.solo{grid-template-columns:minmax(0,420px);justify-content:center}.skinpick.solo button{cursor:default}
+.pb2-eveil{position:absolute;left:11mm;top:3mm;width:47mm;padding:2mm 2.5mm;border:1.2px dashed #b98a4a;border-radius:3mm;background:#fffaf0;z-index:2;box-sizing:border-box}.pb2-ev-slots{display:flex;gap:3mm;justify-content:center;margin-bottom:1mm}.pb2-ev-slots span{width:13mm;height:13mm;border-radius:50%;background:#f3e6c8;display:grid;place-items:center}.pb2-ev-slots svg{width:9mm;height:10mm}.pb2-eveil p{margin:0;font-size:7pt;line-height:1.25;color:#5b4a30;text-align:center}
 </style>
 </head>
 <body>
@@ -1804,7 +1805,8 @@ function pnpHTML() {
   const board = col => `<div class="pnp-board2" style="--pc:${col}">
     <div class="pb2-notch pb2-l">${['mar', 'art', 'eru'].map(g => `<div><img src="img/${g}.svg" alt=""></div>`).join('')}</div>
     <div class="pb2-wheel">${wheelSVG(blank, WOOD, { a0: 270 })}</div>
-    <div class="pb2-notch pb2-r">${[0, 1, 2].map(() => `<div></div>`).join('')}</div></div>`;
+    <div class="pb2-notch pb2-r">${[0, 1, 2].map(() => `<div></div>`).join('')}</div>
+    <div class="pb2-eveil"><div class="pb2-ev-slots">${[0, 1].map(() => `<span><svg viewBox="0 0 20 22"><path d="${FLAME}" fill="none" stroke="#b98a4a" stroke-width=".9" stroke-dasharray="1.6 1.2"/></svg></span>`).join('')}</div><p>Éveil : 2 places. Quand elles sont occupées, une âme rejoint le Sanctuaire de votre choix (où vous n’êtes pas encore, avec une place libre) ; l’autre retourne dans la réserve.</p></div></div>`;
   const boards = sheet('Plateau personnel (à imprimer en 4 exemplaires)', board('#8a7350'), 'pnp-bsheet');
   // pions : âmes (flammes) à la couleur des joueurs, jetons Karma
   const flame = `<svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${WOOD}" stroke="#3a2e1f" stroke-width=".8"/></svg>`;
