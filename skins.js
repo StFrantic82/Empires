@@ -34,7 +34,7 @@
         b44: 'Méchoui', b45: 'Forêt-Noire', b51: 'Punch des Caraïbes', b56: 'Œuf parfait à la truffe',
       },
       wonders: {
-        M1: 'Le Firmament', M2: 'La Cocotte d’Or', M3: 'L’Amuse-Bouche', M4: 'Le Sucre d’Orge', M5: 'Le Grand Cru', M6: 'Le Menu Dégustation', M7: 'Le Chef-d’Œuvre', M8: 'La Rose des Vents', M9: 'Les Vieux Fourneaux', M10: 'La Belle Équipe', M11: 'L’Écho des Saveurs', M12: 'Le Safran Bleu', M13: 'Le Coup de Main', M14: 'La Pépinière', M15: 'L’Ascension', M16: 'La Terrasse',
+        M1: 'Le Firmament', M2: 'La Cocotte d’Or', M3: 'L’Amuse-Bouche', M4: 'Le Sucre d’Orge', M5: 'Le Grand Cru', M6: 'Le Menu Dégustation', M7: 'Le Chef-d’Œuvre', M8: 'La Rose des Vents', M9: 'Les Vieux Fourneaux', M10: 'La Belle Équipe', M11: 'L’Écho des Saveurs', M12: 'Le Safran Bleu', M13: 'Le Coup de Main', M14: 'La Pépinière', M15: 'L’Ascension', M16: 'Les Deux Sœurs',
       },
       text: [
         R(', l’une des deux se pose sur le Sanctuaire de votre choix (première place libre)', ', les deux passent l’entretien : une seule est recrutée par le Sanctuaire de votre choix (première place libre, dans un Sanctuaire où vous n’êtes pas encore)'),
