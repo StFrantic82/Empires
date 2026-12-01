@@ -746,6 +746,8 @@ aside .city .cell{min-height:84px}
 .wcard .wc-h{font-size:13.5px;gap:6px;padding:4px 7px}.wcard .wc-h img{width:24px;height:24px}
 .wcard .wc-v .pv.sm,.wonders .wcard .wc-v .pv.sm{width:42px!important;height:42px!important;font-size:16px!important;padding-top:4px!important}.wcard .wc-pl .wc-slot{width:6mm;height:6mm}
 .wcard .wc-v i{font-size:15px}.wcard .wc-pl{gap:2px}.wcard .wc-places{padding:3px 4px 4px}
+@keyframes evpulse{0%,100%{opacity:.25;stroke-width:2}50%{opacity:1;stroke-width:4}}.ev-pulse{animation:evpulse 1.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.ev-pulse{animation:none;opacity:.8}}
+.chip.evhot{background:#ffe7a3;border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.35)}.chip.evhot b{color:#6b4a00}
 </style>
 </head>
 <body>
@@ -789,6 +791,7 @@ let view = 'jouer';
 let db = null, user = null, me = null, canWrite = null, backend = null;
 let overrides = {};
 let G = null, mode = null; // mode: 'local' | 'online'
+window.__dbg = { get G() { return G; }, render: () => render() }; // accès pour les tests automatiques
 let seats = [];            // [{bot, uid, label}]
 let undo = [];
 let sel = null;            // {L, idx} carte du marché sélectionnée
@@ -907,7 +910,7 @@ function recapIcons(G, pi) {
   const sanct = G.wonders.filter(w => w.slots.includes(pi)).length;
   const chip = (img, n, tip) => `<span class="chip ico" title="${tip}">${img}<b>${n}</b></span>`;
   const ev = p.retired || 0;
-  return `<div class="stats recap">${chip('<img class="ti" src="img/eveil.svg" alt="">', `${ev}/${E.retireNeed(p, G)}`, `Âmes éveillées en attente : ${ev} (il en faut ${E.retireNeed(p, G)} pour poser un marqueur sur un Sanctuaire)`)}${E.TAGS.map(k => chip(tagImg(k), t[k] || 0, `${E.TAG_NAMES[k]} : ${t[k] || 0} tag(s) dans le mandala`)).join('')}`
+  return `<div class="stats recap">${chip('<img class="ti" src="img/eveil.svg" alt="">', `${ev}/${E.retireNeed(p, G)}`, `Âmes éveillées en attente : ${ev} (il en faut ${E.retireNeed(p, G)} pour poser un marqueur sur un Sanctuaire)`).replace('class="chip ico"', ev ? 'class="chip ico evhot"' : 'class="chip ico"')}${E.TAGS.map(k => chip(tagImg(k), t[k] || 0, `${E.TAG_NAMES[k]} : ${t[k] || 0} tag(s) dans le mandala`)).join('')}`
     + chip('<img class="ti" src="img/sanctuaire.svg" alt="">', sanct, `Présent sur ${sanct} Sanctuaire(s)`)
     + ['mar', 'art', 'eru', 'voy'].map(g => { const n = (p.guilds[g] || []).length; return chip(`<img class="ti" src="img/${g}.svg" alt="">`, n, `${E.ALTAR[g]} : ${n} carte(s)`); }).join('') + `</div>`;
 }
@@ -992,15 +995,18 @@ function wheelSVG(p, color, opts = {}) {
   }
   o.push(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#glow)" pointer-events="none"/>`);
   // sens de rotation
-  if (!opts.eveilSlots) for (const d0 of [-60, 60]) { const d = d0 + rot, [ax, ay] = pt(R + 30, d - 10), [bx, by] = pt(R + 30, d + 10); o.push(`<path d="M${f(ax)} ${f(ay)} A${R + 30} ${R + 30} 0 0 1 ${f(bx)} ${f(by)}" fill="none" stroke="${ink}" stroke-width="2" marker-end="url(#ah)" opacity=".6"/>`); }
+  if (!opts.eveilSlots && !opts.evColor) for (const d0 of [-60, 60]) { const d = d0 + rot, [ax, ay] = pt(R + 30, d - 10), [bx, by] = pt(R + 30, d + 10); o.push(`<path d="M${f(ax)} ${f(ay)} A${R + 30} ${R + 30} 0 0 1 ${f(bx)} ${f(by)}" fill="none" stroke="${ink}" stroke-width="2" marker-end="url(#ah)" opacity=".6"/>`); }
   // sortie vers les Sanctuaires, entre les cases 5 et 0
   const [ex, ey] = pt(R + 24, 150 + rot), [wx, wy] = pt(R + 44, 160 + rot);
-  if (opts.eveilSlots && A0 === 270) {
+  if ((opts.eveilSlots || opts.evColor) && A0 === 270) {
     // plateau imprimé : la flèche part entre 5 et 0, passe par 2 places d'attente (toques de niveau 5), puis mène à l'Étoile
-    const slot = (x, y) => `<circle cx="${x}" cy="${y}" r="11" fill="#fffaf0" stroke="${ink}" stroke-width="1.6" stroke-dasharray="3 2.4"/><g transform="translate(${x - 8} ${y - 9}) scale(.8)"><path d="${FLAME}" fill="#efe2c4" stroke="#b98a4a" stroke-width="1"/></g>`;
+    const nWait = Math.min(p.retired || 0, 2), evc = opts.evColor || color;
+    // place occupée : toque du joueur sur fond doré ; place libre quand l'autre attend : halo qui pulse (« plus qu'une ! »)
+    const slot = (x, y, k) => k < nWait ? `<circle cx="${x}" cy="${y}" r="12.5" fill="#ffe7a3" stroke="#c9a227" stroke-width="2.4"/><g transform="translate(${x - 10} ${y - 11})"><path d="${FLAME}" fill="${evc}" stroke="#3a2e1f" stroke-width="1.2"/></g>`
+      : `${nWait === 1 ? `<circle class="ev-pulse" cx="${x}" cy="${y}" r="15" fill="none" stroke="#c9a227" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="11" fill="#fffaf0" stroke="${ink}" stroke-width="1.6" stroke-dasharray="3 2.4"/><g transform="translate(${x - 8} ${y - 9}) scale(.8)"><path d="${FLAME}" fill="#efe2c4" stroke="#b98a4a" stroke-width="1"/></g>`;
     { const [sx, sy] = pt(R + 14, 233), cyE = (sy - 4) / 2, ry = (sy + 4) / 2, rx = 42, at = d => [sx + rx * Math.cos(d * Math.PI / 180), cyE + ry * Math.sin(d * Math.PI / 180)];
       const [a1, b1] = at(138), [a2, b2] = at(222);
-      o.push(`<path d="M${f(sx)} ${f(sy)} A${rx} ${f(ry)} 0 0 1 ${f(sx)} -4 L${f(sx + 4)} -4" fill="none" stroke="${ink}" stroke-width="2.5" marker-end="url(#ah)"/>${slot(+f(a1), +f(b1))}${slot(+f(a2), +f(b2))}
+      o.push(`<path d="M${f(sx)} ${f(sy)} A${rx} ${f(ry)} 0 0 1 ${f(sx)} -4 L${f(sx + 4)} -4" fill="none" stroke="${ink}" stroke-width="2.5" marker-end="url(#ah)"/>${slot(+f(a1), +f(b1), 0)}${slot(+f(a2), +f(b2), 1)}
     <g transform="translate(${f(sx + 9)} -15)"><image href="img/eveil.svg" width="22" height="22"/></g>`); }
   } else o.push(`<path d="M${f(ex)} ${f(ey)} Q${f(ex - 18)} ${f(ey + 4)} ${f(wx + 10)} ${f(wy - 10)}" fill="none" stroke="${ink}" stroke-width="2.5" marker-end="url(#ah)"/>
     <g transform="translate(${f(wx - 12)} ${f(wy - 12)})"><image href="img/eveil.svg" width="24" height="24"/></g>`);
@@ -1196,7 +1202,7 @@ function gameHTML() {
           ${guildRow}
         </div>
         <aside class="mk-right" aria-label="Votre roue et vos autels">
-          <div class="mk-wh"><div id="tWheel" class="${canSpin ? 'canspin' : ''}">${wheelSVG(p, WOOD, { pick: my && pickingLevel(), spin: canSpin })}</div>
+          <div class="mk-wh"><div id="tWheel" class="${canSpin ? 'canspin' : ''}">${wheelSVG(p, WOOD, { pick: my && pickingLevel(), spin: canSpin, evColor: seats[pi].color })}</div>
           ${canSpin ? '<div class="spinhint">Cliquez le moyeu pour tourner la roue d’un cran</div>' : ''}</div><div class="mk-side">
           
           ${matrixHTML(p)}
@@ -1789,7 +1795,7 @@ function pnpHTML() {
   const SQ = [['w1', 'Œuvres de niveau 1', E.CARDS.filter(c => c.lvl === 1).map(c => cardHTML(c))], ['w2', 'Œuvres de niveau 2', E.CARDS.filter(c => c.lvl === 2).map(c => cardHTML(c))], ['sanct', 'Sanctuaires', E.WONDERS.map(W => wonderCardHTML(W))]];
   const groups = SQ.map(([k, t, l]) => ({ k, t, full: chunk(l.slice(0, Math.floor(l.length / 12) * 12), 12), rest: l.slice(Math.floor(l.length / 12) * 12) }));
   // tant que les restes ne tiennent pas sur les pages mixtes au mieux remplies, le plus gros reste prend une page à lui
-  while (groups.reduce((a, g) => a + g.rest.length, 0) > 12) { const big = groups.slice().sort((x, y) => y.rest.length - x.rest.length)[0]; big.full.push(big.rest); big.rest = []; }
+  for (const g of groups) if (g.rest.length > 6) { g.full.push(g.rest); g.rest = []; } // plus de 6 restes : une page à part entière avec la page de dos commune
   let pageNo = 0; const out = [];
   const cell = h => `<div class="pnp-card">${h}</div>`, blankSq = '<div class="pnp-card pnp-blank"></div>';
   const T1 = k => k === 'sanct' ? 'Sanctuaires' : `Œuvres de niveau ${k === 'w1' ? 1 : 2}`;
@@ -1799,10 +1805,10 @@ function pnpHTML() {
     g.full.forEach((pg, i) => out.push(sheet(`${T1(g.k)} (${i + 1}/${g.full.length}) · page ${++pageNo}`, `<div class="pnp-grid">${pg.map(cell).join('')}${Array(12 - pg.length).fill(blankSq).join('')}</div>`)));
     out.push(sheet(backT(g.k, g.full.length, first, pageNo), `<div class="pnp-grid">${Array(12).fill(cell(cardBackHTML(g.k))).join('')}</div>`, 'pnp-backs'));
   }
-  const mixed = groups.flatMap(g => g.rest.map(h => [g.k, h]));
-  chunk(mixed, 12).forEach(pg => {
-    out.push(sheet(`Cartes diverses · page ${++pageNo}`, `<div class="pnp-grid">${pg.map(([, h]) => cell(h)).join('')}${Array(12 - pg.length).fill(blankSq).join('')}</div>`));
-    out.push(sheet(`Cartes diverses : dos (verso de la page ${pageNo})`, `<div class="pnp-grid">${mirror(pg.map(([k]) => cell(cardBackHTML(k))), 3, blankSq).join('')}</div>`, 'pnp-backs'));
+  // cartes restantes : sur une même page, les rectos puis leurs dos (à découper et coller dos à dos, sans recto-verso)
+  for (const g of groups) if (g.rest.length) chunk(g.rest, 6).forEach(pg => {
+    const cells = pg.map(cell).concat(pg.map(() => cell(cardBackHTML(g.k))));
+    out.push(sheet(`${T1(g.k)} : cartes et leurs dos (à coller dos à dos) · page ${++pageNo}`, `<div class="pnp-grid">${cells.join('')}${Array((12 - cells.length % 12) % 12).fill(blankSq).join('')}</div>`));
   });
   const squares = out.join('');
   // offrandes : autant d'exemplaires que dans la pioche ; toutes ont le même dos : une seule page de dos
