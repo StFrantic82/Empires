@@ -869,7 +869,7 @@ function costHTML(card, cost) {
 const TAGW = { 'Prospérité': 'P', 'Dévotion': 'M', 'Connaissance': 'S', 'Arts': 'C' };
 function tagImg(k) { return `<img class="ti" src="img/${TAGICON[k]}.svg" alt="${E.TAG_NAMES[k]}" title="${E.TAG_NAMES[k]}">`; }
 // Sur les tuiles Sanctuaire, les PV par rang sont déjà sur les cases : le texte commence par un lotus sans chiffre
-function wonderShort(W) { const t = E.wonderText(W), m = t.match(/^\d+ \/ \d+ \/ \d+ PV\s*/); return m ? `<span class="pv sm" title="${esc(W.vals.join(' / '))} PV"></span>` + iconize(t.slice(m[0].length)) : iconize(t); }
+function wonderShort(W) { const t = E.wonderText(W), m = t.match(/^\d+(?: \/ \d+)* PV\s*/); return m ? `<span class="pv sm" title="${esc(W.vals.join(' / '))} PV"></span>` + iconize(t.slice(m[0].length)) : iconize(t); }
 // Même chose qu'iconize, avec les mots de la langue choisie (I18N[lang].ico)
 // « 1 âme de niveau 3 » → icône de l’âme (chiffre du niveau dedans) ; « 2 âmes… » → 2 × icône
 function soulsIcoTxt(n, l) { const ic = l === 'X' ? soulIco('X', 20).replace(/fill="[^"]*" stroke="#3a2e1f"/, `fill="${(window.SKIN && SKIN.anySoul) || '#8f8f8f'}" stroke="#3a2e1f"`) : soulIco(+l, 20); return (n === '1' ? '' : `${n} × `) + ic; }
@@ -1604,7 +1604,7 @@ function simResultHTML(R) {
 }
 // Aperçu d'une carte ou d'un Sanctuaire au survol (ou au focus clavier) d'une ligne
 function wonderCardHTML(W, slots) {
-  const t = E.wonderText(W), m = t.match(/^\d+ \/ \d+ \/ \d+ PV\s*/), rest = m ? t.slice(m[0].length) : '';
+  const t = E.wonderText(W), m = t.match(/^\d+(?: \/ \d+)* PV\s*/), rest = m ? t.slice(m[0].length) : '';
   const mult = /^×/.test(rest), bonus = /^\+/.test(rest);
   const multTxt = rest.replace(/^×\s*/, '').replace(/^nb (de |d’)/, '');
   // effet au milieu, comme sur les œuvres
