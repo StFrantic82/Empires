@@ -992,9 +992,9 @@ function wheelSVG(p, color, opts = {}) {
   const [ex, ey] = pt(R + 24, 150 + rot), [wx, wy] = pt(R + 44, 160 + rot);
   if (opts.eveilSlots && A0 === 270) {
     // plateau imprimé : la flèche part entre 5 et 0, passe par 2 places d'attente (toques de niveau 5), puis mène à l'Étoile
-    const slot = (x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="#fffaf0" stroke="${ink}" stroke-width="1.6" stroke-dasharray="3 2.4"/><g transform="translate(${x - 8} ${y - 9}) scale(.8)"><path d="${FLAME}" fill="#efe2c4" stroke="#b98a4a" stroke-width="1"/></g>`;
-    o.push(`<path d="M88 40 Q78 18 64 14 T30 2 Q12 4 13 24" fill="none" stroke="${ink}" stroke-width="2.5" marker-end="url(#ah)"/>${slot(64, 14)}${slot(30, 2)}
-    <g transform="translate(1 28)"><image href="img/eveil.svg" width="24" height="24"/></g>`);
+    const slot = (x, y) => `<circle cx="${x}" cy="${y}" r="12" fill="#fffaf0" stroke="${ink}" stroke-width="1.6" stroke-dasharray="3 2.4"/><g transform="translate(${x - 8} ${y - 9}) scale(.8)"><path d="${FLAME}" fill="#efe2c4" stroke="#b98a4a" stroke-width="1"/></g>`;
+    o.push(`<path d="M86 38 Q75 31 64 31 L36 31 Q14 31 14 21" fill="none" stroke="${ink}" stroke-width="2.5" marker-end="url(#ah)"/>${slot(64, 31)}${slot(36, 31)}
+    <g transform="translate(3 -10)"><image href="img/eveil.svg" width="22" height="22"/></g>`);
   } else o.push(`<path d="M${f(ex)} ${f(ey)} Q${f(ex - 18)} ${f(ey + 4)} ${f(wx + 10)} ${f(wy - 10)}" fill="none" stroke="${ink}" stroke-width="2.5" marker-end="url(#ah)"/>
     <g transform="translate(${f(wx - 12)} ${f(wy - 12)})"><image href="img/eveil.svg" width="24" height="24"/></g>`);
   // moyeu
