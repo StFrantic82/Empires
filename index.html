@@ -740,6 +740,7 @@ aside .city .cell{min-height:84px}
 .pb2-wheel{overflow:visible}.pb2-wheel .wheel{transform:scale(1.16);transform-origin:center}
 .pnp-sheet.pnp-flow{padding-bottom:0!important;min-height:0!important}.pnp-rules>:last-child{margin-bottom:0!important}
 .pnp-rules{line-height:1.31}
+.skinpick.solo{grid-template-columns:minmax(0,420px);justify-content:center}.skinpick.solo button{cursor:default}
 </style>
 </head>
 <body>
@@ -1092,7 +1093,7 @@ function setupHTML() {
     <p class="credits">Un jeu de <b>Régis Crosnier &amp; Matthieu Verdier</b> · 2 à 4 joueurs · 30 min</p>
     <div class="home-box">
       <div class="langpick" role="radiogroup" aria-label="Langue">${[['fr', 'Fran&#231;ais'], ['en', 'English'], ['it', 'Italiano']].map(([l, n]) => `<button role="radio" data-lang="${l}" aria-checked="${(window.LANG || 'fr') === l}" class="${(window.LANG || 'fr') === l ? 'on' : ''}">${FLAGS[l]}${n}</button>`).join('')}</div>
-      <div class="skinpick" role="radiogroup" aria-label="Version du jeu">${Object.values(window.SKINS || {}).map(k => `<button role="radio" aria-checked="${window.SKIN && SKIN.id === k.id}" class="${window.SKIN && SKIN.id === k.id ? 'on' : ''}" data-skin="${k.id}"><img src="img/${k.id === 'vies' ? './' : k.id + '/'}samsara.svg" alt=""><b>${rawTxt(k.title)}</b><span>${rawTxt(k.short + ' · ' + k.blurb)}</span></button>`).join('')}</div>
+      <div class="skinpick${window.PUBLIC_SKINS && PUBLIC_SKINS.length === 1 ? ' solo' : ''}" role="radiogroup" aria-label="Version du jeu">${Object.values(window.SKINS || {}).filter(k => !window.PUBLIC_SKINS || PUBLIC_SKINS.includes(k.id)).map(k => `<button role="radio" aria-checked="${window.SKIN && SKIN.id === k.id}" class="${window.SKIN && SKIN.id === k.id ? 'on' : ''}" data-skin="${k.id}"><img src="img/${k.id === 'vies' ? './' : k.id + '/'}samsara.svg" alt=""><b>${rawTxt(k.title)}</b><span>${rawTxt(k.short + ' · ' + k.blurb)}</span></button>`).join('')}</div>
       <p class="small mute" style="margin:0 0 6px">Joueurs autour de cet écran</p>
       ${seatsHTML('l')}
       <div class="play-row"><button class="big" id="startLocal">Jouer en solo</button><button class="big alt" id="goRemote" aria-expanded="${remoteOpen}">${remoteOpen ? 'Masquer le jeu à distance' : 'Jouer à distance'}</button></div>

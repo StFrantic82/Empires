@@ -136,11 +136,13 @@
     },
   };
 
+  // Versions proposées sur l’accueil (les autres restent accessibles par ?v=vies / ?v=belle, pour les auteurs)
+  const PUBLIC_SKINS = ['cuisine']; window.PUBLIC_SKINS = PUBLIC_SKINS;
   function pick() {
     let q = null; try { q = new URLSearchParams(location.search).get('v'); } catch (e) { }
     if (q && SKINS[q]) { try { localStorage.setItem('rdv-skin', q); } catch (e) { } return q; }
-    try { const s = localStorage.getItem('rdv-skin'); if (s && SKINS[s]) return s; } catch (e) { }
-    return 'vies';
+    try { const s = localStorage.getItem('rdv-skin'); if (s && PUBLIC_SKINS.includes(s)) return s; } catch (e) { }
+    return PUBLIC_SKINS[0];
   }
   const S = SKINS[pick()];
   // Langue : ?lang=fr|en|it, sinon le dernier choix de ce navigateur (données de traduction dans i18n-en.js / i18n-it.js)
