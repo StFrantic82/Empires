@@ -732,6 +732,14 @@ aside .city .cell{min-height:84px}
 .langpick button .flag{width:20px;height:14px;vertical-align:-2px;margin-right:6px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 .langpick{display:flex;justify-content:center;gap:6px;margin:0 0 10px}.langpick button{padding:3px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer;font:600 13px/1.4 inherit}.langpick button.on{border-color:#c9a227;background:var(--panel2)}
 .pv.sm.pvx2{width:56px!important;height:56px!important;font-size:21px!important;vertical-align:middle!important;padding:6px 0 0!important;align-content:center!important}
+
+/* Print & Play : cartes au plus près des pointillés de découpe (63 mm), roue du plateau agrandie */
+.pnp-card>.card{width:236px!important;height:236px!important}
+.pnp-card .cardback{width:62.4mm;height:62.4mm}
+.pnp-off .po-in{width:40.4mm;height:62.4mm}.pnp-off .cardback{width:40.4mm;height:62.4mm}
+.pb2-wheel{overflow:visible}.pb2-wheel .wheel{transform:scale(1.16);transform-origin:center}
+.pnp-sheet.pnp-flow{padding-bottom:0!important;min-height:0!important}.pnp-rules>:last-child{margin-bottom:0!important}
+.tk-ame{width:23mm;height:23mm}.tk-ame svg{width:19mm;height:19mm}.tk-first{width:52mm;height:52mm}.tk-first img{width:46mm}
 </style>
 </head>
 <body>
@@ -1799,10 +1807,10 @@ function pnpHTML() {
   const boards = sheet('Plateau personnel (à imprimer en 4 exemplaires)', board('#8a7350'), 'pnp-bsheet');
   // pions : âmes (flammes) à la couleur des joueurs, jetons Karma
   const flame = `<svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${WOOD}" stroke="#3a2e1f" stroke-width=".8"/></svg>`;
-  const tokens = sheet('Pions à découper', `<h3>Âmes : 12 par joueur, à sa couleur (elles servent aussi de marqueurs sur les Sanctuaires)</h3><div class="pnp-tok">${SEATS.map(s => Array.from({ length: 12 }, () => `<span class="tk"><svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${s.c}" stroke="#3a2e1f" stroke-width=".8"/></svg></span>`).join('')).join('')}</div>
+  const tokens = sheet('Pions à découper', `<h3>Âmes : 12 par joueur, à sa couleur (elles servent aussi de marqueurs sur les Sanctuaires)</h3><div class="pnp-tok">${SEATS.map(s => Array.from({ length: 12 }, () => `<span class="tk tk-ame"><svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${s.c}" stroke="#3a2e1f" stroke-width=".8"/></svg></span>`).join('')).join('')}</div>
     <h3>Karma (40 jetons de 1, 10 de 5)</h3><div class="pnp-tok">${Array.from({ length: 40 }, () => `<span class="tk">${karmaIco(1, 34)}</span>`).join('')}${Array.from({ length: 10 }, () => `<span class="tk">${karmaIco(5, 34)}</span>`).join('')}</div>
     <h3>Premier joueur</h3><div class="pnp-tok"><span class="tk tk-first"><img src="img/samsara.svg" alt=""></span></div>`);
-  const rules = sheet('Règles', `<div class="pnp-rules">${rulesHTML().replace(/<section[^>]*>/, '').replace(/<\/section>\s*$/, '')}</div>`, 'pnp-flow');
+  const rules = sheet('Règles', `<div class="pnp-rules">${rulesHTML().replace(/<section[^>]*>/, '').replace(/<\/section>\s*$/, '').replace(/<figure class="rfig"><div class="rfig-wonder"[\s\S]*?<\/figure>/, '')}</div>`, 'pnp-flow'); // sans l’exemple de Sanctuaire (il débordait seul sur une page)
   const n = E.CARDS.length, ng = E.GCARDS.length, nw = E.WONDERS.length;
   const pad = () => `<div class="score-pad"><div class="sp-h"><img src="img/samsara.svg" alt=""> Carnet de score</div><table class="sp-t"><thead><tr><th></th>${[1, 2, 3, 4].map(() => '<th><div class="sp-name"></div></th>').join('')}</tr></thead><tbody>
     ${[['pv', 'PV des œuvres', 'lotus en bas de chaque œuvre de votre mandala'], ['fin', 'Effets « Fin »', 'œuvres qui marquent en fin de partie'], ['sanct', 'Sanctuaires', 'chaque âme posée, avec vos tags en fin de partie']].map(([k, l, d]) => `<tr><th><img src="img/${k === 'sanct' ? 'sanctuaire' : 'pv'}.svg" alt=""><span><b>${l}</b><small>${d}</small></span></th>${[1, 2, 3, 4].map(() => '<td></td>').join('')}</tr>`).join('')}
@@ -1833,7 +1841,7 @@ function rulesFigs() {
     ages: ruleFig(`<div class="rrow">${['br', 'ag', 'or'].map(k => `<b class="zone age" style="background:${AGES[k].bg};font-size:14px;padding:4px 10px"><img src="img/${AGES[k].img}" alt="" style="width:18px;height:18px">${AGES[k].label}</b>`).join('')}</div>`),
     wheel: ruleFig(`<div class="rrow"><div style="width:220px">${wheelSVG(mid, WOOD, {})}</div><div style="display:flex;align-items:center;gap:8px;font-size:15px"><img src="img/eveil.svg" alt="" style="width:34px"> → <img src="img/sanctuaire.svg" alt="" style="width:30px"></div></div>`, 'Quand la roue tourne, chaque âme gagne un niveau. Celle qui dépasse le niveau 5 atteint l’Éveil ; deux âmes éveillées donnent un marqueur sur un Sanctuaire.'),
     mandala: ruleFig(`<div class="rmand">${[0, 1, 0, 1, 1, 1, 0, 1, 0].map((v, i) => v ? `<div class="on">${art(E.CARDS[(i * 7) % E.CARDS.length], 38)}</div>` : '<div></div>').join('')}</div>`, 'Le mandala : chaque nouvelle œuvre touche une œuvre déjà accomplie.'),
-    wonder: ruleFig(`<div style="width:260px;margin:auto">${wonderPreviewHTML(W)}</div>`, 'Un Sanctuaire : trois places, la première vaut le plus. Une seule âme par joueur.'),
+    wonder: ruleFig(`<div class="rfig-wonder" style="width:260px;margin:auto">${wonderPreviewHTML(W)}</div>`, 'Un Sanctuaire : trois places, la première vaut le plus. Une seule âme par joueur.'),
   };
 }
 // Ajoute l'icône devant chaque élément du jeu cité dans les règles (une fois par paragraphe), hors figures et tableaux
