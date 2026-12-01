@@ -164,7 +164,7 @@ const DEFAULT_OPTS = {
   turnOnBuild: false,            // construire fait aussi tourner la roue d'un cran
   wonderMode: 'track',           // 'auto' : chaque retraite pose un marqueur ; 'track' : un marqueur toutes les N retraites ; 'consecrate' : action volontaire
   oneEach: true,                 // une seule âme par joueur et par Sanctuaire
-  retireStep: 2,                 // une âme qui dépasse le niveau 5 rejoint directement un Sanctuaire                 // N pour 'track'
+  retireStep: 1,                 // une âme qui dépasse le niveau 5 rejoint directement un Sanctuaire                 // N pour 'track'
   supply: 'cycle',               // 'cycle' : un ouvrier dépensé ou parti à la retraite revient au niveau 0 de sa roue ; 'general' : il part dans la réserve générale
   recruitCap: 0,                 // > 0 : on ne peut gagner un ouvrier que si la case 0 en contient moins que ce nombre             // 'general' : ouvriers dépensés ou partis à la retraite vont à la réserve générale ; débloquer en reprend
   ejectReturn: true,             // l'ouvrier éjecté retourne dans la réserve ; un marqueur du joueur va sur la Merveille
