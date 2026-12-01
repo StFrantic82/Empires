@@ -210,10 +210,10 @@ function newGame(names, opts = {}, seed) {
   if (o.guildFrom === 'gdeck') for (let i = 0; i < 4; i++) G.grow.push(G.gdeck.pop());
   G.gmarket = { 1: [], 2: [] };
   if (o.guildFrom === 'row') for (const L of [1, 2]) for (let i = 0; i < (o.guildRow || 2); i++) if (G.decks[L].length) G.gmarket[L].push(G.decks[L].pop());
-  G.wonders = shuffle(G, WONDERS.map(w => w.id)).slice(0, Math.min(WONDERS.length, n + 2)).map(id => ({ id, slots: [] }));
-  // Sanctuaires à 2 places. Fin : 2 âmes par joueur + 1 sur les Sanctuaires (5 à 2 joueurs, 7 à 3, 9 à 4)
+  G.wonders = shuffle(G, WONDERS.map(w => w.id)).slice(0, Math.min(WONDERS.length, n + (o.wondersPlus != null ? o.wondersPlus : 1))).map(id => ({ id, slots: [] }));
+  // Joueurs + 1 Sanctuaires à 2 places. Fin : 2 âmes par joueur sur les Sanctuaires (4 à 2 joueurs, 6 à 3, 8 à 4)
   G.wslots = o.wonderSlots || 2;
-  G.endAt = o.endWonders || Math.min((o.endPer || 2) * n + (o.endPlus != null ? o.endPlus : 1), G.wslots * G.wonders.length);
+  G.endAt = o.endWonders || Math.min((o.endPer || 2) * n + (o.endPlus != null ? o.endPlus : 0), G.wslots * G.wonders.length);
   G.start = G.cur = Math.floor(rnd(G) * n);
   // compensation selon l'ordre du tour (k = 0 pour le premier joueur)
   // compensation par défaut : les joueurs suivants commencent avec des âmes en plus (le 1er joueur prend les meilleures places des Sanctuaires)
