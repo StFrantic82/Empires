@@ -1364,7 +1364,8 @@ const TUTO = [
   { t: 'Le bot joue…', act: true, p: 'Le journal, à droite, raconte ce qu’il fait.', until: () => meTurn() && !G.mainDone && !G.pending },
   { t: 'L’Éveil', s: '#tWheel', p: 'Une âme qui dépasse le niveau 5 atteint l’Éveil {eveil} et attend à côté de votre roue. Quand une deuxième l’y rejoint, l’une se pose sur un Sanctuaire {sanct} de votre choix, où elle marquera des points, et l’autre retourne dans votre réserve. Vous avez 12 âmes à votre couleur, pas une de plus.' },
   { t: 'Les Sanctuaires', s: '.wonders', p: 'Chaque Sanctuaire {sanct} rapporte des points {pv} ; la première place vaut le plus. Une seule âme par joueur et par Sanctuaire. La partie s’arrête le plus souvent quand un mandala compte 9 œuvres (ou, plus rarement, quand il y a 3 âmes par joueur + 2 sur les Sanctuaires). On finit alors le tour de table.' },
-  { t: 'Le Karma', s: '#tKarma', p: 'Le Karma {karma} se dépense toujours par 2. 2 Karma réduisent de 1 le coût d’une œuvre, automatiquement. 2 Karma peuvent aussi ignorer un élément de prérequis : un tag manquant, l’âme sur un Sanctuaire qui manque ou l’âge exigé. Un seul élément par œuvre. Ces cartes affichent un bandeau bleu.' },
+  { t: 'Le Karma', s: '#tKarma', p: 'Le Karma {karma} se dépense toujours par 2. Vous pouvez dépenser 2 Karma pour réduire de 1 le coût d’une œuvre, autant de fois que vous voulez. Vous pouvez aussi dépenser 2 Karma pour ignorer un élément de prérequis : un tag manquant, l’âme sur un Sanctuaire qui manque ou l’âge exigé. Ces cartes affichent un bandeau bleu.' },
+  { t: 'La fin de la partie', p: 'La partie se termine de deux façons : quand un joueur remplit son mandala de 9 œuvres, ou quand il y a sur les Sanctuaires {sanct} 3 âmes par joueur + 2. Dans les deux cas, on finit le tour de table, puis on compte les points {pv} : PV des œuvres, effets « Fin » et Sanctuaires. Le plus haut total l’emporte.' },
   { t: 'À vous de jouer !', p: 'Vous connaissez l’essentiel. Continuez la partie librement ; les règles complètes sont dans l’onglet Règles.' },
 ];
 let tuto = { on: false, i: 0, last: -1 };
@@ -1410,7 +1411,7 @@ function tutoSync() {
   const fresh = key !== tuto.last; tuto.last = key;
   const n = TUTO.length;
   const cur = Math.min(tuto.i + 1, n), mala = Array.from({ length: n }, (_, k) => `<i class="${k < cur ? 'on' : ''}${k === cur - 1 ? ' now' : ''}"></i>`).join('');
-  b.innerHTML = `<div class="tb-roll"></div><div class="tb-body"><div class="tb-head">${(window.SKIN && SKIN.guide) || MONK}<div><div class="tb-who">Le vieux moine</div><b>${st.t}</b></div></div><p>${tutoIcons(window.I18N_ON ? textFilter(st.p) : st.p)}</p>
+  b.innerHTML = `<div class="tb-roll"></div><div class="tb-body"><div class="tb-head">${(window.SKIN && SKIN.guide) || MONK}<div><div class="tb-who">Le vieux moine</div><b>${st.t}</b></div></div><p>${tutoIcons(window.I18N_ON ? textFilter(st.p) : (window.skinText ? ((ks) => skinText(st.p.replace(/\{(?!ame\}|eveil\})(\w+)\}/g, (m, k) => '\u0001' + (ks.push(k) - 1) + '\u0002')).replace(/\u0001(\d+)\u0002/g, (m, i) => '{' + ks[i] + '}'))([]) : st.p))}</p>
     <div class="tb-mala" role="img" aria-label="Étape ${cur} sur ${n}">${mala}</div>
     <div class="tb-btns"><button type="button" class="ghost" data-tq>Quitter le tutoriel</button><span class="tb-r">${tuto.i > 0 ? '<button type="button" class="tb-prev" data-tp>← Précédent</button>' : ''}${st.act ? '<span class="small mute">À vous de jouer…</span>' : `<button type="button" class="pri" data-tn>${tuto.i === n - 1 ? 'Terminer 🙏' : 'Suivant'}</button>`}</span></div></div><div class="tb-roll"></div>`;
   b.hidden = false;
@@ -1926,7 +1927,7 @@ function rulesHTML() {
   <tr><td><img class="ti" src="img/eru.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel du Karma</strong> : Karma gagné</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">6, 7…</td></tr></tbody></table></div>
   <p><strong>L’équilibre.</strong> Dès qu’une colonne contient une offrande sur chaque autel (votre 1re offrande sur chacun, puis votre 2e, etc.), <strong>votre roue tourne</strong>. Honorer un seul autel renforce ses bénédictions ; honorer les trois fait tourner la roue.</p>
   <p><strong>Moine errant (joker).</strong> Il dépose son offrande sur l’autel de votre choix, mais sa bénédiction vaut un cran de moins que la case (Vie : une âme d’un niveau de moins ; Enseignement et Karma : 1 de moins). Il compte normalement pour l’équilibre des colonnes.</p>
-  <p><strong>Karma.</strong> Il se cumule. Il se dépense <strong>toujours par 2</strong>. <strong>2 Karma</strong> réduisent de 1 le coût d’une œuvre (utilisés automatiquement). <strong>2 Karma</strong> permettent aussi d’ignorer <em>un</em> élément de prérequis d’une œuvre : un tag manquant, l’âme sur un Sanctuaire qui manque, ou l’âge exigé. <strong>Un seul élément ignoré par œuvre.</strong> Le Karma ne vaut aucun point, sauf effet de carte.</p>
+  <p><strong>Karma.</strong> Il se cumule. Il se dépense <strong>toujours par 2</strong>. Vous pouvez dépenser <strong>2 Karma</strong> pour réduire de 1 le coût d’une œuvre, autant de fois que vous voulez. Vous pouvez aussi dépenser <strong>2 Karma</strong> pour ignorer <em>un</em> élément de prérequis d’une œuvre : un tag manquant, l’âme sur un Sanctuaire qui manque, ou l’âge exigé. <strong>Un seul élément ignoré par œuvre.</strong> Le Karma ne vaut aucun point, sauf effet de carte.</p>
   <p><strong>Âge exigé et réductions.</strong> Une œuvre de maturité coûte toujours au moins 3, une œuvre de sage au moins 5 : il faut de toute façon y dépenser cette âme. Les réductions (Karma, autels, effets) ne descendent pas en dessous ; le Karma en trop n’est pas dépensé.</p>
   <p>Vos autels servent aussi aux réductions d’autel et à certains scores (Commercer au port, Graver une stèle, Lumbini…).</p>
   ${F.altars}
@@ -1946,7 +1947,7 @@ function rulesHTML() {
   <ul><li><strong>Œuvre de jeunesse</strong> (flamme verte) : jeunes âmes (niveaux 1-2).</li>
   <li><strong>Œuvre de maturité</strong> (flamme orange) : âmes mûres (niveau 3 ou plus). C’est le cas de la plupart des œuvres de niveau 2.</li>
   <li><strong>Œuvre de sage</strong> (flamme violette) : âmes anciennes (niveau 5). La plupart sont aussi des Sacrifices : l’âme ancienne quitte le cycle.</li></ul>
-  <p>Le reste du coût se complète normalement. Avec 2 Karma, on peut ignorer l’âge exigé (un seul élément de prérequis ignoré par œuvre). Une âme ancienne est donc tiraillée : accomplir une œuvre de sage, ou atteindre l’Éveil.</p>
+  <p>Le reste du coût se complète normalement. Avec 2 Karma, on peut ignorer l’âge exigé. Une âme ancienne est donc tiraillée : accomplir une œuvre de sage, ou atteindre l’Éveil.</p>
   <h3>Le mandala</h3>
   <p>Une grille de 3 × 3. La première œuvre se place dans la <strong>colonne de gauche</strong> ; les suivantes touchent par un côté (orthogonalement) une œuvre déjà accomplie. Le placement compte : certaines œuvres marquent selon leur ligne, leur colonne, leurs voisines ou leur position dans un coin, et « Débattre des écritures » redéclenche l’effet immédiat de ses voisines.</p>
   ${F.mandala}

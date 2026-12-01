@@ -329,7 +329,7 @@ function bypassPlan(G, pi, card, cell, mode) {
   if (!legalCells(G, pi, card, true).includes(cell)) return null;
   for (const ageIg of card.f ? [false, true] : [false]) {
     const cost = (miss + (ageIg ? 1 : 0)) * BYPASS_COST;
-    if (!cost || miss + (ageIg ? 1 : 0) > 1 || (p.plans || 0) < cost) continue; // un seul élément ignoré par œuvre
+    if (!cost || (p.plans || 0) < cost) continue; // autant d'éléments ignorés que voulu, 2 Karma chacun
     p.plans -= cost;
     const pay = autoPay(p.wheel, effectiveCost(G, pi, card, cell, false, ageIg), mode || 'exact', ageIg ? 0 : frameMin(G, card));
     p.plans += cost;

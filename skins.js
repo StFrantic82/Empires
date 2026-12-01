@@ -11,8 +11,8 @@
     vies: { id: 'vies', title: 'La Roue des Vies', short: 'Réincarnation', blurb: 'Des âmes de vie en vie, jusqu’à l’Éveil.' },
 
     cuisine: {
-      id: 'cuisine', title: 'La Roue des Saveurs', short: 'Cuisine', blurb: 'Une brigade, du plongeur au chef étoilé.',
-      lead: 'Formez votre brigade, du plongeur au chef. Chaque service la rend plus habile ; ses recettes composent votre menu, et les plus grandes toques décrochent leur Étoile dans les restaurants étoilés.',
+      id: 'cuisine', title: 'La Roue des Saveurs', short: 'Cuisine', blurb: 'Un restaurant gastronomique, du plongeur au chef étoilé.',
+      lead: 'Dirigez votre restaurant gastronomique, du plongeur au chef. Chaque service rend vos toques plus habiles ; leurs recettes composent votre menu, et les plus grandes toques décrochent leur Étoile dans les restaurants étoilés.',
       iconWords: { mar: 'Poste d’embauche', art: 'Poste de formation', eru: 'Poste des épices', voy: 'Chef invité', sanct: 'Restaurants? étoilés?', eveil: 'Étoile', karma: '(?<!Poste des )[ÉéE]pices?(?![\\wÀ-ÿ])', P: 'Entrées?', M: '(?<![\\wÀ-ÿ])Plats?(?![\\wÀ-ÿ])', S: 'Dessert', C: 'Boisson', ame: '(?<![\\wÀ-ÿ])toques?(?![\\wÀ-ÿ])' },
       guideName: 'La cheffe', guide: '<svg class="tb-monk" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#f6efe2" stroke="#8e2a1e" stroke-width="2"/><path d="M10 60c2-14 10-22 22-22s20 8 22 22z" fill="#fffaf0" stroke="#bdb3a0"/><path d="M26 40l6 6 6-6" fill="#8e2a1e"/><circle cx="28" cy="50" r="1.2" fill="#8e2a1e"/><circle cx="36" cy="50" r="1.2" fill="#8e2a1e"/><circle cx="32" cy="28" r="10" fill="#e6b183" stroke="#7a4a2a" stroke-width="1.2"/><path d="M27 28q2 1.6 4 0M33 28q2 1.6 4 0" fill="none" stroke="#5a3218" stroke-width="1.3" stroke-linecap="round"/><path d="M29 33q3 2 6 0" fill="none" stroke="#5a3218" stroke-width="1.2" stroke-linecap="round"/><path d="M20 18c-6 0-6-9 0-9 0-7 9-8 12-3 3-5 12-4 12 3 6 0 6 9 0 9z" fill="#fffaf0" stroke="#7a6a55" stroke-width="1.2"/><rect x="21" y="16" width="22" height="5" fill="#fffaf0" stroke="#7a6a55" stroke-width="1.2"/></svg>', pdf: 'pnp-cuisine.pdf', karmaCol: ['#c0502a', '#5a1f10', '#ffd9b8', '#fff'], anySoul: '#8f8f8f', soulPath: 'M4.2 21V13C1.6 12.6.6 9.8 2.2 8 1.6 5.2 4.3 3.3 6.8 4.4 7.6 1.7 12.4 1.7 13.2 4.4 15.7 3.3 18.4 5.2 17.8 8 19.4 9.8 18.4 12.6 15.8 13V21Z', soulHi: 'M4.2 13h11.6v1.3H4.2z',
       css: ':root{--bg:light-dark(#f3ead8,#1c1714)}',
@@ -37,20 +37,23 @@
         M1: 'Le Firmament', M2: 'La Cocotte d’Or', M3: 'L’Amuse-Bouche', M4: 'Le Sucre d’Orge', M5: 'Le Grand Cru', M6: 'Le Menu Dégustation', M7: 'Le Coup de Maître', M8: 'La Rose des Vents', M9: 'Les Vieux Fourneaux', M10: 'La Belle Équipe', M11: 'L’Écho des Saveurs', M12: 'Le Safran Bleu', M13: 'Le Coup de Main', M14: 'La Pépinière', M15: 'L’Ascension', M16: 'Les Deux Sœurs',
       },
       text: [
+        R('<strong>Vie</strong> : une âme s’incarne', '<strong>Vie</strong> : Embauchez une âme'), R('<strong>Enseignement</strong> : des niveaux à répartir', '<strong>Enseignement</strong> : Faites progresser le niveau de vos âmes'), R('<strong>Karma</strong> : du Karma', '<strong>Karma</strong> : Gagnez du Karma'),
+        R('Elle n’a pas de texte : sa bénédiction dépend', 'Son bonus dépend'), R(/\b([Ss])a bénédiction/g, '$1on bonus'), R(/\bLa bénédiction/g, 'Le bonus'), R(/\bla bénédiction/g, 'le bonus'), R('Aucune bénédiction', 'Aucun bonus'), R('son bonus est forte', 'son bonus est fort'),
+        R(/Déposez une offrande/g, 'Piochez une offrande'), R('À vous : déposez une offrande', 'À vous : piochez une offrande'), R('parmi les 4 visibles, sur l’autel qu’elle représente', 'parmi les 4 visibles et posez-le sur l’autel qu’elle représente'),
         R(', l’une des deux se pose sur le Sanctuaire de votre choix (première place libre)', ', les deux passent l’entretien : une seule est recrutée par le Sanctuaire de votre choix (première place libre, dans un Sanctuaire où vous n’êtes pas encore)'),
         // phrases d'ambiance
-        R(/Guidez des âmes de vie en vie\.[^<]*sanctuaires\./g, 'Formez votre brigade, du plongeur au chef. Chaque service la rend plus habile ; ses recettes composent votre menu, et les plus grandes toques décrochent leur Étoile dans les restaurants étoilés.'),
+        R(/Guidez des âmes de vie en vie\.[^<]*sanctuaires\./g, 'Dirigez votre restaurant gastronomique, du plongeur au chef. Chaque service rend vos toques plus habiles ; leurs recettes composent votre menu, et les plus grandes toques décrochent leur Étoile dans les restaurants étoilés.'),
         R(/Vous guidez des (<strong>)?âmes(<\/strong>)? sur la roue du Samsara\. À chaque vie, elles gagnent en sagesse\. Elles accomplissent des (<strong>)?œuvres(<\/strong>)? qui forment votre (<strong>)?mandala(<\/strong>)?, meurent et renaissent ; les plus anciennes atteignent l’(<strong>)?Éveil(<\/strong>)? et rejoignent les grands (<strong>)?sanctuaires(<\/strong>)?\./g,
-          'Vous dirigez une <strong>brigade</strong> de toques qui tournent sur la roue du service. À chaque service, elles gagnent en métier. Elles cuisinent des <strong>recettes</strong> qui composent votre <strong>menu</strong>, puis retournent à la plonge ; les plus grandes toques décrochent <strong>l’Étoile</strong> et rejoignent les Restaurants étoilés.'),
-        R('Vous guidez des âmes {ame} à travers la roue des renaissances. Leurs œuvres forment votre mandala de 9 cases, et les plus sages atteignent l’Éveil {eveil}.', 'Vous dirigez une brigade de toques {ame} qui tournent sur la roue du service. Leurs recettes composent votre menu de 9 cases, et les meilleures décrochent l’Étoile {eveil}.'),
+          'Vous dirigez un <strong>restaurant gastronomique</strong> : vos toques tournent sur la roue des saveurs. À chaque service, elles gagnent en métier. Elles cuisinent des <strong>recettes</strong> qui composent votre <strong>menu</strong>, puis retournent au niveau 0 ; les plus grandes toques décrochent <strong>l’Étoile</strong> et rejoignent les Restaurants étoilés.'),
+        R('Vous guidez des âmes {ame} à travers la roue des renaissances. Leurs œuvres forment votre mandala de 9 cases, et les plus sages atteignent l’Éveil {eveil}.', 'Vous dirigez un restaurant gastronomique : vos toques {ame} tournent sur la roue des saveurs. Leurs recettes composent votre menu de 9 cases, et les meilleures décrochent l’Étoile {eveil}.'),
         R('La roue du Samsara', 'La roue du service'), R('Le vieux moine', 'La cheffe'),
         R('c’est leur sagesse et leur valeur', 'c’est leur métier et leur valeur'),
         R(/toutes vos âmes vivent une vie de plus et gagnent un niveau/g, 'toutes vos toques font un service de plus et gagnent un niveau'),
-        R(/ces âmes meurent et renaissent au niveau 0/g, 'ces toques retournent à la plonge, au niveau 0'),
-        R(/Les âmes consacrées meurent et renaissent au niveau 0(<\/strong>)? : on perd leur sagesse, pas les âmes elles-mêmes\./g, 'Les toques mobilisées retournent à la plonge, au niveau 0$1 : on perd leur métier, pas les toques elles-mêmes.'),
-        R('l’âme ancienne quitte le cycle', 'la grande toque quitte la brigade'), R('Les âges de l’âme', 'Les rangs de la brigade'), R('La roue a trois âges', 'La brigade a trois rangs'),
-        R(/Prospérité<\/strong> : fait grandir la lignée \(de nouvelles âmes\)/g, 'Entrée</strong> : met la brigade en route (nouvelles toques)'),
-        R(/Dévotion<\/strong> : conduit à l’Éveil/g, 'Plat</strong> : mène à l’Étoile'), R(/Connaissance<\/strong> : fait tourner le cycle/g, 'Dessert</strong> : fait tourner la brigade'),
+        R(/ces âmes meurent et renaissent au niveau 0/g, 'ces toques retournent au niveau 0'),
+        R(/Les âmes consacrées meurent et renaissent au niveau 0(<\/strong>)? : on perd leur sagesse, pas les âmes elles-mêmes\./g, 'Les toques mobilisées retournent au niveau 0$1 : on perd leur métier, pas les toques elles-mêmes.'),
+        R('l’âme ancienne quitte le cycle', 'la grande toque quitte votre cuisine'), R('Les âges de l’âme', 'Les rangs en cuisine'), R('La roue a trois âges', 'Vos toques ont trois rangs'),
+        R(/Prospérité<\/strong> : fait grandir la lignée \(de nouvelles âmes\)/g, 'Entrée</strong> : fait grandir l’équipe (nouvelles toques)'),
+        R(/Dévotion<\/strong> : conduit à l’Éveil/g, 'Plat</strong> : mène à l’Étoile'), R(/Connaissance<\/strong> : fait tourner le cycle/g, 'Dessert</strong> : fait tourner la roue'),
         R(/Arts<\/strong> : embellit le mandala/g, 'Boisson</strong> : met en valeur le menu'),
         R(/Karma\.(<\/strong>)? Il se cumule\. Il se dépense/g, 'Épices.$1 Elles se cumulent. Elles se dépensent'), R(/Le Karma (\S* ?)se dépense/g, 'Les épices $1se dépensent'),
         R(/Le Karma ne vaut aucun point/g, 'Les épices ne valent aucun point'), R('le Karma en trop n’est pas dépensé', 'les épices en trop ne sont pas dépensées'),
@@ -64,7 +67,7 @@
         ame: ['toque', 'toques', 'Toque', 'Toques'], jeune: ['jeune toque', 'jeunes toques'], mure: ['toque confirmée', 'toques confirmées'], anc: ['grande toque', 'grandes toques'],
         eveil: 'Étoile', eveilAdj: ['étoilée', 'étoilées'], atteint: 'décroche', atteignent: 'décrochent', incarne: 'est embauchée',
         sanct: { s: 'Restaurant étoilé', p: 'Restaurants étoilés' }, oeuvre: ['recette', 'recettes', 'Recette', 'Recettes'], accomplir: ['cuisiner', 'cuisinez', 'Cuisinez', 'cuisinée', 'cuisinées', 'Cuisiner', 'cuisinent'],
-        mandala: ['menu', 'Menu'], autel: { s: 'poste', p: 'postes', S: 'Poste', m: true }, offrande: ['renfort', 'renforts', 'Renfort', 'Renforts'], offrandeM: true, bened: ['astuce', 'astuces'],
+        mandala: ['menu', 'Menu'], autel: { s: 'poste', p: 'postes', S: 'Poste', m: true }, offrande: ['renfort', 'renforts', 'Renfort', 'Renforts'], offrandeM: true, bened: ['bonus', 'bonus'],
         honore: ['approvisionné', 'approvisionnés', 'approvisionner', 'Approvisionner'], sagesse: 'métier',
         vie: 'Embauche', ens: 'Formation', karma: { f: true, s: 'épice', p: 'épices', label: 'Épices' }, moine: ['Chef invité', 'chef invité'],
         autelVie: 'Poste d’embauche', autelEns: 'Poste de formation', autelKarma: 'Poste des épices',
@@ -212,7 +215,7 @@
     add(/\b([Uu])ne des offrandes/g, (m, u) => u + 'n des ' + os); add(/\b([Uu])ne offrande/g, (m, u) => u + 'n ' + o); add(/qu’une offrande/g, 'qu’un ' + o); add(/qu'une offrande/g, "qu'un " + o);
     add(/\bl’offrande/g, 'le ' + o); add(/\bL’offrande/g, 'Le ' + o); add(/\bd’offrandes/g, 'de ' + os); add(/\bd’offrande/g, 'de ' + o);
     add(/offrandes déjà posées/g, os + ' déjà posés'); add(/(\d)re offrande/g, '$1er ' + o); add(/selon le rang qu'elle/g, "selon le rang qu'il");
-    add(/Prendre l’offrande/g, 'Prendre le ' + o); add(/qu’elle représente/g, 'qu’il représente'); add(/(offrandes ou la pioche[^.]*?) épuisées/g, '$1 épuisés'); add(/\(posée\)/g, '(posé)'); add(/Plus d’offrandes/g, 'Plus de ' + os); add(/Plus d’offrande/g, 'Plus de ' + o);
+    add(/Prendre l’offrande/g, 'Prendre le ' + o); add(/qu’elle représente/g, 'qu’il représente'); add(/(offrande|renfort) suivante est puissante/g, '$1 suivant est puissant'); add(/choisissez-en une parmi les offrandes/g, 'choisissez-en un parmi les offrandes'); add(/(offrandes ou la pioche[^.]*?) épuisées/g, '$1 épuisés'); add(/\(posée\)/g, '(posé)'); add(/Plus d’offrandes/g, 'Plus de ' + os); add(/Plus d’offrande/g, 'Plus de ' + o);
   }
   add(/offrandes/g, w.offrande[1]); add(/offrande/g, w.offrande[0]); add(/Offrandes/g, w.offrande[3]); add(/Offrande/g, w.offrande[2]);
   add(/bénédictions/g, w.bened[1]); add(/bénédiction/g, w.bened[0]);
