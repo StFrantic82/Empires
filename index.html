@@ -130,7 +130,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .retz{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 0;padding:6px 10px;border:1px dashed var(--W);border-radius:10px;width:max-content;background:var(--panel2)}
 .rslot{width:20px;height:22px}.rslot path{fill:none;stroke:var(--mute);stroke-width:1.3;stroke-dasharray:2 2}.rslot.on path{fill:#b07a3c;stroke:#3a2e1f;stroke-dasharray:none}
 .tag{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;border:1.5px solid rgba(255,255,255,.7)}
-.cost{display:flex;align-items:center;gap:2px}
+.cost{display:flex;align-items:center;gap:2px}.cost.withk{flex-direction:column;gap:1px}.cost .ck{display:flex;line-height:0}
 .mcost{position:relative;width:30px;height:30px}
 .mcost svg{width:30px;height:30px}
 .mcost span{position:absolute;inset:10px 0 0;text-align:center;color:#fff;font-weight:700;font-size:13px;text-shadow:0 0 2px rgba(0,0,0,.35)}
@@ -863,7 +863,8 @@ function costHTML(card, cost) {
   if (levels && Array.isArray(cost ?? card.c)) return `<div class="cost">${(cost ?? card.c).map(l => meepleNum(l)).join('')}</div>`;
   const v = cost ?? E.cardValue(card);
   const col = card.f === 'or' ? '#7b3fa0' : card.f === 'ag' ? '#d9661a' : card.f === 'br' ? '#4f8a33' : '#5b4a36';
-  return `<div class="cost" title="Coût : somme des niveaux des âmes dépensées${card.f ? ` — dont au moins ${card.fn || 1} ${AGES[card.f].txt}` : ''}"><span class="cnum" style="color:${col}">${esc(v)}</span></div>`;
+  const kc = card.k ? `<span class="ck" title="Dépensez aussi ${card.k} Karma">${karmaIco(card.k, 22)}</span>` : '';
+  return `<div class="cost ${kc ? 'withk' : ''}" title="Coût : somme des niveaux des âmes dépensées${card.f ? ` — dont au moins ${card.fn || 1} ${AGES[card.f].txt}` : ''}${card.k ? ` — plus ${card.k} Karma` : ''}"><span class="cnum" style="color:${col}">${esc(v)}</span>${kc}</div>`;
 }
 // Remplace dans les textes d'effet les mots qui ont un icône : tags, PV, Karma, autels
 const TAGW = { 'Prospérité': 'P', 'Dévotion': 'M', 'Connaissance': 'S', 'Arts': 'C' };
@@ -917,7 +918,7 @@ function recapIcons(G, pi) {
 function karmaIco(n, s = 30) { const k = (window.SKIN && SKIN.karmaCol) || ['#5a3592', '#2a1a45', '#d9c4ff', '#fff']; return `<svg class="bico" width="${s}" height="${s}" viewBox="0 0 24 24" role="img" aria-label="${n} Karma"><circle cx="12" cy="12" r="11.4" fill="${k[0]}" stroke="${k[1]}" stroke-width=".8"/><circle cx="12" cy="12" r="9.9" fill="none" stroke="${k[2]}" stroke-width=".9" stroke-dasharray="1.4 1.6"/><text x="12" y="16.9" text-anchor="middle" font-family="'Source Sans 3',system-ui,sans-serif" font-size="${String(n).length > 1 ? 11.5 : 14.5}" font-weight="800" fill="${k[3]}">${n}</text></svg>`; }
 const TURNICO = `<svg class="bico" width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="La roue tourne"><circle cx="12" cy="12" r="11" fill="#5b4a36"/><path d="M17.5 12a5.5 5.5 0 1 1-1.8-4.1" fill="none" stroke="#f4d98a" stroke-width="2.2" stroke-linecap="round"/><path d="M17.8 4.6v4.6h-4.6z" fill="#f4d98a"/></svg>`;
 function jokerIco(g, k, s) { if (g === 'mar') return soulIco(Math.max(0, Math.min(5, k - 2)), s); return k - 1 > 0 ? blessIco(g, k - 1, s) : `<span class="mute" style="font-size:${Math.round(s * .6)}px">∅</span>`; }
-function blessIco(g, k, s) { return g === 'mar' ? soulIco(Math.min(5, k - 1), s) : g === 'art' ? upIco(k, s) : karmaIco(k, s); }
+function blessIco(g, k, s) { return g === 'mar' ? soulIco(Math.min(5, k - 1), s) : g === 'art' ? upIco(k, s) : karmaIco(E.karmaAt ? E.karmaAt(k) : k, s); }
 function meepleNum(v, color = '#5b4a36', stroke = '') { return `<div class="mcost"><svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${color}"/></svg><span>${esc(v)}</span></div>`; }
 // Icône de points de victoire : laurier avec la valeur en vert
 function pvIcon(v, cls = '') {
@@ -1223,7 +1224,7 @@ function guildGain(p, g) {
   const k = p.guilds[g].length + 1, col = E.GUILDS.every(x => x === g || p.guilds[x].length >= k);
   return `<div class="bless" >${blessIco(g, k, 34)}${col ? `<span class="mute">+</span>${TURNICO}` : ''}</div><span class="gtip">${iconize(E.matrixText(g, k))}${col ? '<br><b>Puis la roue tourne</b> (colonne complète).' : ''}</span>`;
 }
-const MSHORT = { mar: k => soulIco(Math.min(5, k - 1), 20), art: k => upIco(k, 19), eru: k => karmaIco(k, 21) };
+const MSHORT = { mar: k => soulIco(Math.min(5, k - 1), 20), art: k => upIco(k, 19), eru: k => karmaIco(E.karmaAt ? E.karmaAt(k) : k, 21) };
 // Matrice des autels du plateau : 3 rangées, l'effet grandit avec le rang ; colonne complète = la roue tourne
 function matrixHTML(p) {
   const cols = E.guildColumns(p), maxLen = Math.max(6, ...E.GUILDS.map(g => p.guilds[g].length));
@@ -1253,8 +1254,9 @@ function buildInfo(L, idx) {
   if (!all.length) return { ok: false, why: 'Aucun emplacement libre' };
   const plans = all.map(c => buildPlan({ L, idx }, c)).filter(Boolean);
   if (plans.some(x => !x.bypass)) return { ok: true };
-  if (plans.length) { const b = plans.reduce((a, x) => x.cost < a.cost ? x : a); const parts = []; if (b.miss) parts.push(b.miss > 1 ? b.miss + ' éléments de prérequis' : '1 élément de prérequis'); if (b.ageIg) parts.push('l’âge'); return { ok: true, byp: parts.join(' et ') + ' ignoré' + (b.miss + (b.ageIg ? 1 : 0) > 1 ? 's' : ''), bypCost: b.cost }; }
+  if (plans.length) { const b = plans.reduce((a, x) => x.cost < a.cost ? x : a); const parts = []; if (b.miss) parts.push(b.miss > 1 ? b.miss + ' éléments de prérequis' : '1 élément de prérequis'); if (b.ageIg) parts.push('l’âge'); return { ok: true, byp: parts.join(' et ') + ' ignoré' + (b.miss + (b.ageIg ? 1 : 0) > 1 ? 's' : ''), bypCost: b.cost + (card.k || 0) }; }
   if (!E.prereqOk(G, G.cur, card)) return { ok: false, why: 'Prérequis non rempli' };
+  if ((card.k || 0) > (G.players[G.cur].plans || 0)) return { ok: false, why: `Il faut ${card.k} Karma` };
   const cells = E.legalCells(G, G.cur, card);
   const fm = E.frameMin(G, card), w = G.players[G.cur].wheel;
   if (fm) { let have = 0; for (let l = fm.lo; l <= fm.hi; l++) have += w[l] || 0;
@@ -1264,7 +1266,7 @@ function buildInfo(L, idx) {
 // Comment payer cette carte à cet emplacement : paiement normal, ou en dépensant 2 Karma par élément de prérequis ignoré
 function buildPlan(s, cell) {
   const card = E.BY_ID[G.market[s.L][s.idx]], p = G.players[G.cur];
-  if (E.legalCells(G, G.cur, card).includes(cell)) {
+  if (E.legalCells(G, G.cur, card).includes(cell) && (p.plans || 0) >= (card.k || 0)) {
     const pay = E.autoPay(p.wheel, E.effectiveCost(G, G.cur, card, cell), payMode, E.frameMin(G, card));
     if (pay) return { pay };
   }
@@ -1290,7 +1292,8 @@ function actionPanel(my) {
   const parts = [];
   const second = G.opts.guildChoice && G.mainDone && G.lastMain === 'guild' && !G.bonusBuilt;
   if (needGuild()) {
-    parts.push(G.grow.length ? `<p style="margin:.3em 0"><strong>1. Déposez une offrande</strong> : choisissez-en une parmi les offrandes visibles.</p>` : `<p>Plus d’offrande : <button id="rest">Se reposer (+1 âme niveau 0)</button></p>`);
+    const rf = G.opts.refresh && !G.refreshed && G.gdeck.length && G.grow.length ? `<button id="refresh" ${(p.plans || 0) < G.opts.refresh ? 'disabled' : ''} title="Les offrandes visibles sont glissées sous la pioche, on en révèle autant d’autres. Une fois par tour, avant de déposer votre offrande.">↻ Renouveler les offrandes (${G.opts.refresh} Karma)</button>` : '';
+    parts.push(G.grow.length ? `<p style="margin:.3em 0"><strong>1. Déposez une offrande</strong> : choisissez-en une parmi les offrandes visibles.${rf ? ' ' + rf : ''}</p>` : `<p>Plus d’offrande : <button id="rest">Se reposer (+1 âme niveau 0)</button></p>`);
   } else if (canBuildNow()) {
     if (sel) {
       const card = E.BY_ID[G.market[sel.L][sel.idx]];
@@ -1364,7 +1367,7 @@ const TUTO = [
   { t: 'Le bot joue…', act: true, p: 'Le journal, à droite, raconte ce qu’il fait.', until: () => meTurn() && !G.mainDone && !G.pending },
   { t: 'L’Éveil', s: '#tWheel', p: 'Une âme qui dépasse le niveau 5 atteint l’Éveil {eveil} et rejoint aussitôt le Sanctuaire {sanct} de votre choix, où elle marquera des points. Vous avez 12 âmes à votre couleur, pas une de plus.' },
   { t: 'Les Sanctuaires', s: '.wonders', p: 'Chaque Sanctuaire {sanct} rapporte des points {pv} ; la première place vaut le plus. Une seule âme par joueur et par Sanctuaire. La partie s’arrête le plus souvent quand un mandala compte 9 œuvres (ou quand il y a 2 âmes par joueur sur les Sanctuaires). On finit alors le tour de table.' },
-  { t: 'Le Karma', s: '#tKarma', p: 'Le Karma {karma} se dépense toujours par 2. Vous pouvez dépenser 2 Karma pour réduire de 1 le coût d’une œuvre, autant de fois que vous voulez. Vous pouvez aussi dépenser 2 Karma pour ignorer un élément de prérequis : un tag manquant, l’âme sur un Sanctuaire qui manque ou l’âge exigé. Ces cartes affichent un bandeau bleu.' },
+  { t: 'Le Karma', s: '#tKarma', p: 'Le Karma {karma} se cumule. Certaines œuvres en demandent en plus des âmes : le chiffre sous leur coût. Au début de votre tour, vous pouvez dépenser 1 Karma pour renouveler les offrandes visibles. Vous pouvez aussi dépenser 2 Karma pour ignorer un élément de prérequis : un tag manquant, l’âme sur un Sanctuaire qui manque ou l’âge exigé. Ces cartes affichent un bandeau bleu.' },
   { t: 'La fin de la partie', p: 'La partie se termine de deux façons : quand un joueur remplit son mandala de 9 œuvres, ou quand il y a sur les Sanctuaires {sanct} 2 âmes par joueur. Dans les deux cas, on finit le tour de table, puis on compte les points {pv} : PV des œuvres, effets « Fin » et Sanctuaires. Le plus haut total l’emporte.' },
   { t: 'À vous de jouer !', p: 'Vous connaissez l’essentiel. Continuez la partie librement ; les règles complètes sont dans l’onglet Règles.' },
 ];
@@ -1916,23 +1919,24 @@ function rulesHTML() {
   <p>Chaque joueur commence avec 4 âmes sur sa roue (2 au niveau 0, 2 au niveau 1). Chaque joueur dispose de <strong>12 âmes à sa couleur</strong> : les 8 autres forment sa réserve. On ne peut jamais en avoir plus de 12 (roue, activations et Sanctuaires compris) : si la réserve est vide, on ne gagne plus d’âme. Au centre : 4 œuvres visibles de niveau 1 et 4 de niveau 2, une rangée de 4 offrandes visibles (paquet de ${E.GCARDS.length} petites cartes) et, au-dessus, nombre de joueurs + 1 Sanctuaires tirés parmi 16.</p>
   ${F.setup}
   <h3>Tour de jeu</h3>
-  <ul><li><strong>1. Déposez une offrande</strong> parmi les 4 visibles, sur l’autel qu’elle représente, à la suite des offrandes déjà posées, et recevez la bénédiction de sa case (voir « Les trois autels »).</li>
-  <li><strong>2. Puis, au choix : accomplissez une œuvre</strong> (prenez une carte visible, payez son coût, placez-la dans votre mandala ; le marché est complété aussitôt) <strong>ou tournez votre roue d’un cran</strong> : toutes vos âmes vivent une vie de plus et gagnent un niveau.</li></ul>
+  <ul><li><strong>Au début de votre tour</strong>, vous pouvez dépenser <strong>1 Karma</strong> pour renouveler les 4 offrandes visibles (on les glisse sous la pioche). Une fois par tour.</li>
+  <li><strong>1. Déposez une offrande</strong> parmi les 4 visibles, sur l’autel qu’elle représente, à la suite des offrandes déjà posées, et recevez la bénédiction de sa case (voir « Les trois autels »).</li>
+  <li><strong>2. Puis, au choix : accomplissez une œuvre</strong> (prenez une carte visible, payez son coût, et son Karma si elle en demande, placez-la dans votre mandala ; le marché est complété aussitôt) <strong>ou tournez votre roue d’un cran</strong> : toutes vos âmes vivent une vie de plus et gagnent un niveau.</li></ul>
   <p><strong>Ordre du tour.</strong> Pour compenser l’avantage du premier joueur : le <strong>2ᵉ joueur</strong> commence avec <strong>2 Karma</strong>. À 3 joueurs, le 3ᵉ commence avec 4 Karma. À 4 joueurs, le 3ᵉ commence avec 1 âme de niveau 0 en plus et le 4ᵉ avec 1 âme de niveau 1 en plus.</p>
   <h3>Les trois autels</h3>
   <p>Votre plateau porte trois autels. Plus un autel est honoré, plus sa bénédiction est forte : l’offrande que vous déposez donne l’effet de son rang.</p>
   <div class="scroll"><table><thead><tr><th>Offrande n°</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">6 et plus</th></tr></thead><tbody>
   <tr><td><img class="ti" src="img/mar.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel de la Vie</strong> : une âme s’incarne au niveau…</td><td class="n">0</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td></tr>
   <tr><td><img class="ti" src="img/art.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel de l’Enseignement</strong> : niveaux à répartir entre vos âmes</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">6, 7…</td></tr>
-  <tr><td><img class="ti" src="img/eru.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel du Karma</strong> : Karma gagné</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">6, 7…</td></tr></tbody></table></div>
+  <tr><td><img class="ti" src="img/eru.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel du Karma</strong> : Karma gagné</td><td class="n">1</td><td class="n">2</td><td class="n">2</td><td class="n">3</td><td class="n">3</td><td class="n">4, 4…</td></tr></tbody></table></div>
   <p><strong>L’équilibre.</strong> Dès qu’une colonne contient une offrande sur chaque autel (votre 1re offrande sur chacun, puis votre 2e, etc.), <strong>votre roue tourne</strong>. Honorer un seul autel renforce ses bénédictions ; honorer les trois fait tourner la roue.</p>
   <p><strong>Moine errant (joker).</strong> Il dépose son offrande sur l’autel de votre choix, mais sa bénédiction vaut un cran de moins que la case (Vie : une âme d’un niveau de moins ; Enseignement et Karma : 1 de moins). Il compte normalement pour l’équilibre des colonnes.</p>
-  <p><strong>Karma.</strong> Il se cumule. Il se dépense <strong>toujours par 2</strong>. Vous pouvez dépenser <strong>2 Karma</strong> pour réduire de 1 le coût d’une œuvre, autant de fois que vous voulez. Vous pouvez aussi dépenser <strong>2 Karma</strong> pour ignorer <em>un</em> élément de prérequis d’une œuvre : un tag manquant, l’âme sur un Sanctuaire qui manque, ou l’âge exigé. <strong>Un seul élément ignoré par œuvre.</strong> Le Karma ne vaut aucun point, sauf effet de carte.</p>
-  <p><strong>Âge exigé et réductions.</strong> Une œuvre de maturité coûte toujours au moins 3, une œuvre de sage au moins 5 : il faut de toute façon y dépenser cette âme. Les réductions (Karma, autels, effets) ne descendent pas en dessous ; le Karma en trop n’est pas dépensé.</p>
+  <p><strong>Karma.</strong> Il se cumule et sert à trois choses. <strong>Certaines œuvres demandent du Karma</strong> en plus des âmes : le chiffre sous leur coût. <strong>Au début de votre tour</strong>, avant de déposer votre offrande, vous pouvez dépenser <strong>1 Karma</strong> pour renouveler les offrandes visibles : on les glisse sous la pioche et l’on en révèle autant d’autres (une fois par tour). Enfin, vous pouvez dépenser <strong>2 Karma</strong> pour ignorer un élément de prérequis d’une œuvre : un tag manquant, l’âme sur un Sanctuaire qui manque, ou l’âge exigé. Le Karma ne vaut aucun point, sauf effet de carte.</p>
+  <p><strong>Âge exigé et réductions.</strong> Une œuvre de maturité coûte toujours au moins 3, une œuvre de sage au moins 5 : il faut de toute façon y dépenser cette âme. Les réductions (autels, effets) ne descendent pas en dessous.</p>
   <p>Vos autels servent aussi aux réductions d’autel et à certains scores (Commercer au port, Graver une stèle, Lumbini…).</p>
   ${F.altars}
   <h3>Accomplir une œuvre</h3>
-  <p>Le coût est le chiffre en haut à gauche de la carte. Consacrez-y des âmes dont la somme des niveaux atteint ce chiffre ; une âme de niveau 0 n’apporte rien, et l’on ne peut pas ajouter d’âme inutile. <strong>Les âmes consacrées meurent et renaissent au niveau 0</strong> : on perd leur sagesse, pas les âmes elles-mêmes. Exception : les œuvres marquées <strong>Sacrifice</strong> (œuvres de sage) libèrent ces âmes : elles retournent dans votre réserve. Le Karma (2 pour −1), les réductions d’autel et certaines œuvres réduisent le coût.</p>
+  <p>Le coût est le chiffre en haut à gauche de la carte. S’il y a du Karma dessous, dépensez-le aussi. Consacrez-y des âmes dont la somme des niveaux atteint ce chiffre ; une âme de niveau 0 n’apporte rien, et l’on ne peut pas ajouter d’âme inutile. <strong>Les âmes consacrées meurent et renaissent au niveau 0</strong> : on perd leur sagesse, pas les âmes elles-mêmes. Exception : les œuvres marquées <strong>Sacrifice</strong> (œuvres de sage) libèrent ces âmes : elles retournent dans votre réserve. Les réductions d’autel et certaines œuvres réduisent le coût.</p>
   ${F.card}
   <h3>Conditions sur les cartes</h3>
   <p><strong>Réduction d’autel</strong> (quelques œuvres) : 1 de moins par offrande sur l’autel indiqué, sans limite. <strong>Prérequis</strong> (toutes les œuvres de niveau 2 : ce sont les œuvres complexes) : avoir déjà ces tags dans son mandala ; le Joker ne compte pas. <strong>Prérequis Sanctuaire</strong> (les œuvres les plus fortes) : avoir au moins 1 âme sur un Sanctuaire. Une œuvre qui exige un âge (jeunesse, maturité, sagesse) n’a jamais de réduction d’autel : l’âge impose déjà le niveau des âmes à consacrer.</p>
@@ -2031,6 +2035,7 @@ document.addEventListener('click', e => {
   if (!G) return;
   if (ds.gc != null) return act({ type: 'guild', gi: +ds.gc });
   if (id === 'spin') return act({ type: 'spin' });
+  if (id === 'refresh') return act({ type: 'refresh' });
   if (id === 'pnpPrint') return window.print();
   if (id === 'homePnp') { location.hash = '#imprimer'; setTimeout(() => window.print(), 700); return; }
   if (ds.mk && isMyTurn() && canBuildNow()) { const [L, idx] = ds.mk.split(':').map(Number); sel = sel && sel.L === L && sel.idx === idx ? null : { L, idx }; pickFor = null; return render(); }
