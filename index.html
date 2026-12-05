@@ -606,7 +606,7 @@ aside .city .cell{min-height:84px}
 .card .hd .hdsp{flex:1}.hdtags .tags{max-width:none;flex-wrap:nowrap}
 .card .ft{gap:6px}.ftn{display:flex;flex-direction:column;min-width:0;flex:1}.ftn .nm{font-size:14px;line-height:1.12}.ftn .lv{font-size:10.5px}
 
-.card .ft .tagi{width:30px;height:30px}.card .gz{gap:5px}
+.card .ft .tagi{width:33px;height:33px}.card .ft .tag{width:33px;height:33px;font-size:19px}.card .gz{gap:5px}
 .card .fx .pv.sm,.wonder .small .pv.sm,.wtx .pv.sm,.gtip .pv.sm,.wc-b .pv.sm,#tutoBubble p .pv.sm,.rfig .pv.sm{width:28px;height:28px;font-size:11px;line-height:1;vertical-align:-9px;padding-top:9%}
 
 .card .fx .pv.sm,.wonder .small .pv.sm,.wtx .pv.sm,.gtip .pv.sm,.wc-b .pv.sm,#tutoBubble p .pv.sm,.rfig .pv.sm{width:30px;height:30px;padding:0 0 3px;box-sizing:border-box;align-content:end;font-size:11.5px;vertical-align:-10px}
@@ -619,7 +619,7 @@ aside .city .cell{min-height:84px}
 .card .fx .pv.sm,.wonder .small .pv.sm,.wtx .pv.sm,.gtip .pv.sm,.wc-b .pv.sm,#tutoBubble p .pv.sm,.rfig .pv.sm{width:30px;height:30px;font-size:11px;vertical-align:-10px}
 .wc-sc .pv.sm,.wonders .wc-sc .pv.sm{font-size:10px}.card .ft .pv{font-size:17px}
 .card .hd .nm{white-space:nowrap;overflow:hidden;flex:1 1 0;min-width:0}
-.ft3 .ftt .tags{gap:1px}.ft3 .ftt .tagi{width:26px;height:26px}.card .ft.ft3{grid-template-columns:auto 1fr auto;gap:4px}
+.ft3 .ftt .tags{gap:1px}.ft3 .ftt .tagi,.ft3 .ftt .tag{width:29px;height:29px;flex:none}.ft3 .ftt .tag{font-size:16px}.card .ft.ft3{grid-template-columns:auto 1fr auto;gap:4px}
 .rti{width:16px;height:16px;vertical-align:-3px;margin-right:2px;display:inline-block}.rules-doc .bico.rti{vertical-align:-3px}.rules-doc svg.bico{vertical-align:-3px}
 
 /* Effets plus lisibles : texte et icônes agrandis (réduits automatiquement si la carte déborde) */
@@ -653,7 +653,7 @@ aside .city .cell{min-height:84px}
 .cnum{font-family:'Yatra One',Georgia,serif;font-size:30px;line-height:1;min-width:24px;text-align:center;display:inline-block;padding:0 2px;text-shadow:0 1px 0 #fff}
 /* bandeau du bas +30 % */
 .card .ft,.cards>.card .ft,.card .ft.ft3{min-height:66px}
-.ft3 .ftt .tagi,.card .ft .tagi{width:34px;height:34px}
+.ft3 .ftt .tagi,.card .ft .tagi,.ft3 .ftt .tag,.card .ft .tag{width:37px;height:37px;flex:none}
 .card .ft .pv.big,.pv.big{width:62px!important;height:62px!important;font-size:22px!important;padding-top:5.8px!important}
 .card .ft .lv{font-size:13px}
 
@@ -665,7 +665,7 @@ aside .city .cell{min-height:84px}
 .cnum{font-family:'Rozha One','Yatra One',Georgia,serif;font-size:34px;font-weight:400;line-height:.9;min-width:26px;padding:2px 3px 0;-webkit-text-stroke:.6px rgba(40,25,10,.55);text-shadow:1px 1px 0 #fff,2px 2px 0 rgba(0,0,0,.12)}
 /* bandeau du bas −40 %, texte des effets −30 % */
 .card .ft,.cards>.card .ft,.card .ft.ft3,.pnp-card>.card .ft{min-height:40px}
-.ft3 .ftt .tagi,.card .ft .tagi{width:21px;height:21px}
+.ft3 .ftt .tagi,.card .ft .tagi,.ft3 .ftt .tag,.card .ft .tag{width:23px;height:23px;flex:none;font-size:13px}
 .card .ft .pv.big,.pv.big{width:37px!important;height:37px!important;font-size:13px!important;padding-top:3.5px!important}
 .card .ft .lv{font-size:10px}
 .card .fx,.cards>.card .fx{font-size:9.5px;line-height:1.3}
@@ -687,7 +687,7 @@ aside .city .cell{min-height:84px}
 .wc-h span,.cell .mini .n,.gcard .gn{white-space:nowrap;overflow:hidden;min-width:0;display:block}.cell .mini .n{max-width:100%}
 /* bandeau du bas −10 % */
 .card .ft,.cards>.card .ft,.card .ft.ft3,.pnp-card>.card .ft{min-height:36px;padding-top:2px;padding-bottom:2px}
-.ft3 .ftt .tagi,.card .ft .tagi{width:19px;height:19px}
+.ft3 .ftt .tagi,.card .ft .tagi,.ft3 .ftt .tag,.card .ft .tag{width:21px;height:21px;flex:none}
 .card .ft .pv.big,.pv.big{width:33px!important;height:33px!important;font-size:12px!important;padding-top:3.1px!important}
 .card .ft .lv{font-size:9.5px}
 
@@ -855,7 +855,7 @@ const AGES = {
 function tagsHTML(t) {
   const out = [];
   const ICON = TAGICON;
-  for (const k of ['P', 'M', 'S', 'C', 'J']) for (let i = 0; i < (t[k] || 0); i++) out.push(ICON[k] ? `<img class="tagi" src="img/${ICON[k]}.svg" alt="${esc(E.TAG_NAMES[k])}" title="${esc(E.TAG_NAMES[k])}">` : `<span class="tag" style="background:${TAGC[k]}" title="Joker">★</span>`);
+  for (const k of ['P', 'M', 'S', 'C', 'J']) for (let i = 0; i < (t[k] || 0); i++) out.push(ICON[k] ? `<img class="tagi" src="img/${ICON[k]}.svg" alt="${esc(E.TAG_NAMES[k])}" title="${esc(E.TAG_NAMES[k])}">` : `<span class="tag" style="background:${TAGC[k]}" title="Joker">?</span>`);
   return `<div class="tags">${out.join('')}</div>`;
 }
 function costHTML(card, cost) {
@@ -1008,9 +1008,9 @@ function wheelSVG(p, color, opts = {}) {
     { const [sx, sy] = pt(R + 14, 233), cyE = (sy - 4) / 2, ry = (sy + 4) / 2, rx = 42, at = d => [sx + rx * Math.cos(d * Math.PI / 180), cyE + ry * Math.sin(d * Math.PI / 180)];
       const [a1, b1] = at(138), [a2, b2] = at(222), nSlots = Math.max(0, ((E.DEFAULT_OPTS && E.DEFAULT_OPTS.retireStep) || 2) - 1);
       o.push(`<path d="M${f(sx)} ${f(sy)} A${rx} ${f(ry)} 0 0 1 ${f(sx)} -4 L${f(sx + 4)} -4" fill="none" stroke="${ink}" stroke-width="2.5" marker-end="url(#ah)"/>${nSlots >= 2 ? slot(+f(a1), +f(b1), 0) : ''}${nSlots >= 1 ? slot(+f(a2), +f(b2), nSlots >= 2 ? 1 : 0) : ''}
-    <g transform="translate(${f(sx + 9)} -15)"><image href="img/eveil.svg" width="22" height="22"/></g>`); }
+    <g transform="translate(${f(sx + 9)} -15)"><image href="img/sanctuaire.svg" width="22" height="22"/></g>`); }
   } else o.push(`<path d="M${f(ex)} ${f(ey)} Q${f(ex - 18)} ${f(ey + 4)} ${f(wx + 10)} ${f(wy - 10)}" fill="none" stroke="${ink}" stroke-width="2.5" marker-end="url(#ah)"/>
-    <g transform="translate(${f(wx - 12)} ${f(wy - 12)})"><image href="img/eveil.svg" width="24" height="24"/></g>`);
+    <g transform="translate(${f(wx - 12)} ${f(wy - 12)})"><image href="img/sanctuaire.svg" width="24" height="24"/></g>`);
   // moyeu
   if (opts.spin) o.push(`<circle class="hubglow" cx="${cx}" cy="${cy}" r="34" fill="#ffd75e" opacity=".75" pointer-events="none"/><circle cx="${cx}" cy="${cy}" r="25" fill="none" stroke="#fff3b0" stroke-width="3" pointer-events="none"/>`);
   o.push(`<circle cx="${cx}" cy="${cy}" r="20" fill="${ink}" stroke="#c9a227" stroke-width="3"${opts.spin ? ` data-spin="1" style="cursor:pointer" tabindex="0" role="button" aria-label="Tourner la roue d’un cran"` : ''}/>
@@ -1303,7 +1303,7 @@ function actionPanel(my) {
         ${cells.length ? '<span>: cliquez une case dorée de votre mandala.</span>' : '<span class="hot">: vous ne pouvez pas la réaliser.</span>'}
         <label class="f" style="flex-direction:row">Payer avec <select id="payMode"><option value="exact" ${payMode === 'exact' ? 'selected' : ''}>le moins de gaspillage</option><option value="old" ${payMode === 'old' ? 'selected' : ''}>les âmes les plus anciennes</option></select></label>
         <button id="unsel">Annuler</button></div>`);
-    } else parts.push(`<p style="margin:.3em 0"><strong>${second ? '2. Réalisez une œuvre' : 'Action principale : réalisez une œuvre'}</strong> (choisissez une carte du marché)${second ? ', <strong>ou</strong> <button id="spin">Tournez votre roue d’un cran</button>' : ''}</p>`);
+    } else parts.push(`<p style="margin:.3em 0"><strong>${second ? '2. Réalisez une œuvre' : 'Action principale : réalisez une œuvre'}</strong> (choisissez une carte du marché)${second ? (G.extraBuild ? ', <strong>ou</strong> <button id="spin">Ne pas réaliser d’autre œuvre</button>' : ', <strong>ou</strong> <button id="spin">Tournez votre roue d’un cran</button>') : ''}</p>`);
   } else parts.push(`<p style="margin:.3em 0">Tour joué.</p>`);
   const btns = [];
   if (p.tokens > 0 && E.wheelCount(p) > 0) btns.push(`<button id="useToken">Utiliser un jeton Bonus (+1 niveau)</button>`);
@@ -1697,7 +1697,7 @@ function cardListHTML() {
     <nav class="cl-tabs" aria-label="Choisir un paquet">${CL_DECKS.map(([k, l]) => `<button data-cltab="${k}" class="${clv.show === k ? 'on' : ''}" aria-current="${clv.show === k}">${l} <span>${clCount(k)}</span></button>`).join('')}</nav>
     ${clv.show === '1' || clv.show === '2' || clv.show === 'all' ? `<div class="cl-bar">
       <label>Trier par <select id="clSort">${opt('type', 'Type (tag)', clv.sort)}${opt('lvl', 'Niveau', clv.sort)}${opt('fx', 'Type d’effet', clv.sort)}${opt('cost', 'Coût', clv.sort)}${opt('pv', 'PV', clv.sort)}${opt('name', 'Nom', clv.sort)}</select></label>
-      <span class="cl-tags" role="group" aria-label="Filtrer par tag">${['P', 'M', 'S', 'C', 'J'].map(k => `<button data-cltag="${k}" class="${clv.tags.includes(k) ? 'on' : ''}" aria-pressed="${clv.tags.includes(k)}" title="${esc(E.TAG_NAMES[k])}">${TAGICON[k] ? `<img src="img/${TAGICON[k]}.svg" alt="${esc(E.TAG_NAMES[k])}">` : '★'}</button>`).join('')}</span>
+      <span class="cl-tags" role="group" aria-label="Filtrer par tag">${['P', 'M', 'S', 'C', 'J'].map(k => `<button data-cltag="${k}" class="${clv.tags.includes(k) ? 'on' : ''}" aria-pressed="${clv.tags.includes(k)}" title="${esc(E.TAG_NAMES[k])}">${TAGICON[k] ? `<img src="img/${TAGICON[k]}.svg" alt="${esc(E.TAG_NAMES[k])}">` : '?'}</button>`).join('')}</span>
       <span class="mute small">${cards.length} carte(s)</span>
     </div>` : ''}
     <div class="cl-body">${body || '<p class="note">Aucune carte ne correspond.</p>'}</div></div>`;
