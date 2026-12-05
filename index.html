@@ -123,7 +123,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .grow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px}
 .grow img{width:26px;height:26px;border-radius:5px}
 .grow .gn{font-family:'Yatra One',serif;font-weight:700;min-width:84px}.grow .chip{font-size:11.5px;padding:1px 7px;white-space:normal}
-.wc-sx{background:#7a1f1f;color:#fbeee0;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:.85em;padding:1px 6px;border-radius:3px}.wc-lab{color:#fff;border-radius:4px;padding:1px 6px;font-size:12px}.wc-plus{margin:0 3px;font-size:16px!important;color:#3a2e1f!important;font-weight:800;vertical-align:-2px}.k-imm{background:#c27d0e}.k-act{background:#455a64}.k-perm{background:#2e7d32}.k-end{background:#6d3b8e}.k-gui{background:#5d4a2f}
+.wc-sx{background:#7a1f1f;color:#fbeee0;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:.85em;padding:1px 6px;border-radius:3px}.wc-lab{color:#fff;border-radius:4px;padding:2px 9px;font-size:14px}.wc-plus{margin:0 3px;font-size:16px!important;color:#3a2e1f!important;font-weight:800;vertical-align:-2px}.k-imm{background:#c27d0e}.k-act{background:#455a64}.k-perm{background:#2e7d32}.k-end{background:#6d3b8e}.k-gui{background:#5d4a2f}
 .card .gui{border-top:1px dashed #cfc6b4;padding-top:4px;color:#4a4337}
 .tags{display:flex;gap:3px}
 .tagi{width:22px;height:22px;display:block}
@@ -1252,7 +1252,7 @@ function cellHTML(p, c, i, my) {
   const act = my && !G.pending && !G.actUsed && card.act && !c.occ && E.wheelCount(p) > 0 && !(sel);
   return `<div class="cell ${legal ? 'legal' : ''} ${act ? 'act' : ''}" ${legal ? `data-cell="${i}"` : act ? `data-act="${i}"` : ''} tabindex="0" data-hc="${card.id}" aria-label="${esc(card.name + ' : ' + Object.values(E.cardText(card)).join(' '))}">
     <div class="mini"><span class="n">${esc(card.name)}</span>${art(card, 38)}<div class="row" style="gap:3px">${tagsHTML(card.t)}${card.pv ? pvIcon(card.pv, 'sm') : ''}</div></div>
-    ${c.occ ? `<svg class="occ" viewBox="0 0 20 22"><path d="${FLAME}" fill="${WOOD}" stroke="#333"/></svg>` : ''}${c.sp ? `<span class="chip" style="position:absolute;top:4px;right:4px" title="Karma placé sur la carte : 1 PV chacun en fin de partie">${karmaIco(c.sp, 18)}</span>` : ''}${legal ? '<span class="chip" style="position:absolute;bottom:4px;left:4px">Recouvrir</span>' : ''}</div>`;
+    ${c.occ ? `<svg class="occ" viewBox="0 0 20 22"><path d="${FLAME}" fill="${WOOD}" stroke="#333"/></svg>` : ''}${c.sp ? `<span class="chip" style="position:absolute;top:4px;right:4px" title="Karma placé sur la carte : ${card.end.stash} PV chacun en fin de partie">${karmaIco(c.sp, 18)}</span>` : ''}${legal ? '<span class="chip" style="position:absolute;bottom:4px;left:4px">Recouvrir</span>' : ''}</div>`;
 }
 // Puis-je réaliser cette carte du marché avec ma roue actuelle ? Sinon, pourquoi.
 function buildInfo(L, idx) {
@@ -1321,7 +1321,7 @@ function pendingHTML() {
   const pd = G.pending, p = G.players[G.cur];
   if (pd.type === 'choice') {
     const lbl = pd.label === 'line' ? ['La ligne', 'La colonne'] : pd.label === 'spend' ? [E.opsTxt(pd.options[0]).replace(/\.$/, ''), 'Ne rien dépenser'] : pd.label === 'stash' ? pd.options.map((o, i) => i ? `Placer ${i} Karma sur la carte` : 'Ne rien placer') : pd.options.map(o => E.opsTxt(o));
-    return `<div class="row"><strong>${pd.label === 'line' ? 'Activer quelle ligne de le mandala ?' : pd.label === 'spend' ? 'Effet facultatif :' : pd.label === 'stash' ? 'Combien de Karma placer sur la carte (1 PV chacun en fin de partie) ?' : 'Choisissez :'}</strong>${lbl.map((t, i) => `<button data-res="${i}">${esc(t)}</button>`).join('')}</div>`;
+    return `<div class="row"><strong>${pd.label === 'line' ? 'Activer quelle ligne de le mandala ?' : pd.label === 'spend' ? 'Effet facultatif :' : pd.label === 'stash' ? `Combien de Karma placer sur la carte (${E.BY_ID[p.grid[pd.options[1][0].cell].id].end.stash} PV chacun en fin de partie) ?` : 'Choisissez :'}</strong>${lbl.map((t, i) => `<button data-res="${i}">${esc(t)}</button>`).join('')}</div>`;
   }
   if (pd.type === 'guildRow') return `<div><strong>Le moine errant : sur quel autel déposer son offrande ?</strong> <span class="small mute">(joker : bénédiction d’un cran de moins)</span><div class="row" style="margin-top:6px">${pd.options.map(g => `<button data-ress="${g}"><img src="img/${g}.svg" alt="" style="width:20px;height:20px;vertical-align:-5px;border-radius:3px"> ${E.GUILD_NAMES[g]} : ${esc(E.jokerText(g, p.guilds[g].length + 1))}${E.GUILDS.every(x => x === g || p.guilds[x].length >= p.guilds[g].length + 1) ? ' + la roue tourne' : ''}</button>`).join('')}</div></div>`;
   if (pd.type === 'takeGuild') return `<div><strong>Déposez une offrande et recevez sa bénédiction :</strong><div class="row" style="margin-top:6px">${pd.options.map(i => { const c = E.BY_ID[G.grow[i]]; return `<button data-res="${i}"><img src="img/${c.g}.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;border-radius:3px"> ${esc(c.name)}${c.g === 'voy' ? ' (joker)' : ' : ' + esc(E.matrixText(c.g, p.guilds[c.g].length + 1))}</button>`; }).join('')}</div></div>`;
@@ -1620,7 +1620,8 @@ function wonderCardHTML(W, slots) {
   // effet au milieu, comme sur les œuvres
   const special = { spicy: () => `${esc('Œuvres avec un coût en')} ${karmaIco('', 20)}`, sx: () => window.LANG === 'en' ? `<span class="wc-sx">Sacrifice</span> ${esc('Œuvres')}` : `${esc('Œuvres')} <span class="wc-sx">Sacrifice</span>`,
     sets: () => ['mar', 'art', 'eru'].map(g => `<img class="ti" src="img/${g}.svg" alt="${esc(E.ALTAR[g])}" title="${esc(E.ALTAR[g])}">`).join(' <span class="wc-plus">+</span> '),
-    endfx: () => `${esc('Œuvres avec')} <b class="k-end wc-lab">Fin</b>`, perm: () => `${esc('Œuvres avec')} <b class="k-perm wc-lab">Permanent</b>` }[W.by];
+    endfx: () => `<b class="k-end wc-lab">Fin</b>`, perm: () => `<b class="k-perm wc-lab">Permanent</b>`, imm: () => `<b class="k-imm wc-lab">Immédiat</b>` }[W.by]
+    || (W.multG ? () => `<img class="ti" src="img/${W.multG}.svg" alt="${esc(E.ALTAR[W.multG])}" title="${esc(E.ALTAR[W.multG])}">` : null);
   const fx = bonus ? `<div><b class="k-imm">Immédiat</b>${iconize(rest.replace(/^\+\s*/, '').replace(/^./, c => c.toUpperCase()))}</div>`
     : mult ? `<div class="wc-mult"><span class="wc-mi">${special ? special() : iconize(multTxt.replace(/^./, c => c.toUpperCase()))}</span></div>` : '';
   // score en bas : 2 places de gauche à droite, chacune avec son lotus (× si multiplicateur)
@@ -1811,7 +1812,6 @@ function pnpHTML() {
   // tant que les restes ne tiennent pas sur les pages mixtes au mieux remplies, le plus gros reste prend une page à lui
   for (const g of groups) if (g.rest.length > 6) { g.full.push(g.rest); g.rest = []; } // plus de 6 restes : une page à part entière avec la page de dos commune
   let pageNo = 0; const out = []; const NODOS = /[?&]nodos\b/.test(location.search); // PnP sans les dos (déjà imprimés)
-  if (NODOS) for (const g of groups) { g.full = chunk(g.full.flat().concat(g.rest), 12); g.rest = []; }
   const cell = h => `<div class="pnp-card">${h}</div>`, blankSq = '<div class="pnp-card pnp-blank"></div>';
   const T1 = k => k === 'sanct' ? 'Sanctuaires' : `Œuvres de niveau ${k === 'w1' ? 1 : 2}`;
   const backT = (k, n, a, b) => n > 1 ? `${T1(k)} : dos, à imprimer ${n} fois (verso des pages ${a} à ${b})` : `${T1(k)} : dos (verso de la page ${a})`;
@@ -1821,7 +1821,8 @@ function pnpHTML() {
     if (!NODOS) out.push(sheet(backT(g.k, g.full.length, first, pageNo), `<div class="pnp-grid">${Array(12).fill(cell(cardBackHTML(g.k))).join('')}</div>`, 'pnp-backs'));
   }
   // cartes restantes : sur une même page, les rectos puis leurs dos (à découper et coller dos à dos, sans recto-verso)
-  for (const g of groups) if (g.rest.length) chunk(g.rest, 6).forEach(pg => {
+  if (NODOS) { const pool = groups.filter(g => g.rest.length); chunk(pool.flatMap(g => g.rest), 12).forEach(pg => out.push(sheet(`${pool.map(g => T1(g.k)).join(' et ')} · page ${++pageNo}`, `<div class="pnp-grid">${pg.map(cell).join('')}${Array(12 - pg.length).fill(blankSq).join('')}</div>`))); }
+  else for (const g of groups) if (g.rest.length) chunk(g.rest, 6).forEach(pg => {
     const cells = pg.map(cell).concat(pg.map(() => cell(cardBackHTML(g.k))));
     out.push(sheet(`${T1(g.k)} : cartes et leurs dos (à coller dos à dos) · page ${++pageNo}`, `<div class="pnp-grid">${cells.join('')}${Array((12 - cells.length % 12) % 12).fill(blankSq).join('')}</div>`));
   });
