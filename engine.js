@@ -222,8 +222,10 @@ function newGame(names, opts = {}, seed) {
   // compensation selon l'ordre du tour (k = 0 pour le premier joueur)
   // compensation par défaut : les joueurs suivants commencent avec des âmes en plus (le 1er joueur prend les meilleures places des Sanctuaires)
   // Compensation de l'ordre du tour : Karma pour le 2e joueur, Karma ou âme pour les suivants
-  if (o.seatSouls === undefined) o.seatSouls = { 2: [null, null], 3: [null, null, null], 4: [null, null, 0, 1] }[n];
-  if (o.seatKarma === undefined) o.seatKarma = { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 0, 0] }[n];
+  // plus de compensation par défaut (tous les joueurs démarrent pareil) ; options gardées pour les tests
+  if (o.seatSouls === undefined) o.seatSouls = null;
+  if (o.seatKarma === undefined) o.seatKarma = null;
+  if (o.secondPlan === undefined) o.secondPlan = false;
   for (let k = 1; k < n; k++) { const p = G.players[(G.start + k) % n];
     if (o.seatKarma) p.plans += o.seatKarma[k] || 0;
     if (o.seatSouls && o.seatSouls[k] != null) for (const l of [].concat(o.seatSouls[k])) p.wheel[l]++; }
