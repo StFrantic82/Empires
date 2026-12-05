@@ -1861,7 +1861,7 @@ function pnpHTML() {
 // Illustrations des règles : construites avec les vrais éléments du jeu (roue, autels, cartes), donc toujours à jour
 function ruleFig(inner, cap) { return `<figure class="rfig">${inner}${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`; }
 function rulesFigs() {
-  const start = { wheel: E.DEFAULTS ? E.DEFAULTS.startWheel.slice() : [2, 2, 0, 0, 0, 0], guilds: { mar: [], art: [], eru: [] }, retired: 0, plans: 0 };
+  const start = { wheel: E.DEFAULT_OPTS.startWheel.slice(), guilds: { mar: [], art: [], eru: [] }, retired: 0, plans: E.DEFAULT_OPTS.startPlans || 0 };
   const mid = { wheel: [1, 0, 2, 1, 1, 1], guilds: { mar: ['x', 'x'], art: ['x', 'x', 'x'], eru: ['x'] }, retired: 1, plans: 3 };
   const ex = E.CARDS.find(c => c.f === 'ag' && c.req && c.req.tags && c.imm) || E.CARDS[0];
   const W = E.WONDERS[0];
@@ -1870,7 +1870,7 @@ function rulesFigs() {
     ...['P', 'M', 'S', 'C'].map(k => [`<img class="ri" src="img/${TAGICON[k]}.svg" alt="">`, E.TAG_NAMES[k]]), ...['mar', 'art', 'eru', 'voy'].map(g => [`<img class="ri" src="img/${g}.svg" alt="">`, E.ALTAR[g]])];
   return {
     icons: `<div class="rgloss">${icons.map(([i, t]) => `<div>${i}<span>${esc(t)}</span></div>`).join('')}</div>`,
-    setup: ruleFig(`<div class="rrow"><div style="width:220px">${wheelSVG(start, WOOD, {})}</div><div style="width:260px">${matrixHTML(start).replace(/<p class="note"[\s\S]*?<\/p>/, '')}</div></div>`, 'Mise en place : 4 âmes sur la roue (2 au niveau 0, 2 au niveau 1), autels vides.'),
+    setup: ruleFig(`<div class="rrow"><div style="width:220px">${wheelSVG(start, WOOD, {})}</div><div style="width:260px">${matrixHTML(start).replace(/<p class="note"[\s\S]*?<\/p>/, '')}</div></div>`, 'Mise en place : 3 âmes sur la roue (une au niveau 0, une au niveau 1, une au niveau 2), 1 Karma, autels vides.'),
     altars: ruleFig(`<div style="max-width:340px;margin:auto">${matrixHTML(mid).replace(/<p class="note"[\s\S]*?<\/p>/, '')}</div>`, 'Exemple : 2 offrandes sur la Vie, 3 sur l’Enseignement, 1 sur le Karma. Une colonne est complète : la roue a tourné une fois. La prochaine offrande de Karma donnera 2 Karma.'),
     card: ruleFig(`<div class="rrow"><div>${cardHTML(ex)}</div><ul class="rleg">${legend.map(([a, b]) => `<li><b>${a}</b> : ${b}</li>`).join('')}</ul></div>`, `Anatomie d’une œuvre (${esc(ex.name)}).`),
     ages: ruleFig(`<div class="rrow">${['br', 'ag', 'or'].map(k => `<b class="zone age" style="background:${AGES[k].bg};font-size:14px;padding:4px 10px"><img src="img/${AGES[k].img}" alt="" style="width:18px;height:18px">${AGES[k].label}</b>`).join('')}</div>`),
@@ -1928,13 +1928,13 @@ function rulesHTML() {
   <div class="rgloss-wrap"><h3>Les icônes</h3>%%GLOSS%%</div>
   <p>Vous guidez des <strong>âmes</strong> sur la roue du Samsara. À chaque vie, elles gagnent en sagesse. Elles accomplissent des <strong>œuvres</strong> qui forment votre <strong>mandala</strong>, meurent et renaissent ; les plus anciennes atteignent l’<strong>Éveil</strong> et rejoignent les grands <strong>sanctuaires</strong>.</p>
   <h3>Mise en place</h3>
-  <p>Chaque joueur commence avec 4 âmes sur sa roue (2 au niveau 0, 2 au niveau 1). Chaque joueur dispose de <strong>10 âmes à sa couleur</strong> : les 6 autres forment sa réserve. On ne peut jamais en avoir plus de 12 (roue, activations et Sanctuaires compris) : si la réserve est vide, on ne gagne plus d’âme. Au centre : 4 œuvres visibles de niveau 1 et 4 de niveau 2, une rangée de 4 offrandes visibles (paquet de ${E.GCARDS.length} petites cartes) et, au-dessus, nombre de joueurs + 1 Sanctuaires tirés parmi 16.</p>
+  <p>Chaque joueur commence avec 3 âmes sur sa roue (une au niveau 0, une au niveau 1, une au niveau 2) et 1 Karma. Chaque joueur dispose de <strong>10 âmes à sa couleur</strong> : les 7 autres forment sa réserve. On ne peut jamais en avoir plus de 10 (roue, activations et Sanctuaires compris) : si la réserve est vide, on ne gagne plus d’âme. Au centre : 4 œuvres visibles de niveau 1 et 4 de niveau 2, une rangée de 4 offrandes visibles (paquet de ${E.GCARDS.length} petites cartes) et, au-dessus, nombre de joueurs + 1 Sanctuaires tirés parmi 16.</p>
   ${F.setup}
   <h3>Tour de jeu</h3>
   <ul><li><strong>Au début de votre tour</strong>, vous pouvez dépenser <strong>1 Karma</strong> pour renouveler les 4 offrandes visibles (on les glisse sous la pioche). Une fois par tour.</li>
   <li><strong>1. Déposez une offrande</strong> parmi les 4 visibles, sur l’autel qu’elle représente, à la suite des offrandes déjà posées, et recevez la bénédiction de sa case (voir « Les trois autels »).</li>
   <li><strong>2. Puis, au choix : accomplissez une œuvre</strong> (prenez une carte visible, payez son coût, et son Karma si elle en demande, placez-la dans votre mandala ; le marché est complété aussitôt) <strong>ou tournez votre roue d’un cran</strong> : toutes vos âmes vivent une vie de plus et gagnent un niveau.</li></ul>
-  <p><strong>Ordre du tour.</strong> Pour compenser l’avantage du premier joueur : le <strong>2ᵉ joueur</strong> commence avec <strong>2 Karma</strong>. À 3 joueurs, le 3ᵉ commence avec 4 Karma. À 4 joueurs, le 3ᵉ commence avec 1 âme de niveau 0 en plus et le 4ᵉ avec 1 âme de niveau 1 en plus.</p>
+  <p><strong>Ordre du tour.</strong> Pour compenser l’avantage du premier joueur : le <strong>2ᵉ joueur</strong> reçoit <strong>2 Karma de plus</strong>. À 3 joueurs, le 3ᵉ reçoit 4 Karma de plus. À 4 joueurs, le 3ᵉ commence avec 1 âme de niveau 0 en plus et le 4ᵉ avec 1 âme de niveau 1 en plus.</p>
   <h3>Les trois autels</h3>
   <p>Votre plateau porte trois autels. Plus un autel est honoré, plus sa bénédiction est forte : l’offrande que vous déposez donne l’effet de son rang.</p>
   <div class="scroll"><table><thead><tr><th>Offrande n°</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">6 et plus</th></tr></thead><tbody>

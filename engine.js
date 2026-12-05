@@ -148,8 +148,9 @@ function applyOverrides(ov) {
 
 const DEFAULT_OPTS = {
   soulCap: 10,                   // âmes à la couleur de chaque joueur (roue + activations + Éveil + Sanctuaires)
-  startWheel: [2, 2, 0, 0, 0, 0], // ouvriers par niveau 0..5
-  reserve: 6, locked: 4,
+  startWheel: [1, 1, 1, 0, 0, 0], // âmes par niveau 0..5 au départ
+  startPlans: 1,                 // Karma de départ
+  reserve: 7, locked: 4,
   endWonders: 0,                 // 0 = auto : 5 × nb joueurs
   wonderScoring: 'end',          // les Sanctuaires se comptent en fin de partie (aucun PV pendant la partie)
   market: 4,
@@ -196,7 +197,7 @@ function newGame(names, opts = {}, seed) {
     v: 1, rng: (seed ?? Math.floor(Math.random() * 2 ** 31)) | 0, opts: o,
     players: names.map(nm => ({
       name: nm, wheel: o.startWheel.slice(), reserve: o.reserve, locked: o.locked,
-      grid: Array(9).fill(null), guilds: { art: [], eru: [], mar: [] }, tokens: 0, plans: 0, vp: 0, u1: false, u2: false,
+      grid: Array(9).fill(null), guilds: { art: [], eru: [], mar: [] }, tokens: 0, plans: o.startPlans || 0, vp: 0, u1: false, u2: false,
       st: { built: 0, guild: 0, ejected: 0, lost: 0, acts: 0, gained: 0, turns: 0 },
     })),
     decks: { 1: [], 2: [] }, disc: { 1: [], 2: [] }, market: { 1: [], 2: [] },
