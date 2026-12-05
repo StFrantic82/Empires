@@ -133,7 +133,7 @@ const WONDERS = [
   { id: 'M11', name: 'Varanasi', vals: [2, 1], multG: 'art' },
   { id: 'M12', name: 'Tōdai-ji', vals: [2, 1], multG: 'eru' },
   { id: 'M13', name: 'Kinkaku-ji', vals: [2, 1], multG: 'mar' },
-  { id: 'M14', name: 'Mont Kōya', vals: [1, 1], by: 'lvl1' },
+  { id: 'M14', name: 'Mont Kōya', vals: [2, 1], by: 'imm' },
   { id: 'M15', name: 'Shaolin', vals: [2, 1], by: 'endfx' },
   { id: 'M16', name: 'Kushinagar', vals: [3, 2], by: 'perm' },
 ];
@@ -213,9 +213,9 @@ function newGame(names, opts = {}, seed) {
   G.gmarket = { 1: [], 2: [] };
   if (o.guildFrom === 'row') for (const L of [1, 2]) for (let i = 0; i < (o.guildRow || 2); i++) if (G.decks[L].length) G.gmarket[L].push(G.decks[L].pop());
   G.wonders = shuffle(G, WONDERS.map(w => w.id)).slice(0, Math.min(WONDERS.length, n + (o.wondersPlus != null ? o.wondersPlus : 1))).map(id => ({ id, slots: [] }));
-  // Joueurs + 1 Sanctuaires à 2 places. Fin : 2 âmes par joueur + 1 sur les Sanctuaires (5 à 2 joueurs, 7 à 3, 9 à 4)
+  // Joueurs + 1 Sanctuaires à 2 places. Fin : 2 âmes par joueur sur les Sanctuaires (4 à 2 joueurs, 6 à 3, 8 à 4)
   G.wslots = o.wonderSlots || 2;
-  G.endAt = o.endWonders || Math.min((o.endPer || 2) * n + (o.endPlus != null ? o.endPlus : 1), G.wslots * G.wonders.length);
+  G.endAt = o.endWonders || Math.min((o.endPer || 2) * n + (o.endPlus != null ? o.endPlus : 0), G.wslots * G.wonders.length);
   G.start = G.cur = Math.floor(rnd(G) * n);
   // compensation selon l'ordre du tour (k = 0 pour le premier joueur)
   // compensation par défaut : les joueurs suivants commencent avec des âmes en plus (le 1er joueur prend les meilleures places des Sanctuaires)
@@ -651,7 +651,7 @@ function retriggerCells(G, pi) {
   // pas de boucle : on ne redéclenche ni un autre redéclenchement, ni l'Étude (qui active des cartes)
   return G.players[pi].grid.map((c, i) => { if (!c || !BY_ID[c.id].imm) return -1; const j = JSON.stringify(BY_ID[c.id].imm); return j.includes('retrigger') || j.includes('"line"') || j.includes('adjImm') || j.includes('extraBuild') ? -1 : i; }).filter(i => i >= 0);
 }
-const WONDER_BY = { lines: 'nb de lignes et colonnes complètes de votre mandala', lvl2: 'nb d’œuvres de niveau 2', diff: 'nb de tags différents', vets: 'nb d’âmes de niveau 5 sur votre roue', sets: 'nb de séries d’offrandes (une sur chaque autel)', spicy: 'nb d’œuvres avec un coût en Karma', sx: 'nb d’œuvres Sacrifice', lvl1: 'nb d’œuvres de niveau 1', endfx: 'nb d’œuvres avec un effet de fin de partie', perm: 'nb d’œuvres avec un effet permanent' };
+const WONDER_BY = { lines: 'nb de lignes et colonnes complètes de votre mandala', lvl2: 'nb d’œuvres de niveau 2', diff: 'nb de tags différents', vets: 'nb d’âmes de niveau 5 sur votre roue', sets: 'nb de séries d’offrandes (une sur chaque autel)', spicy: 'nb d’œuvres avec un coût en Karma', sx: 'nb d’œuvres Sacrifice', imm: 'nb d’œuvres avec un effet immédiat', endfx: 'nb d’œuvres avec un effet de fin de partie', perm: 'nb d’œuvres avec un effet permanent' };
 function wonderCount(p, k) {
   if (k === 'lines') { let L = 0; for (let i = 0; i < 3; i++) { if ([0, 1, 2].every(j => p.grid[i * 3 + j])) L++; if ([0, 1, 2].every(j => p.grid[j * 3 + i])) L++; } return L; }
   if (k === 'lvl2') return p.grid.filter(c => c && BY_ID[c.id].lvl === 2).length;
@@ -660,7 +660,7 @@ function wonderCount(p, k) {
   if (k === 'sets') return Math.min(...GUILDS.map(g => p.guilds[g].length));
   if (k === 'sx') return p.grid.filter(c => c && BY_ID[c.id].sx).length;
   if (k === 'spicy') return p.grid.filter(c => c && BY_ID[c.id].k).length;
-  if (k === 'lvl1') return p.grid.filter(c => c && BY_ID[c.id].lvl === 1).length;
+  if (k === 'imm') return p.grid.filter(c => c && BY_ID[c.id].imm).length;
   if (k === 'endfx') return p.grid.filter(c => c && BY_ID[c.id].end).length;
   if (k === 'perm') return p.grid.filter(c => c && BY_ID[c.id].perm).length;
   return 0;
