@@ -26,68 +26,68 @@ const IF_ALL = (ops) => [{ op: 'if', cond: 'allTypes', then: ops }];
 // t: tags, c: coût (niveau minimum de chaque ouvrier), imm/act: listes d'effets, perm, end, d: défausse
 const CARDS = [
   // Niveau 1
-  { id: 'a60', lvl: 1, name: 'Contempler le lotus', t: { M: 1 }, v: 3, k: 2, c: [2, 2], pv: 5 },
-  { id: 'a1', lvl: 1, g: 'art', name: 'Bénir les récoltes', t: { S: 1 }, v: 3, c: [1, 1], pv: 4, perm: { on: 'build', tag: 'P', ops: [{ op: 'gain', n: 1, lvl: 0 }] }, d: D.A },
-  { id: 'a5', lvl: 1, g: 'art', name: 'Ouvrir une échoppe', t: { P: 1 }, v: 2, c: [1], pv: 2, imm: [{ op: 'gain', n: 1, lvl: { c: 'P', max: 5 } }], d: D.A },
+  { id: 'a60', lvl: 1, name: 'Contempler le lotus', t: { M: 1 }, v: 3, k: 1, c: [2, 2], pv: 5 },
+  { id: 'a1', lvl: 1, g: 'art', name: 'Bénir les récoltes', t: { S: 1 }, v: 3, c: [1, 1], pv: 4, perm: { on: 'build', tag: 'P', ops: [{ op: 'gain', n: 1, lvl: 0 }] }, d: D.A, imm: [{ op: 'spend', k: 1, then: [{ op: 'progress', n: 1, by: 1 }] }] },
+  { id: 'a5', lvl: 1, g: 'art', name: 'Ouvrir une échoppe', t: { P: 1 }, v: 2, k: 1, c: [1], pv: 2, imm: [{ op: 'gain', n: 1, lvl: { c: 'P', max: 5 } }], d: D.A },
   { id: 'a6', lvl: 1, g: 'mar', name: 'Accueillir les voyageurs', t: { P: 2 }, v: 2, k: 1, c: [1, 1], pv: 2, imm: [{ op: 'gain', n: { c: 'P' }, lvl: 1 }], d: D.B },
-  { id: 'a7', lvl: 1, g: 'eru', f: 'ag', name: 'Tenir le marché', t: { P: 1 }, v: 4, c: [2, 2], pv: 3, imm: [{ op: 'gain', n: 1, lvl: 3 }], d: D.C },
-  { id: 'a9', lvl: 1, g: 'art', name: 'Veiller au monastère', t: { M: 1 }, v: 2, k: 3, c: [1, 1], pv: 3, imm: [{ op: 'progress', n: 1, by: { c: 'M' } }], d: D.A },
-  { id: 'a10', lvl: 1, g: 'mar', name: 'Gravir la montagne sacrée', t: { M: 1 }, v: 2, c: [1], pv: 3, imm: [{ op: 'gain', n: 1, lvl: { c: 'M', max: 5 } }], d: D.B },
-  { id: 'a11', lvl: 1, f: 'ag', name: 'Ériger la porte du temple', t: { P: 1 }, v: 4, c: [1, 3], pv: 3, imm: [{ op: 'gain', n: 1, lvl: 2, free: true }], d: D.C },
-  { id: 'a12', lvl: 1, g: 'voy', f: 'ag', name: 'Méditer en silence', t: { M: 2 }, v: 6, k: 1, c: [2, 2], pv: 1, imm: [{ op: 'retrigger', times: 1 }], d: D.D },
+  { id: 'a7', lvl: 1, g: 'eru', f: 'ag', name: 'Tenir le marché', t: { P: 1 }, v: 4, c: [2, 2], pv: 3, imm: [{ op: 'gain', n: 1, lvl: 3 }, { op: 'spend', k: 2, then: [{ op: 'progress', n: 1, by: 2 }] }], d: D.C },
+  { id: 'a9', lvl: 1, g: 'art', name: 'Veiller au monastère', t: { M: 1 }, v: 2, k: 1, c: [1, 1], pv: 3, imm: [{ op: 'progress', n: 1, by: { c: 'M' } }], d: D.A },
+  { id: 'a10', lvl: 1, g: 'mar', name: 'Gravir la montagne sacrée', t: { M: 1 }, v: 2, c: [1], pv: 3, imm: [{ op: 'gain', n: 1, lvl: { c: 'M', max: 5 } }, { op: 'spend', k: 1, then: [{ op: 'progress', n: 1, by: 1 }] }], d: D.B },
+  { id: 'a11', sx: true, lvl: 1, f: 'ag', name: 'Ériger la porte du temple', t: { P: 1 }, v: 3, c: [1, 3], pv: 3, imm: [{ op: 'gain', n: 1, lvl: 2, free: true }], d: D.C },
+  { id: 'a12', lvl: 1, g: 'voy', f: 'ag', name: 'Méditer en silence', t: { M: 2 }, v: 6, c: [2, 2], pv: 1, imm: [{ op: 'retrigger', times: 1 }], d: D.D },
   { id: 'a14', lvl: 1, g: 'mar', name: 'Brûler l’encens', t: { C: 1 }, v: 3, c: [1, 1], pv: 1, imm: [{ op: 'plan', n: 1 }], end: { col: 'M', pts: 2 }, d: D.B },
-  { id: 'a15', lvl: 1, g: 'eru', name: 'Bain rituel au fleuve', t: { C: 1 }, v: 7, c: [1, 1], pv: 1, imm: [{ op: 'turn', n: 1 }], end: { col: 'S', pts: 2 }, d: D.C },
+  { id: 'a15', sx: true, lvl: 1, g: 'eru', name: 'Bain rituel au fleuve', t: { C: 1 }, v: 6, c: [1, 1], pv: 1, imm: [{ op: 'turn', n: 1 }], end: { col: 'S', pts: 2 }, d: D.C },
   { id: 'a16', lvl: 1, g: 'mar', name: 'Chanter les mantras', t: { C: 1 }, v: 2, k: 1, c: [1], pv: 1, end: { col: 'C', pts: 2 }, d: D.E },
   { id: 'a20', lvl: 1, name: 'Jouer le grand drame', t: { C: 1 }, v: 3, k: 2, c: [1, 2], pv: 1, end: { allTypes: 5 }, d: D.A },
-  { id: 'a25', lvl: 1, g: 'art', name: 'Remplir le grenier', t: {}, v: 3, c: [1, 1], pv: 4, imm: [{ op: 'gain', n: 1, lvl: { c: 'diff', max: 5 } }], d: D.D },
+  { id: 'a25', lvl: 1, g: 'art', name: 'Remplir le grenier', t: {}, v: 3, c: [1, 1], pv: 4, imm: [{ op: 'gain', n: 1, lvl: { c: 'diff', max: 5 } }, { op: 'stash', n: 2 }], end: { stash: 1 }, d: D.D },
   // Niveau 1 — nouveaux bâtiments
   { id: 'a27', lvl: 1, g: 'mar', name: 'Partager le riz', t: { P: 1 }, v: 3, c: [1, 2], pv: 4, perm: { on: 'build', tag: 'P', ops: [{ op: 'plan', n: 1 }] }, d: D.A },
   { id: 'a28', lvl: 1, g: 'eru', name: 'Presser l’huile des lampes', t: { P: 1 }, v: 3, c: [2, 2], pv: 4, imm: [{ op: 'progress', n: 2, by: 1 }], d: D.A },
-  { id: 'a29', lvl: 1, g: 'art', name: 'Planter un verger', t: { P: 1 }, v: 2, c: [1], pv: 1, end: { row: 'P', pts: 2 }, d: D.A },
+  { id: 'a29', lvl: 1, g: 'art', name: 'Planter un verger', t: { P: 1 }, v: 2, k: 1, c: [1], pv: 1, end: { row: 'P', pts: 2 }, d: D.A },
   { id: 'a34', lvl: 1, g: 'art', name: 'Fondre la cloche', t: { S: 1 }, v: 4, c: [1, 2], pv: 3, imm: [{ op: 'plan', n: 5 }], d: D.A },
-  { id: 'a35', lvl: 1, g: 'eru', name: 'Tisser les robes', t: { M: 1 }, v: 2, k: 2, c: [1, 2], pv: 4, perm: { discount: 1, tag: 'M' }, d: D.A },
-  { id: 'a38', lvl: 1, g: 'eru', name: 'Allumer les lampes', t: { M: 1 }, v: 3, c: [1, 1], pv: 1, end: { row: 'M', pts: 2 }, d: D.A },
-  { id: 'a40', lvl: 1, g: 'art', name: 'Observer le soleil', t: { S: 1 }, v: 5, k: 1, c: [1, 2], pv: 2, imm: [{ op: 'turn', n: 1 }], d: D.A },
+  { id: 'a35', lvl: 1, g: 'eru', name: 'Tisser les robes', t: { M: 1 }, v: 2, k: 1, c: [1, 2], pv: 4, perm: { discount: 1, tag: 'M' }, d: D.A },
+  { id: 'a38', sx: true, lvl: 1, g: 'eru', name: 'Allumer les lampes', t: { M: 1 }, v: 2, c: [1, 1], pv: 1, end: { row: 'M', pts: 2 }, d: D.A },
+  { id: 'a40', lvl: 1, g: 'art', name: 'Observer le soleil', t: { S: 1 }, v: 5, k: 2, c: [1, 2], pv: 2, imm: [{ op: 'turn', n: 1 }], d: D.A },
   { id: 'a42', lvl: 1, g: 'eru', name: 'Classer les rouleaux', t: { S: 1 }, v: 2, k: 1, c: [1, 2], pv: 4, perm: { on: 'discard', g: 'eru', ops: [{ op: 'plan', n: 1 }] }, d: D.A },
-  { id: 'a43', lvl: 1, g: 'art', name: 'Dessiner les plans du temple', t: { S: 2 }, v: 3, c: [1, 1], pv: 3, perm: { discount: 1, lvl: 2 }, d: D.A },
+  { id: 'a43', sx: true, lvl: 1, g: 'art', name: 'Dessiner les plans du temple', t: { S: 2 }, v: 2, c: [1, 1], pv: 3, perm: { discount: 1, lvl: 2 }, d: D.A },
   { id: 'a44', lvl: 1, g: 'eru', name: 'Creuser le puits', t: { S: 1 }, v: 2, k: 1, c: [1], pv: 3, imm: [{ op: 'gain', n: 1, lvl: 1 }], d: D.A },
   { id: 'a45', lvl: 1, g: 'mar', name: 'Aménager la source', t: { S: 1, C: 1 }, v: 5, c: [2, 2], pv: 1, imm: [{ op: 'plan', n: 1 }], end: { col: 'S', pts: 1 }, d: D.A },
-  { id: 'a46', lvl: 1, g: 'art', name: 'Graver une stèle', t: { C: 1 }, v: 4, c: [1, 2], pv: 2, end: { guild: 'eru', pts: 1 }, d: D.A },
+  { id: 'a46', lvl: 1, g: 'art', name: 'Graver une stèle', t: { C: 1 }, v: 4, c: [1, 2], pv: 2, end: { guild: 'eru', pts: 1 }, d: D.A, imm: [{ op: 'spend', k: 1, then: [{ op: 'gain', n: 1, lvl: 2 }] }] },
   { id: 'a49', lvl: 1, g: 'art', gd: true, name: 'Planter le bosquet sacré', t: { C: 2 }, v: 8, k: 1, c: [1, 3], pv: 1, end: { row: 'C', pts: 2 }, d: D.A },
   { id: 'a50', lvl: 1, g: 'voy', name: 'Accueillir un moine errant', t: { J: 1 }, v: 3, k: 1, c: [1, 1], pv: 1, imm: [{ op: 'takeGuild' }], d: D.A },
   // Niveau 2
   // Cadre bronze : payables uniquement avec des ouvriers de niveau 1 ou 2
   { id: 'a56', lvl: 1, f: 'br', fn: 2, name: 'Laver le linge au fleuve', t: { P: 1 }, v: 4, c: [1, 2], pv: 2, imm: [{ op: 'gain', n: 2, lvl: 1, free: true }], d: D.A },
-  { id: 'a57', lvl: 1, f: 'br', fn: 3, name: 'Exercer les novices', t: { M: 1 }, v: 3, k: 3, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 3, by: 1 }], d: D.C },
+  { id: 'a57', lvl: 1, f: 'br', fn: 3, name: 'Exercer les novices', t: { M: 1 }, v: 4, k: 2, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 3, by: 1 }], d: D.C },
   { id: 'b60', lvl: 2, req: { tags: { M: 1, C: 1 } }, f: 'ag', fn: 2, name: 'Sculpter le grand Bouddha', t: { C: 1 }, v: 7, c: [3, 4], pv: 8 },
   { id: 'b3', lvl: 2, g: 'art', req: { tags: { S: 1 } }, f: 'ag', name: 'Débattre des écritures', t: { S: 1 }, v: 6, c: [1, 1], pv: 4, end: { row: 'S', pts: 2 }, d: [{ op: 'vp', n: 2 }] }, // scoring de ligne porté par une carte du même tag (comme a29, a38, a49)
   { id: 'b4', lvl: 2, req: { tags: { C: 1 } }, g: 'art', gd: true, name: 'Peindre les fresques', t: { C: 1 }, v: 6, c: [1, 2, 2], pv: 3, end: { perTag: ['C'], pts: 1 }, d: [{ op: 'vp', n: 2 }] },
-  { id: 'b5', lvl: 2, g: 'mar', req: { tags: { P: 1 } }, f: 'ag', name: 'Commercer au port', t: { P: 1 }, end: { guildEach: 2 }, v: 6, c: [1, 2], pv: 3, perm: { on: 'discard', g: 'mar', ops: [{ op: 'gain', n: 1, lvl: 1 }] }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
-  { id: 'b6', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', fn: 2, name: 'Fonder un ordre', t: { M: 1 }, v: 6, k: 2, c: [1, 2], pv: 6, perm: { on: 'build', tag: 'M', ops: [{ op: 'gain', n: 1, lvl: 2, free: true }] }, d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b5', lvl: 2, g: 'mar', req: { tags: { P: 1 } }, f: 'ag', name: 'Commercer au port', t: { P: 1 }, end: { guildEach: 2 }, v: 6, k: 2, c: [1, 2], pv: 3, perm: { on: 'discard', g: 'mar', ops: [{ op: 'gain', n: 1, lvl: 1 }] }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
+  { id: 'b6', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', fn: 2, name: 'Fonder un ordre', t: { M: 1 }, v: 6, c: [1, 2], pv: 6, perm: { on: 'build', tag: 'M', ops: [{ op: 'gain', n: 1, lvl: 2, free: true }] }, d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b7', lvl: 2, g: 'voy', req: { tags: { S: 1 } }, f: 'ag', name: 'Calculer le cours des astres', t: { S: 1 }, v: 6, c: [2, 2], pv: 8, perm: { keep5: true }, d: [{ op: 'turn', n: 2 }] },
   { id: 'b8', lvl: 2, g: 'eru', req: { tags: { P: 1 } }, f: 'ag', name: 'Irriguer la vallée', t: { P: 1 }, v: 6, c: [1, 2], pv: 4, imm: [{ op: 'adjImm' }], d: [{ op: 'progress', n: 3, by: 1 }] },
   { id: 'b10', lvl: 2, g: 'eru', req: { tags: { M: 1, S: 1 } }, f: 'ag', name: 'Soigner les malades', t: { P: 1, S: 1 }, v: 6, k: 2, c: [2, 2], pv: 1, imm: [{ op: 'takeGuild' }, { op: 'turn', n: 1 }], d: [{ op: 'turn', n: 2 }] },
   { id: 'b11', lvl: 2, g: 'art', req: { tags: { P: 1, C: 1 } }, f: 'ag', name: 'Ouvrir les bains publics', t: { P: 1, C: 1 }, v: 6, c: [3, 3], pv: 3, end: { perWheel: 0.5 }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
   { id: 'b12', lvl: 2, g: 'mar', req: { tags: { M: 1, S: 1 } }, f: 'ag', name: 'Instruire les moines', t: { S: 1 }, v: 6, k: 1, c: [2, 2], pv: 4, imm: [{ op: 'progress', n: 2, by: 2 }], d: [{ op: 'progress', n: 3, by: 1 }] },
-  { id: 'b13', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'ag', fn: 2, name: 'Célébrer les éveillés', t: { M: 1, C: 1 }, v: 6, c: [2, 2], pv: 5, imm: [{ op: 'gain', n: { c: 'wondW' }, lvl: 3, free: true }], d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b13', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'ag', fn: 2, name: 'Célébrer les éveillés', t: { M: 1, C: 1 }, v: 6, c: [2, 2], pv: 5, imm: [{ op: 'gain', n: { c: 'wondW' }, lvl: 3, free: true }, { op: 'spend', k: 2, then: [{ op: 'gain', n: 1, lvl: 3 }] }], d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b14', lvl: 2, g: 'voy', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Fonder la bibliothèque', t: { S: 1 }, v: 7, k: 2, c: [2, 2], pv: 2, end: { perTag: ['S', 'C'], pts: 1 }, d: [{ op: 'vp', n: 2 }] },
-  { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'or', sx: true, name: 'Ériger le grand stupa', t: { M: 3 }, v: 5, k: 3, c: [3, 3], pv: 6, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'or', sx: true, name: 'Ériger le grand stupa', t: { M: 3 }, v: 5, k: 2, c: [3, 3], pv: 6, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 6, k: 3, c: [3, 4], pv: 7, d: [{ op: 'vp', n: 3 }] },
   { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', fn: 2, name: 'Unir le royaume', t: { P: 1, M: 1, S: 1, C: 1 }, v: 7, k: 1, c: [1, 2, 3], pv: 6, d: [{ op: 'turn', n: 2 }] },
   { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 3, k: 4, c: [1, 1, 2], pv: 4, imm: [{ op: 'gain', n: 1, lvl: 5 }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
   { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { J: 1 }, v: 10, c: [2, 2, 3], pv: 3, end: { lines: 1 }, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
-  { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 5, k: 2, c: [2, 3], pv: 3, end: { atLvl: 3, pts: 1 }, d: D.A },
-  { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, f: 'ag', name: 'Former les maîtres', t: { S: 1 }, v: 6, c: [2, 2], pv: 7, perm: { on: 'build', tag: 'S', ops: [{ op: 'progress', n: 1, by: 1 }] }, d: D.A },
+  { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 5, k: 1, c: [2, 3], pv: 3, end: { atLvl: 3, pts: 1 }, d: D.A },
+  { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, f: 'ag', name: 'Former les maîtres', t: { S: 1 }, v: 6, c: [2, 2], pv: 7, perm: { on: 'build', tag: 'S', ops: [{ op: 'progress', n: 1, by: 1 }] }, d: D.A, imm: [{ op: 'stash', n: 3 }], end: { stash: 1 } },
   { id: 'b31', lvl: 2, g: 'mar', f: 'or', sx: true, req: { wonder: 1 }, name: 'Convoquer le concile', t: { M: 1, S: 1 }, v: 9, k: 1, c: [3, 5], pv: 5, imm: [{ op: 'guildAct', g: 'max', times: 2 }], d: D.A },
-  { id: 'b32', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Purifier les eaux', t: { P: 1 }, v: 7, c: [2, 2], pv: 1, end: { guild: 'art', pts: 1 }, imm: [{ op: 'progress', n: 3, by: 1 }], d: D.A },
+  { id: 'b32', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Purifier les eaux', t: { P: 1 }, v: 7, c: [2, 2], pv: 1, end: { guild: 'art', pts: 1 }, imm: [{ op: 'progress', n: 3, by: 1 }, { op: 'spend', k: 3, then: [{ op: 'gain', n: 1, lvl: 4 }] }], d: D.A },
   { id: 'b33', lvl: 2, g: 'mar', f: 'ag', req: { tags: { M: 1 } }, name: 'Honorer les sages', t: { M: 1 }, v: 6, c: [2, 3], pv: 3, end: { atLvl: 5, pts: 2 }, d: D.A },
   { id: 'b38', lvl: 2, g: 'eru', f: 'or', sx: true, req: { tags: { P: 1, C: 1 } }, name: 'Fonder la banque du temple', t: { P: 1 }, v: 7, c: [3, 5], pv: 5, imm: [{ op: 'plan', n: 3 }], end: { perPlans: 1 }, d: D.A },
   { id: 'b44', lvl: 2, g: 'eru', f: 'or', sx: true, req: { wonder: 1 }, name: 'Bâtir la porte des éveillés', t: { M: 1 }, v: 6, k: 3, c: [3, 5], pv: 3, end: { markers: 2 }, d: D.A },
   { id: 'b45', lvl: 2, g: 'mar', req: { tags: { S: 1 } }, f: 'ag', name: 'Consulter l’oracle', t: { S: 1 }, v: 7, c: [3, 3], pv: 3, imm: [{ op: 'choice', options: [[{ op: 'turn', n: 1 }], [{ op: 'progress', n: 2, by: 2 }]] }], d: D.A },
   // Bâtiments de placement et de guilde
-  { id: 'a51', lvl: 1, name: 'Animer la place', t: { C: 1 }, v: 4, c: [1, 2], pv: 2, end: { adjAny: 1 } },
-  { id: 'a52', lvl: 1, name: 'Stocker les récoltes', t: { P: 1 }, v: 3, k: 1, c: [1, 1], pv: 2, end: { adjTag: 'P', pts: 2 } },
+  { id: 'a51', lvl: 1, name: 'Animer la place', t: { C: 1 }, v: 4, k: 1, c: [1, 2], pv: 2, end: { adjAny: 1 } },
+  { id: 'a52', lvl: 1, name: 'Stocker les récoltes', t: { P: 1 }, v: 3, k: 2, c: [1, 1], pv: 2, end: { adjTag: 'P', pts: 2 } },
   { id: 'a53', lvl: 1, name: 'Planter une borne', t: { S: 1 }, v: 2, c: [1], pv: 1, end: { corner: 5 } },
   { id: 'a55', lvl: 1, name: 'Sonner le tambour', t: { M: 1 }, v: 4, c: [1, 2], pv: 3, end: { adjTag: 'M', pts: 2 } },
   // Deux œuvres de niveau 1 ajoutées (36 au total, 3 planches de 12) : voisins Connaissance (comme a52 / a55) et une petite économie sans tag
@@ -147,7 +147,7 @@ function applyOverrides(ov) {
 }
 
 const DEFAULT_OPTS = {
-  soulCap: 12,                   // âmes à la couleur de chaque joueur (roue + activations + Éveil + Sanctuaires)
+  soulCap: 10,                   // âmes à la couleur de chaque joueur (roue + activations + Éveil + Sanctuaires)
   startWheel: [2, 2, 0, 0, 0, 0], // ouvriers par niveau 0..5
   reserve: 6, locked: 4,
   endWonders: 0,                 // 0 = auto : 5 × nb joueurs
@@ -213,9 +213,9 @@ function newGame(names, opts = {}, seed) {
   G.gmarket = { 1: [], 2: [] };
   if (o.guildFrom === 'row') for (const L of [1, 2]) for (let i = 0; i < (o.guildRow || 2); i++) if (G.decks[L].length) G.gmarket[L].push(G.decks[L].pop());
   G.wonders = shuffle(G, WONDERS.map(w => w.id)).slice(0, Math.min(WONDERS.length, n + (o.wondersPlus != null ? o.wondersPlus : 1))).map(id => ({ id, slots: [] }));
-  // Joueurs + 1 Sanctuaires à 2 places. Fin : 2 âmes par joueur sur les Sanctuaires (4 à 2 joueurs, 6 à 3, 8 à 4)
+  // Joueurs + 1 Sanctuaires à 2 places. Fin : 2 âmes par joueur + 1 sur les Sanctuaires (5 à 2 joueurs, 7 à 3, 9 à 4)
   G.wslots = o.wonderSlots || 2;
-  G.endAt = o.endWonders || Math.min((o.endPer || 2) * n + (o.endPlus != null ? o.endPlus : 0), G.wslots * G.wonders.length);
+  G.endAt = o.endWonders || Math.min((o.endPer || 2) * n + (o.endPlus != null ? o.endPlus : 1), G.wslots * G.wonders.length);
   G.start = G.cur = Math.floor(rnd(G) * n);
   // compensation selon l'ordre du tour (k = 0 pour le premier joueur)
   // compensation par défaut : les joueurs suivants commencent avec des âmes en plus (le 1er joueur prend les meilleures places des Sanctuaires)
@@ -521,6 +521,10 @@ function run(G) {
       case 'vp': p.vp += num(G, pi, op.n); break;
       case 'if': if (op.cond === 'allTypes' && hasAllTypes(p)) push(G, op.then); break;
       case 'choice': G.pending = { type: 'choice', options: op.options }; break;
+      case 'spend': if ((p.plans || 0) >= op.k) G.pending = { type: 'choice', label: 'spend', k: op.k, options: [[{ op: 'pay', n: op.k }, ...op.then], []] }; break; // effet facultatif payé en Karma
+      case 'stash': { const mx = Math.min(op.n, p.plans || 0); if (mx > 0 && G._lastCell != null) G.pending = { type: 'choice', label: 'stash', options: Array.from({ length: mx + 1 }, (_, k) => k ? [{ op: 'stashK', n: k, cell: G._lastCell }] : []) }; break; } // épices posées sur la carte
+      case 'stashK': { p.plans -= op.n; const c = p.grid[op.cell]; if (c) c.sp = (c.sp || 0) + op.n; p.st.kFx = (p.st.kFx || 0) + op.n; break; }
+      case 'pay': p.plans -= op.n; p.st.kFx = (p.st.kFx || 0) + op.n; break;
       case 'retrigger': {
         const cells = retriggerCells(G, pi);
         if (cells.length) G.pending = { type: 'retrigger', times: op.times, cells };
@@ -873,6 +877,7 @@ function endPoints(G, pi) {
     else if (e.bronze) pts += (p.wheel[1] + p.wheel[2]) * e.bronze;
     else if (e.markers) pts += G.wonders.reduce((a, w) => a + w.slots.filter(x => x === pi).length, 0) * e.markers;
     else if (e.perPlans) pts += (p.plans || 0) * e.perPlans;
+    else if (e.stash) pts += (cell.sp || 0) * e.stash;
     else if (e.guildMax) pts += Math.max(...GUILDS.map(g => p.guilds[g].length)) * e.guildMax;
     else if (e.guild) pts += p.guilds[e.guild].length * e.pts;
     else if (e.guildEach) pts += Math.min(...GUILDS.map(g => p.guilds[g].length)) * e.guildEach;
@@ -1215,6 +1220,10 @@ function opTxt(o) {
     case 'adjImm': return 'Déclenchez l’effet immédiat de chaque œuvre adjacente';
     case 'line': return `Activez gratuitement les cartes de sa ligne ou de sa colonne`;
     case 'choice': return o.options.map(ops => ops.map(opTxt).join(' + ')).join(' OU ');
+    case 'spend': return `Vous pouvez dépenser ${o.k} Karma : ${o.then.map(opTxt).join(' + ').replace(/^./, c => c.toLowerCase())}`;
+    case 'pay': return `Dépensez ${o.n} Karma`;
+    case 'stash': return `Vous pouvez placer jusqu’à ${o.n} Karma sur cette carte`;
+    case 'stashK': return `Placez ${o.n} Karma sur cette carte`;
     case 'if': return `Si vous avez 1 tag de chaque type : ${o.then.map(opTxt).join(' + ').replace(/^./, c => c.toLowerCase())}`;
     case 'vp': return typeof o.n === 'number' ? `Marquez ${o.n} PV` : `Gagnez 1 PV par ${TAG_NAMES[o.n.c]}`;
     case 'guildAct': return `Rejouez ${o.times > 1 ? o.times + ' fois ' : ''}l’effet de ${o.g === 'max' ? 'votre autel le plus honoré' : 'votre ' + ALTAR[o.g]}, à son rang actuel`;
@@ -1254,6 +1263,7 @@ function cardText(c) {
     else if (e.bronze) out.end = `${e.bronze} PV par jeune âme (niveau 1 ou 2) sur votre roue.`;
     else if (e.markers) out.end = `${e.markers} PV par âme à vous sur les Sanctuaires.`;
     else if (e.perPlans) out.end = `${e.perPlans} PV par Karma non dépensé.`;
+    else if (e.stash) out.end = `${e.stash} PV par Karma sur cette carte.`;
     else if (e.guildMax) out.end = `${e.guildMax} PV par offrande de votre autel le plus honoré.`;
     else if (e.guild) out.end = `${e.pts} PV par offrande sur votre ${ALTAR[e.guild]}.`;
     else if (e.guildEach) out.end = `${e.guildEach} PV par série d’offrandes (une sur chaque autel).`;
