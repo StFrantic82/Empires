@@ -875,9 +875,11 @@ function wonderShort(W) { const t = E.wonderText(W), m = t.match(/^\d+(?: \/ \d+
 // « 1 âme de niveau 3 » → icône de l’âme (chiffre du niveau dedans) ; « 2 âmes… » → 2 × icône
 function soulsIcoTxt(n, l) { const ic = l === 'X' ? soulIco('X', 20).replace(/fill="[^"]*" stroke="#3a2e1f"/, `fill="${(window.SKIN && SKIN.anySoul) || '#8f8f8f'}" stroke="#3a2e1f"`) : soulIco(+l, 20); return (n === '1' ? '' : `${n} × `) + ic; }
 const UP_RE = { fr: /(?:jusqu’à )?(\d+|X) âmes? de (\d+|X) niveaux?/g, en: /(?:up to )?(\d+|X) (?:soul|cook|worker)s? by (\d+|X) levels?/g, it: /(?:fino a )?(\d+|X) (?:anim[ae]|cuoc[ah]e?|operai[ae]?) di (\d+|X) livell[oi]/g };
-const upTxt = (m, n, l) => (/^(jusqu|up to|fino)/.test(m) ? m.slice(0, m.indexOf(n)) : '') + (n === '1' ? '' : n + ' × ') + upIco(l, 22);
+const upTxt = (m, n, l) => /^\d+$/.test(n) ? Array(+n).fill(upIco(l, 22)).join('') : n + ' × ' + upIco(l, 22); // jusqu’à 2 × : l’icône répétée
 const SOUL_RE = { fr: /(\d+|X) âmes? de niveau (\d|X)(?![\d\wÀ-ÿ]| ou)/g, en: /(\d+|X) (?:level (\d) (?:soul|cook|worker)s?(?![\w])|(?:soul|cook|worker)s? of level (X))/g, it: /(\d+|X) (?:anim[ae]|cuoc[ah]e?|operai[ae]?) di livello (\d|X)(?![\d\w]| o)/g };
 function iconizeL(s, IW, keep, tok) {
+  s = s.replace(/((?:\d+|X) Karma): advance (?=(?:up to )?(?:\d+|X) (?:soul|cook|worker)s? by)/g, '$1 to ').replace(/((?:\d+|X) Karma): fai avanzare (?=(?:fino a )?(?:\d+|X) \S+ di (?:\d+|X) livell)/g, '$1 per ')
+    .replace(/([Aa])dvance (up to )?(?=(?:\d+|X) (?:soul|cook|worker)s? by)/g, '').replace(/([Ff])ai avanzare (fino a )?(?=(?:\d+|X) \S+ di (?:\d+|X) livell)/g, '');
   s = s.replace(UP_RE[window.LANG] || UP_RE.en, (m, n, l) => tok(upTxt(m, n, l)));
   s = s.replace(SOUL_RE[window.LANG] || SOUL_RE.en, (m, n, l, l2) => tok(soulsIcoTxt(n, typeof l2 === 'string' ? l2 : l)));
   const TW = Object.fromEntries(Object.entries(IW.tags).map(([k, v]) => [v, k])), tagAlt = Object.values(IW.tags).join('|');
@@ -896,6 +898,7 @@ function iconize(raw) {
   let s = esc(window.I18N_ON ? i18nPlain(raw) : raw);
   if (IW) return iconizeL(s, IW, keep, tok);
   s = s.replace(/(?:l’|l')?Autel (?:du Karma|de la Vie|de l’Enseignement|de l'Enseignement)/g, m => { const g = /Karma/.test(m) ? 'eru' : /Vie/.test(m) ? 'mar' : 'art'; return tok(`<img class="ti" src="img/${g}.svg" alt="${E.ALTAR[g]}" title="${E.ALTAR[g]}">`); });
+  s = s.replace(/((?:\d+|X) Karma) : faites progresser (?=(?:jusqu’à )?(?:\d+|X) âmes? de)/g, '$1 pour ').replace(/([Ff])aites progresser (jusqu’à )?(?=(?:\d+|X) âmes? de)/g, '');
   s = s.replace(UP_RE.fr, (m, n, l) => tok(upTxt(m, n, l)));
   s = s.replace(SOUL_RE.fr, (m, n, l) => tok(soulsIcoTxt(n, l)));
   s = s.replace(/1 tag de chaque type/g, () => tok(['P', 'M', 'S', 'C'].map(tagImg).join('')));
