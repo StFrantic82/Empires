@@ -1000,11 +1000,10 @@ function wheelSVG(p, color, opts = {}) {
       o.push(`<g transform="translate(${f(mx - 10)} ${f(my - 11)})" pointer-events="none"><path d="${FLAME}" fill="${color}" stroke="${ink}" stroke-width="1.3"/><path d="${(window.SKIN && SKIN.soulHi) || 'M10.3 10.5c1.8 1.9 3 3.2 3 5.1 0 1.9-1.4 3.2-3.2 3.2S6.9 17.5 6.9 15.6c0-1.6 1.3-3 3.4-5.1z'}" fill="#fff3c4" opacity=".85"/></g>`);
     }
     if (n > 6) { const [bx, by] = pt(104, c); o.push(`<g pointer-events="none"><circle cx="${f(bx)}" cy="${f(by)}" r="10" fill="${ink}"/><text x="${f(bx)}" y="${f(by + 4)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fbf7ee">×${n}</text></g>`); }
-    { const [ax, ay] = pt(R + 16, c + 15); const col = i >= 5 ? '#7b3fa0' : i >= 3 ? '#d9661a' : i >= 1 ? '#4f8a33' : '#7a6650'; o.push(`<g transform="translate(${f(ax - 7)} ${f(ay - 8)}) scale(.72)" pointer-events="none"><path d="${FLAME}" fill="${col}" stroke="#3a2e1f" stroke-width=".9"/></g>`); } // repère d'âge sur le bord fixe
-    // badge de niveau : meeple chiffré, comme le coût des cartes
-    const [lx, ly] = pt(R + 16, c);
-    o.push(`<g pointer-events="none"><circle cx="${f(lx)}" cy="${f(ly)}" r="14" fill="${i === 5 ? '#7b3fa0' : i >= 3 ? '#d9661a' : i >= 1 ? '#4f8a33' : ink}" stroke="#fbf7ee" stroke-width="2"/>
-      <text x="${f(lx)}" y="${f(ly + 5.5)}" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="16" fill="#fbf7ee">${i}</text></g>`);
+    // badge de niveau : une grande toque à la couleur de son âge, avec le chiffre dedans (comme le coût des cartes)
+    { const [lx, ly] = pt(R + 16, c), col = i === 5 ? '#7b3fa0' : i >= 3 ? '#d9661a' : i >= 1 ? '#4f8a33' : '#7a6650', sc = 1.9;
+      o.push(`<g pointer-events="none"><g transform="translate(${f(lx - 10 * sc)} ${f(ly - 11 * sc)}) scale(${sc})"><path d="${FLAME}" fill="${col}" stroke="#fbf7ee" stroke-width="1.6" paint-order="stroke"/><path d="${FLAME}" fill="none" stroke="#3a2e1f" stroke-width=".7"/></g>
+      <text x="${f(lx)}" y="${f(ly + 9)}" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="16" fill="#fbf7ee">${i}</text></g>`); }
   }
   o.push(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#glow)" pointer-events="none"/>`);
   // sens de rotation
@@ -1858,7 +1857,7 @@ function pnpHTML() {
     <div class="pb2-notch pb2-l">${['mar', 'art', 'eru'].map(g => `<div><img src="img/${g}.svg" alt=""></div>`).join('')}</div>
     <div class="pb2-wheel">${wheelSVG(blank, WOOD, { a0: 270, eveilSlots: true })}</div>
     <div class="pb2-notch pb2-r">${[0, 1, 2].map(() => `<div></div>`).join('')}</div></div>`;
-  const boards = sheet('Plateau personnel (à imprimer en 4 exemplaires)', board('#8a7350'), 'pnp-bsheet');
+  const boards = [1, 2, 3, 4].map(k => sheet(`Plateau personnel (${k}/4)`, board('#8a7350'), 'pnp-bsheet')).join('');
   // pions : âmes (flammes) à la couleur des joueurs, jetons Karma
   const flame = `<svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${WOOD}" stroke="#3a2e1f" stroke-width=".8"/></svg>`;
   const tokens = sheet('Pions à découper', `<h3>Âmes : ${E.DEFAULT_OPTS.soulCap} par joueur, à sa couleur, imprimées en double (elles servent aussi de marqueurs sur les Sanctuaires)</h3><div class="pnp-tok">${SEATS.map(s => Array.from({ length: 2 * E.DEFAULT_OPTS.soulCap }, () => `<span class="tk tk-ame"><svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${s.c}" stroke="#3a2e1f" stroke-width=".8"/></svg></span>`).join('')).join('')}</div>
