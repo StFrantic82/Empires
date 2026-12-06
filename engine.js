@@ -29,7 +29,7 @@ const CARDS = [
   { id: 'a60', lvl: 1, name: 'Contempler le lotus', t: { M: 1 }, v: 3, k: 1, c: [2, 2], pv: 6 },
   { id: 'a1', lvl: 1, sx: true, g: 'art', name: 'Bénir les récoltes', t: { S: 1 }, v: 2, c: [1, 1], pv: 4, perm: { spendDisc: true }, d: D.A },
   { id: 'a5', lvl: 1, g: 'art', name: 'Ouvrir une échoppe', t: { P: 1 }, v: 2, k: 1, c: [1], pv: 2, imm: [{ op: 'gain', n: 1, lvl: { c: 'P', max: 5 } }], d: D.A },
-  { id: 'a6', lvl: 1, g: 'mar', name: 'Accueillir les voyageurs', t: { P: 2 }, v: 2, k: 1, c: [1, 1], pv: 1, imm: [{ op: 'gain', n: { c: 'P' }, lvl: 1 }], d: D.B },
+  { id: 'a6', lvl: 1, g: 'mar', name: 'Accueillir les voyageurs', t: { P: 2 }, v: 6, c: [1, 1], pv: 0, end: { adjTag: 'P', pts: 3 }, d: D.B },
   { id: 'a7', lvl: 1, g: 'eru', f: 'ag', name: 'Tenir le marché', t: { P: 1 }, v: 4, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 1, by: 3 }], d: D.C },
   { id: 'a9', lvl: 1, g: 'art', name: 'Veiller au monastère', t: { M: 1 }, v: 2, k: 1, c: [1, 1], pv: 3, imm: [{ op: 'progress', n: 1, by: { c: 'M' } }], d: D.A },
   { id: 'a10', lvl: 1, g: 'mar', name: 'Gravir la montagne sacrée', t: { M: 1 }, v: 2, c: [1], pv: 3, imm: [{ op: 'gain', n: 1, lvl: { c: 'M', max: 5 } }, { op: 'spend', k: 1, then: [{ op: 'progress', n: 1, by: 1 }] }], d: D.B },
@@ -67,11 +67,11 @@ const CARDS = [
   { id: 'b7', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Irish Coffee', t: { S: 1, C: 1 }, v: 8, c: [2, 2], pv: 5, perm: { dblImm: true }, d: [{ op: 'turn', n: 2 }] },
   { id: 'b8', lvl: 2, g: 'eru', req: { tags: { P: 1 } }, f: 'ag', name: 'Irriguer la vallée', t: { P: 1 }, v: 4, c: [1, 2], pv: 5, imm: [{ op: 'adjImm' }], d: [{ op: 'progress', n: 3, by: 1 }] },
   { id: 'b10', lvl: 2, g: 'eru', req: { tags: { M: 1, S: 1 } }, f: 'ag', name: 'Soigner les malades', t: { P: 1, S: 1 }, v: 7, k: 3, c: [2, 2], pv: 1, imm: [{ op: 'takeGuild' }, { op: 'turn', n: 1 }], d: [{ op: 'turn', n: 2 }] },
-  { id: 'b11', lvl: 2, g: 'art', req: { tags: { P: 1, C: 1 } }, f: 'ag', name: 'Ouvrir les bains publics', t: { P: 1, C: 1 }, v: 4, c: [3, 3], pv: 0, end: { adjTag: 'C', pts: 3 }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
-  { id: 'b12', lvl: 2, req: { wonder: 1 }, f: 'ag', fn: 2, sx: true, name: 'Assiette de tapas', t: { P: 3 }, v: 6, k: 2, c: [3, 3], pv: 4, imm: [{ op: 'progress', n: 2, by: 2 }], d: D.A },
+  { id: 'b11', lvl: 2, g: 'art', req: { tags: { P: 1, C: 1 } }, f: 'ag', name: 'Ouvrir les bains publics', t: { P: 1, C: 1 }, v: 6, c: [3, 3], pv: 0, end: { adjDiff: 3 }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
+  { id: 'b12', lvl: 2, req: { wonder: 1 }, f: 'ag', fn: 2, sx: true, name: 'Assiette de tapas', t: { P: 3 }, v: 8, k: 2, c: [3, 3], pv: 0, end: { row: 'P', pts: 3 }, d: D.A },
   { id: 'b13', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'ag', fn: 2, name: 'Célébrer les éveillés', t: { M: 1, C: 1 }, v: 6, c: [2, 2], pv: 5, imm: [{ op: 'gain', n: { c: 'wondW' }, lvl: 3, free: true }, { op: 'spend', k: 2, then: [{ op: 'gain', n: 1, lvl: 3 }] }], d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b14', lvl: 2, g: 'voy', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Fonder la bibliothèque', t: { S: 1 }, v: 6, k: 1, c: [2, 2], pv: 2, perm: { diag: true }, d: [{ op: 'vp', n: 2 }] },
-  { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'br', fn: 4, name: 'Ériger le grand stupa', t: { M: 3 }, v: 6, k: 2, c: [3, 3], pv: 4, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'br', fn: 4, name: 'Ériger le grand stupa', t: { M: 3 }, v: 8, k: 2, c: [3, 3], pv: 4, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 6, k: 3, c: [3, 4], pv: 7, d: [{ op: 'vp', n: 3 }] },
   { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: {}, v: 4, c: [1, 2, 3], pv: 10, d: [{ op: 'turn', n: 2 }] },
   { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, k: 4, c: [1, 1, 2], pv: 4, imm: [{ op: 'gain', n: 1, lvl: 5 }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
@@ -88,7 +88,7 @@ const CARDS = [
   // Bâtiments de placement et de guilde
   { id: 'a51', lvl: 1, name: 'Animer la place', t: { C: 1 }, v: 6, c: [1, 2], pv: 0, imm: [{ op: 'spend', k: 1, then: [{ op: 'retrigger', times: 1 }] }], end: { adjAny: 2 } },
   { id: 'a52', lvl: 1, name: 'Gin Tonic', t: { C: 1 }, v: 3, k: 2, c: [1, 1], pv: 0, end: { adjTag: 'C', pts: 3 } },
-  { id: 'a53', lvl: 1, name: 'Planter une borne', t: { S: 1 }, v: 2, c: [1], pv: 0, end: { col3: 6 } },
+  { id: 'a53', lvl: 1, name: 'Planter une borne', t: { S: 1 }, v: 2, c: [1], pv: 0, end: { row: 'S', pts: 2 } },
   { id: 'a55', lvl: 1, g: 'mar', gd: true, name: 'Sonner le tambour', t: { M: 1 }, v: 7, c: [1, 2], pv: 0, end: { adjTag: 'M', pts: 3 } },
   // Deux œuvres de niveau 1 ajoutées (36 au total, 3 planches de 12) : voisins Connaissance (comme a52 / a55) et une petite économie sans tag
   { id: 'a61', lvl: 1, g: 'art', name: 'Copier les sutras', t: { S: 1 }, v: 3, c: [1, 2], pv: 0, end: { adjTag: 'S', pts: 3 }, d: D.A },
@@ -904,6 +904,7 @@ function endPoints(G, pi) {
       pts += n * e.pts;
     } else if (e.perTag) pts += e.perTag.reduce((s, k) => s + t[k], 0) * e.pts;
     else if (e.perWheel) pts += Math.floor(wheelCount(p) * e.perWheel);
+    else if (e.adjDiff) { const r = rowOf(i), c = colOf(i), nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]; if (hasPerm(p, 'diag')) nb.push([r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]); const seen = new Set(); for (const [a, b] of nb) if (a >= 0 && a < 3 && b >= 0 && b < 3 && p.grid[a * 3 + b]) for (const k in BY_ID[p.grid[a * 3 + b].id].t) if (BY_ID[p.grid[a * 3 + b].id].t[k] > 0) seen.add(k); pts += seen.size * e.adjDiff; }
     else if (e.adjAny || e.adjTag) {
       const r = rowOf(i), c = colOf(i);
       const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]; if (hasPerm(p, 'diag')) nb.push([r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]);
@@ -1308,6 +1309,7 @@ function cardText(c) {
     else if (e.perTag) out.end = `${e.pts} PV par tag ${e.perTag.map(k => TAG_NAMES[k]).join(' et ')}.`;
     else if (e.perWheel) out.end = e.perWheel < 1 ? `1 PV par ${Math.round(1 / e.perWheel)} âmes sur votre roue.` : `${e.perWheel} PV par âme sur votre roue.`;
     else if (e.adjAny) out.end = `${e.adjAny} PV par œuvre adjacente.`;
+    else if (e.adjDiff) out.end = `${e.adjDiff} PV par tag différent adjacent.`;
     else if (e.adjTag) out.end = `${e.pts} PV par tag ${TAG_NAMES[e.adjTag]} adjacent.`;
     else if (e.corner) out.end = `${e.corner} PV si cette œuvre est dans un coin de votre mandala.`;
     else if (e.col3) out.end = `${e.col3} PV si cette œuvre est dans la 3ᵉ colonne de votre mandala.`;
