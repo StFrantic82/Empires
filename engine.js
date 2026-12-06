@@ -166,6 +166,7 @@ const DEFAULT_OPTS = {
   guildThenBuild: false,         // après une action de guilde, on peut aussi construire dans le même tour
   turnOnBuild: false,            // construire fait aussi tourner la roue d'un cran
   wonderMode: 'track',           // 'auto' : chaque retraite pose un marqueur ; 'track' : un marqueur toutes les N retraites ; 'consecrate' : action volontaire
+  wondersFixed: 4,               // toujours 4 Sanctuaires (la 2e place est illimitée)
   oneEach: true,                 // une seule âme par joueur et par Sanctuaire
   progCap: true,                 // un effet de progression s'arrête au niveau 5 : seule la rotation de la roue mène à l'Éveil
   retireStep: 1,                 // une âme qui dépasse le niveau 5 rejoint directement un Sanctuaire                 // N pour 'track'
@@ -214,7 +215,7 @@ function newGame(names, opts = {}, seed) {
   if (o.guildFrom === 'gdeck') for (let i = 0; i < 4; i++) G.grow.push(G.gdeck.pop());
   G.gmarket = { 1: [], 2: [] };
   if (o.guildFrom === 'row') for (const L of [1, 2]) for (let i = 0; i < (o.guildRow || 2); i++) if (G.decks[L].length) G.gmarket[L].push(G.decks[L].pop());
-  G.wonders = shuffle(G, WONDERS.map(w => w.id)).slice(0, Math.min(WONDERS.length, n + (o.wondersPlus != null ? o.wondersPlus : 1))).map(id => ({ id, slots: [] }));
+  G.wonders = shuffle(G, WONDERS.map(w => w.id)).slice(0, Math.min(WONDERS.length, o.wondersFixed || (n + (o.wondersPlus != null ? o.wondersPlus : 1)))).map(id => ({ id, slots: [] }));
   // Joueurs + 1 Sanctuaires à 2 places. Fin : 2 âmes par joueur sur les Sanctuaires (4 à 2 joueurs, 6 à 3, 8 à 4)
   G.wslots = o.wonderSlots || 99; // 1re place, puis 2e place illimitée (une âme par joueur et par Sanctuaire)
   G.endAt = o.endWonders || Math.min((o.endPer || 2) * n + (o.endPlus != null ? o.endPlus : 0), G.wslots * G.wonders.length);
