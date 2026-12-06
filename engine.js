@@ -52,7 +52,7 @@ const CARDS = [
   { id: 'a43', sx: true, lvl: 1, g: 'art', name: 'Dessiner les plans du temple', t: { S: 2 }, v: 2, c: [1, 1], pv: 5, perm: { bypass1: true }, d: D.A },
   { id: 'a44', lvl: 1, g: 'eru', name: 'Creuser le puits', t: { S: 1 }, v: 2, c: [1], pv: 4, perm: { on: 'discard', g: 'mar', ops: [{ op: 'plan', n: 1 }] }, d: D.A },
   { id: 'a45', lvl: 1, sx: true, name: 'Croque-monsieur', t: { J: 1 }, v: 6, c: [1, 2], pv: 0, perm: { lineTurn: true }, d: D.A },
-  { id: 'a46', lvl: 1, g: 'art', name: 'Graver une stèle', t: { C: 1 }, v: 4, c: [1, 2], pv: 0, end: { guild: 'eru', pts: 2 }, d: D.A, imm: [{ op: 'spend', k: 1, then: [{ op: 'gain', n: 1, lvl: 2 }] }] },
+  { id: 'a46', lvl: 1, g: 'art', name: 'Graver une stèle', t: { C: 1 }, v: 5, c: [1, 2], pv: 0, end: { guild: 'eru', pts: 2 }, d: D.A, imm: [{ op: 'spend', k: 1, then: [{ op: 'gain', n: 1, lvl: 2 }] }] },
   { id: 'a49', lvl: 1, g: 'art', gd: true, name: 'Planter le bosquet sacré', t: { C: 2 }, v: 9, c: [1, 3], pv: 0, end: { row: 'C', pts: 2 }, d: D.A },
   { id: 'a50', lvl: 1, g: 'voy', name: 'Accueillir un moine errant', t: { J: 1 }, v: 3, k: 2, c: [1, 1], pv: 0, imm: [{ op: 'takeGuild' }], d: D.A },
   // Niveau 2
@@ -80,7 +80,7 @@ const CARDS = [
   { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 5, k: 1, c: [2, 3], pv: 0, end: { guild: 'mar', pts: 2 }, d: D.A },
   { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, f: 'ag', name: 'Former les maîtres', t: { S: 1 }, v: 2, c: [2, 2], pv: 0, d: D.A, imm: [{ op: 'stash', n: 5 }], end: { stash: 2 } },
   { id: 'b31', lvl: 2, g: 'mar', f: 'or', sx: true, req: { wonder: 1 }, name: 'Convoquer le concile', t: { M: 1, S: 1 }, v: 10, k: 2, c: [3, 5], pv: 5, imm: [{ op: 'guildAny', times: 2 }], d: D.A },
-  { id: 'b32', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Purifier les eaux', t: {}, v: 8, c: [2, 2], pv: 0, end: { guild: 'art', pts: 2 }, imm: [{ op: 'progress', n: 2, by: 1 }, { op: 'spend', k: 3, then: [{ op: 'gain', n: 1, lvl: 4 }] }], d: D.A },
+  { id: 'b32', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Purifier les eaux', t: {}, v: 7, c: [2, 2], pv: 0, end: { guild: 'art', pts: 2 }, imm: [{ op: 'spend', k: 2, then: [{ op: 'gain', n: 1, lvl: 4 }] }], d: D.A },
   { id: 'b33', lvl: 2, g: 'mar', f: 'ag', req: { tags: { M: 1 } }, name: 'Honorer les sages', t: { M: 1 }, v: 5, c: [2, 3], pv: 0, end: { row: 'M', pts: 3 }, d: D.A },
   { id: 'b38', lvl: 2, g: 'eru', f: 'or', sx: true, req: { tags: { P: 1, C: 1 } }, name: 'Fonder la banque du temple', t: { P: 1 }, v: 7, c: [3, 5], pv: 1, imm: [{ op: 'plan', n: 3 }], end: { perPlans: 1 }, d: D.A },
   { id: 'b44', lvl: 2, g: 'eru', f: 'or', sx: true, req: { wonder: 1 }, name: 'Bâtir la porte des éveillés', t: { M: 1 }, v: 8, k: 3, c: [3, 5], pv: 0, end: { markers: 3 }, d: D.A },
@@ -98,7 +98,7 @@ const CARDS = [
   // Trois œuvres de niveau 2 ajoutées (30 au total) : une sans tag, deux Jokers
   { id: 'b61', lvl: 2, g: 'mar', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Restaurer le grand stupa', t: {}, v: 7, c: [3, 4], pv: 10, d: [{ op: 'gain', n: 4, lvl: 0 }] },
   { id: 'b62', lvl: 2, g: 'art', req: { tags: { P: 1 } }, f: 'ag', name: 'Accueillir le pèlerin', t: { J: 1 }, v: 3, c: [2, 2], pv: 3, imm: [{ op: 'choice', options: [[{ op: 'gain', n: 1, lvl: 3 }], [{ op: 'plan', n: 3 }]] }], d: [{ op: 'vp', n: 2 }] },
-  { id: 'b63', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Rassembler les aumônes', t: { J: 1 }, v: 10, c: [2, 3], pv: 0, imm: [{ op: 'extraBuild' }], end: { guildMin: 2 }, d: [{ op: 'turn', n: 2 }] },
+  { id: 'b63', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Rassembler les aumônes', t: { J: 1 }, v: 11, c: [2, 3], pv: 0, imm: [{ op: 'extraBuild' }], end: { guildEach: 2 }, d: [{ op: 'turn', n: 2 }] },
 ];
 // Les bâtiments ne sont plus des cartes de guilde : ils ne gardent un symbole de guilde que s'ils ont une réduction de guilde
 for (const c of CARDS) { if (!c.gd) delete c.g; delete c.d; }
@@ -1292,7 +1292,7 @@ function cardText(c) {
     else if (pm.dblImm) out.perm = 'Les effets immédiats de vos œuvres se déclenchent 2 fois.';
     else if (pm.capPlus) out.perm = `Vous pouvez avoir jusqu’à ${10 + pm.capPlus} âmes au lieu de 10.`;
     else if (pm.diag) out.perm = 'Pour vos effets de fin de partie, les œuvres en diagonale comptent aussi comme adjacentes.';
-    else if (pm.bypass1) out.perm = 'Ignorer le prérequis d’une œuvre de niveau 2 vous coûte 1 Karma au lieu de 2.';
+    else if (pm.bypass1) out.perm = 'Ignorer le prérequis d’une œuvre de niveau 2 vous coûte 1 Karma de moins.';
     else if (pm.noSx) out.perm = 'Ignorez l’effet Sacrifice de vos œuvres.';
     else if (pm.rankPlus) out.perm = `L’effet de vos offrandes est toujours augmenté de ${pm.rankPlus}.`;
     else if (pm.spendDisc) out.perm = 'Vous pouvez dépenser X Karma pour réduire de X le coût d’une œuvre.';
@@ -1318,7 +1318,7 @@ function cardText(c) {
     else if (e.guildMax) out.end = `${e.guildMax} PV par offrande de votre autel le plus honoré.`;
     else if (e.guildMin) out.end = `${e.guildMin} PV par offrande de votre autel le moins honoré.`;
     else if (e.guild) out.end = `${e.pts} PV par offrande sur votre ${ALTAR[e.guild]}.`;
-    else if (e.guildEach) out.end = `${e.guildEach} PV par série d’offrandes (une sur chaque autel).`;
+    else if (e.guildEach) out.end = `${e.guildEach} PV par série d’offrandes.`;
     else if (e.lines) out.end = `${e.lines} PV par ligne ou colonne complète de votre mandala.`;
     else if (e.allTypes) out.end = `${e.allTypes} PV si vous avez 1 tag de chaque type.`;
   }

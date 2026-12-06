@@ -1071,6 +1071,17 @@ function fitCards() {
     const fx = c.querySelector('.fx'); if (!fx) return;
     let s = parseFloat(getComputedStyle(fx).fontSize), guard = 0;
     while ((c.scrollHeight > c.clientHeight + 1 || fx.scrollWidth > fx.clientWidth + 1) && s > 8 && guard++ < 14) { s -= .5; fx.style.fontSize = s + 'px'; fx.querySelectorAll('b').forEach(b => b.style.fontSize = Math.max(7, s - 1.5) + 'px'); }
+    // un effet qui déborde de peu sur une 2e ligne : on le garde sur une seule ligne en réduisant légèrement sa police
+    { const cs = getComputedStyle(fx), avail = fx.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      fx.querySelectorAll(':scope > div').forEach(d => {
+        if (!d.querySelector(':scope > b.k-imm')) return;
+        d.style.fontSize = ''; const bs = [...d.querySelectorAll('b')].map(x => [x, x.style.fontSize]); d.style.whiteSpace = 'nowrap';
+        const r = d.scrollWidth / Math.max(1, avail);
+        if (r <= 1 || r > 1.1) { d.style.whiteSpace = ''; return; }
+        let ds = parseFloat(getComputedStyle(d).fontSize), g = 0;
+        while (d.scrollWidth > avail && ds > 6.5 && g++ < 30) { ds -= .25; d.style.fontSize = ds + 'px'; d.querySelectorAll('b').forEach(x => x.style.fontSize = Math.max(6, ds - 1.5) + 'px'); }
+        if (d.scrollWidth > avail) { d.style.whiteSpace = ''; d.style.fontSize = ''; bs.forEach(([x, f]) => x.style.fontSize = f); }
+      }); }
   });
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { fitCards(); } catch (e) { } });
