@@ -33,7 +33,7 @@ const CARDS = [
   { id: 'a7', lvl: 1, g: 'eru', f: 'ag', name: 'Tenir le marché', t: { P: 1 }, v: 4, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 1, by: 3 }], d: D.C },
   { id: 'a9', lvl: 1, g: 'art', name: 'Veiller au monastère', t: { M: 1 }, v: 2, k: 1, c: [1, 1], pv: 3, imm: [{ op: 'progress', n: 1, by: { c: 'M' } }], d: D.A },
   { id: 'a10', lvl: 1, g: 'mar', name: 'Gravir la montagne sacrée', t: { M: 1 }, v: 2, c: [1], pv: 3, imm: [{ op: 'gain', n: 1, lvl: { c: 'M', max: 5 } }, { op: 'spend', k: 1, then: [{ op: 'progress', n: 1, by: 1 }] }], d: D.B },
-  { id: 'a11', sx: true, lvl: 1, f: 'ag', name: 'Ériger la porte du temple', t: { P: 1 }, v: 3, c: [1, 3], pv: 3, perm: { rankPlus: 1 }, d: D.C },
+  { id: 'a11', sx: true, lvl: 1, f: 'ag', name: 'Ériger la porte du temple', t: { P: 1 }, v: 3, c: [1, 3], pv: 2, perm: { rankPlus: 1 }, d: D.C },
   { id: 'a12', lvl: 1, g: 'voy', f: 'ag', name: 'Méditer en silence', t: { M: 2 }, v: 6, c: [2, 2], pv: 1, imm: [{ op: 'retrigger', times: 1 }], d: D.D },
   { id: 'a14', lvl: 1, g: 'mar', name: 'Brûler l’encens', t: { C: 1 }, v: 3, c: [1, 1], pv: 0, imm: [{ op: 'plan', n: 1 }], end: { col: 'M', pts: 2 }, d: D.B },
   { id: 'a15', sx: true, lvl: 1, g: 'eru', gd: true, name: 'Bain rituel au fleuve', t: { C: 1 }, v: 9, c: [1, 1], pv: 0, imm: [{ op: 'turn', n: 1 }], end: { col: 'C', pts: 2 }, d: D.C },
@@ -612,15 +612,16 @@ function retireNeed(p, G) {
   return Math.max(1, n);
 }
 // Matrice de guildes. Rang k = position de la carte dans sa rangée.
-//   Marchands : 1 ouvrier de niveau k − 1 (0, 1, 2, 3, 4, puis 5)   Artisans : k niveaux à répartir   Érudits : k Savoir
+//   Marchands : 1 ouvrier de niveau k − 1 (0, 1, 2, 3, 4, puis 5)   Artisans : k niveaux pour une âme   Érudits : k Savoir
 // Une colonne complète (une carte de chaque guilde) fait tourner la roue.
 // Au-delà d'un certain rang, l'effet d'un autel ne grandit plus
-let RANK_CAP = { mar: 6, art: 5, eru: 5 }; // effet maximal : toque de niveau 5, 5 niveaux à répartir, 5 épices
+let ART_SINGLE = true; // la formation fait progresser UNE toque de k niveaux
+let RANK_CAP = { mar: 6, art: 5, eru: 5 }; // effet maximal : toque de niveau 5, 5 niveaux pour une âme, 5 épices
 const rankOf = (g, k) => Math.min(k, RANK_CAP[g] || 99);
 function matrixOps(g, k, raw) {
   if (!raw) k = rankOf(g, k);
   if (g === 'mar') return [{ op: 'gain', n: 1, lvl: Math.min(5, k - 1), free: k > 1 }];
-  if (g === 'art') return [{ op: 'progress', n: k, by: 1 }];
+  if (g === 'art') return ART_SINGLE ? [{ op: 'progress', n: 1, by: k }] : [{ op: 'progress', n: k, by: 1 }];
   return [{ op: 'plan', n: karmaAt(k) }];
 }
 // Karma gagné sur l'autel du Karma selon son rang (1 à 6)
@@ -1335,7 +1336,7 @@ function cardText(c) {
 }
 function guildText(g, opts) {
   const fx = (opts && opts.guildFixed) || GUILD_FIXED;
-  if (!opts || opts.matrix !== false) return g === 'voy' ? 'Moine errant : déposez son offrande sur l’autel de votre choix, qui donne sa bénédiction.' : { mar: 'Une âme s’incarne, de niveau 0 / 1 / 2 / 3 / 4 / 5 selon le rang de l’offrande.', art: '1 / 2 / 3 / 4 / 5 / 6… niveaux à répartir selon le rang de l’offrande.', eru: 'Gagnez 1 / 2 / 3 / 4 / 5 / 6… Karma selon le rang de l’offrande.' }[g];
+  if (!opts || opts.matrix !== false) return g === 'voy' ? 'Moine errant : déposez son offrande sur l’autel de votre choix, qui donne sa bénédiction.' : { mar: 'Une âme s’incarne, de niveau 0 / 1 / 2 / 3 / 4 / 5 selon le rang de l’offrande.', art: '1 / 2 / 3 / 4 / 5 / 6… niveaux pour une âme selon le rang de l’offrande.', eru: 'Gagnez 1 / 2 / 3 / 4 / 5 / 6… Karma selon le rang de l’offrande.' }[g];
   if (g === 'voy') return 'Moine errant : déposez son offrande sur l’autel de votre choix.';
   return opsTxt(fx[g]) + (fx[g].some(o => o.fb) ? ' Si c’est impossible, prenez 1 Plan à la place.' : '');
 }
@@ -1358,7 +1359,7 @@ function exportTables(opts) {
   }
   const wonders = [['ID', 'Sanctuaire', '1re âme', '2e âme', '3e âme', 'Multiplicateur', 'Bonus', 'Texte']];
   for (const W of WONDERS) wonders.push([W.id, W.name, W.vals[0], W.vals[1], '', W.by ? WONDER_BY[W.by] : W.multG ? 'nb de cartes ' + GUILD_NAMES[W.multG] : W.mult ? 'nb de ' + TAG_NAMES[W.mult] : '', W.bonus ? opsTxt(W.bonus) : '', wonderText(W)]);
-  const theme = { art: 'Vos âmes apprennent : des niveaux à répartir', eru: 'Du Karma : réduit le coût des œuvres, ou fait ignorer un prérequis ou un âge exigé', mar: 'Une âme s’incarne', voy: 'Joker : autel au choix' };
+  const theme = { art: 'Vos âmes apprennent : des niveaux pour une âme', eru: 'Du Karma : réduit le coût des œuvres, ou fait ignorer un prérequis ou un âge exigé', mar: 'Une âme s’incarne', voy: 'Joker : autel au choix' };
   const guilds = [['Autel', 'Bénédiction', 'Nombre d’offrandes', 'Œuvres avec réduction de cet autel']];
   for (const g of ['art', 'eru', 'mar', 'voy']) guilds.push([ALTAR[g], theme[g], GCARDS.filter(c => c.g === g).length, CARDS.filter(c => c.gd && c.g === g).length]);
   const gcards = [['Autel', '1re offrande', '2e offrande', '3e offrande', '4e offrande', '5e offrande', '6e offrande et suivantes', 'Offrandes dans le paquet']];
@@ -1379,7 +1380,7 @@ const API = {
   GCARDS, TAGS, TAG_NAMES, GUILDS, GUILD_FIXED, GUILD_NAMES, prereqOk, CARDS, BASE_CARDS, BASE_WONDERS, applyOverrides, BY_ID, WONDERS, W_BY_ID, DEFAULT_OPTS,
   soulsOwned, soulsLeft, reqMissing, bypassInfo, bypassPlan, cardValue, discountFor, frameMin, newGame, apply, resolve, clone, canAct, mainOptions, pendingOptions, legalCells, effectiveCost, autoPay, payOk,
   tagCounts, hasAllTypes, diffTags, scoreOf, endPoints, wheelCount, placedOnWonders, wonderPoints,
-  retireNeed, botTurn, botTurnBasic, botResolve, evalPlayer, cardText, wonderText, guildText, ALTAR, exportTables, opsTxt, KARMA_PER_DISCOUNT, matrixOps, matrixText, jokerOps, jokerText, guildColumns, BYPASS_COST, setKarmaRow: r => { KARMA_ROW = r; }, setRankCap: c => { Object.assign(RANK_CAP, c); }, rankOf, karmaAt: k => karmaAt(k),
+  retireNeed, botTurn, botTurnBasic, botResolve, evalPlayer, cardText, wonderText, guildText, ALTAR, exportTables, opsTxt, KARMA_PER_DISCOUNT, matrixOps, matrixText, jokerOps, jokerText, guildColumns, BYPASS_COST, setKarmaRow: r => { KARMA_ROW = r; }, setArtSingle: v => { ART_SINGLE = !!v; }, setRankCap: c => { Object.assign(RANK_CAP, c); }, rankOf, karmaAt: k => karmaAt(k),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Empires = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
