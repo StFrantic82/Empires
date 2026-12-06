@@ -1001,9 +1001,9 @@ function wheelSVG(p, color, opts = {}) {
     }
     if (n > 6) { const [bx, by] = pt(104, c); o.push(`<g pointer-events="none"><circle cx="${f(bx)}" cy="${f(by)}" r="10" fill="${ink}"/><text x="${f(bx)}" y="${f(by + 4)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fbf7ee">×${n}</text></g>`); }
     // badge de niveau : une grande toque à la couleur de son âge, avec le chiffre dedans (comme le coût des cartes)
-    { const [lx, ly] = pt(R + 16, c), col = i === 5 ? '#7b3fa0' : i >= 3 ? '#d9661a' : i >= 1 ? '#4f8a33' : '#7a6650', sc = 1.9;
+    { const [lx, ly] = pt(R + 16, c), col = i === 5 ? '#7b3fa0' : i >= 3 ? '#d9661a' : i >= 1 ? '#4f8a33' : '#7a6650', sc = 1.35;
       o.push(`<g pointer-events="none"><g transform="translate(${f(lx - 10 * sc)} ${f(ly - 11 * sc)}) scale(${sc})"><path d="${FLAME}" fill="${col}" stroke="#fbf7ee" stroke-width="1.6" paint-order="stroke"/><path d="${FLAME}" fill="none" stroke="#3a2e1f" stroke-width=".7"/></g>
-      <text x="${f(lx)}" y="${f(ly + 9)}" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="16" fill="#fbf7ee">${i}</text></g>`); }
+      <text x="${f(lx)}" y="${f(ly + 7)}" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="12.5" fill="#fbf7ee">${i}</text></g>`); }
   }
   o.push(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#glow)" pointer-events="none"/>`);
   // sens de rotation
