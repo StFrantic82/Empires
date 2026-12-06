@@ -147,7 +147,7 @@ function applyOverrides(ov) {
 }
 
 const DEFAULT_OPTS = {
-  soulCap: 10,                   // âmes à la couleur de chaque joueur (roue + activations + Éveil + Sanctuaires)
+  soulCap: 9,                    // âmes à la couleur de chaque joueur (roue + activations + Éveil + Sanctuaires)
   startWheel: [1, 1, 1, 0, 0, 0], // âmes par niveau 0..5 au départ
   startPlans: 1,                 // Karma de départ
   reserve: 7, locked: 4,
@@ -1302,7 +1302,7 @@ function cardText(c) {
     else if (pm.onTurn) out.perm = `Quand votre roue tourne : ${opsTxt(pm.onTurn).replace(/^./, m => m.toLowerCase())}`;
     else if (pm.cross) out.perm = 'Pour vos effets de fin de partie « dans sa ligne » ou « dans sa colonne », comptez à la fois la ligne et la colonne de l’œuvre.';
     else if (pm.dblImm) out.perm = 'Les effets immédiats de vos œuvres se déclenchent 2 fois.';
-    else if (pm.capPlus) out.perm = `Vous pouvez avoir jusqu’à ${10 + pm.capPlus} âmes au lieu de 10.`;
+    else if (pm.capPlus) out.perm = `Vous pouvez avoir jusqu’à ${9 + pm.capPlus} âmes au lieu de 9.`;
     else if (pm.diag) out.perm = 'Pour vos effets de fin de partie, les œuvres en diagonale comptent aussi comme adjacentes.';
     else if (pm.bypass1) out.perm = 'Ignorer le prérequis d’une œuvre de niveau 2 vous coûte 1 Karma de moins.';
     else if (pm.noSx) out.perm = 'Ignorez l’effet Sacrifice de vos œuvres.';
