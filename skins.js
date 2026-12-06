@@ -23,11 +23,11 @@
         a60: 'Pad thaï', a1: 'Crêpes', a5: 'Guacamole', a6: 'Plateau de mezzés', a7: 'Soupe à l’oignon', a9: 'Chili con carne', a10: 'Pâtes carbonara',
         a11: 'Taboulé', a12: 'Ramen', a14: 'Thé à la menthe', a15: 'Mojito', a16: 'Chocolat chaud', a20: 'Lassi à la mangue',
         a25: 'Ratatouille', a27: 'Rouleaux de printemps', a28: 'Salade niçoise', a29: 'Gaspacho', a34: 'Mousse au chocolat', a35: 'Rougail saucisse',
-        a38: 'Hachis parmentier', a40: 'Tarte Tatin', a42: 'Crème brûlée', a43: 'Tiramisu', a44: 'Riz au lait', a45: 'Affogato',
+        a38: 'Hachis parmentier', a40: 'Tarte Tatin', a42: 'Crème brûlée', a43: 'Tiramisu', a44: 'Riz au lait', a45: 'Croque-monsieur',
         a46: 'Citronnade maison', a49: 'Sangria', a50: 'Bento', a56: 'Quiche lorraine', a57: 'Couscous', a51: 'Café gourmand',
-        a52: 'Velouté de potiron', a53: 'Croissants', a55: 'Burger',
+        a52: 'Gin Tonic', a53: 'Croissants', a55: 'Burger',
         b60: 'Kir royal', b3: 'Croquembouche', b4: 'Cocktail moléculaire', b5: 'Carpaccio de Saint-Jacques', b6: 'Paella géante',
-        b7: 'Omelette norvégienne', b8: 'Plateau de fruits de mer', b10: 'Foie gras au pain d’épices', b11: 'Huîtres au champagne', b12: 'Pancakes',
+        b7: 'Irish Coffee', b8: 'Plateau de fruits de mer', b10: 'Foie gras au pain d’épices', b11: 'Huîtres au champagne', b12: 'Assiette de tapas',
         b13: 'Coq au vin', b14: 'Baba au rhum', b16: 'Bouillabaisse', b18: 'Café brûlot flambé',
         b19: 'Fondue', b21: 'Tajine aux épices', b23: 'Cassoulet', b26: 'Choucroute royale', b28: 'Saint-Honoré',
         b31: 'Canard à l’orange', b32: 'Pâté en croûte', b33: 'Bœuf Wellington', b38: 'Caviar et blinis',
@@ -227,7 +227,7 @@
   add(/l’Enseignement/g, 'la ' + w.ens); add(/\bEnseignement\b/g, w.ens);
   add(/la Vie\b/g, (/^[AEÉIOU]/.test(w.vie) ? 'l’' : 'la ') + w.vie); add(/\bVie\b/g, w.vie);
   const k = w.karma, kArt = k.f ? 'les ' : 'les ';
-  add(/\b(\d+) Karma\b/g, (m, n) => `${n} ${+n > 1 ? k.p : k.s}`); add(/\bdu Karma\b/g, 'des ' + k.p); add(/\bde Karma\b/g, (/^[aeéiou]/.test(k.p) ? 'd’' : 'de ') + k.p);
+  add(/\b(\d+) Karma\b/g, (m, n) => `${n} ${+n > 1 ? k.p : k.s}`); add(/\bX Karma\b/g, 'X ' + k.p); add(/\bdu Karma\b/g, 'des ' + k.p); add(/\bde Karma\b/g, (/^[aeéiou]/.test(k.p) ? 'd’' : 'de ') + k.p);
   add(/\ble Karma\b/g, kArt + k.p); add(/\bLe Karma\b/g, 'Les ' + k.p); add(/\bKarma\b/g, k.label); add(new RegExp(lb + 'karma\\b', 'g'), k.p);
   // âmes (en dernier)
   add(/l’âme/g, 'l’' + w.ame[0]); add(/L’âme/g, 'L’' + w.ame[0]);

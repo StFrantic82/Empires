@@ -938,7 +938,7 @@ function cardHTML(card, o = {}) {
   // le prérequis n'est pas répété dans le texte : ses icônes sont à côté du coût
   // déclencheur (« Quand… », « Si… ») sur la première ligne, l'effet sur la suivante
   const iz = t => { const s = iconize(t); const k = s.indexOf(' : '); return /^(Quand|Si|Chaque fois|À chaque)/.test(t) && k > 0 ? `<span class="trg">${s.slice(0, k)}\u00a0:</span> ${s.slice(k + 3).replace(/^(\S+) /, '$1\u00a0')}` : s.replace(/ : /g, '\u00a0: '); };
-  if (tx.gd) fx.push(`<div><b class="k-gd">Autel −1</b>${iz(tx.gd)}</div>`);
+  if (tx.gd) fx.push(`<div><b class="k-gd">Autel −2</b>${iz(tx.gd)}</div>`);
   if (tx.imm) fx.push(`<div><b class="k-imm">Immédiat</b>${iz(tx.imm)}</div>`);
   if (tx.act) fx.push(`<div><b class="k-act">Activation</b>${iz(tx.act)}</div>`);
   if (tx.perm) fx.push(`<div><b class="k-perm">Permanent</b>${iz(tx.perm)}</div>`);
@@ -959,7 +959,7 @@ function cardHTML(card, o = {}) {
     else if (card.req.tags.all) ['P', 'M', 'S', 'C'].forEach(k => reqI.push(`<img src="img/${ICON[k]}.svg" alt="${E.TAG_NAMES[k]}" title="1 tag de chaque type">`));
     else Object.entries(card.req.tags).forEach(([k, n]) => { for (let i = 0; i < n; i++) reqI.push(`<img src="img/${ICON[k]}.svg" alt="${E.TAG_NAMES[k]}" title="Prérequis : ${E.TAG_NAMES[k]}">`); });
   }
-  const gdI = card.gd && card.g !== 'voy' ? `<span class="czgd" title="−1 par offrande sur votre ${esc(E.ALTAR[card.g])}">−<img src="img/${card.g}.svg" alt="${esc(E.GUILD_NAMES[card.g])}"></span>` : '';
+  const gdI = card.gd && card.g !== 'voy' ? `<span class="czgd" title="−2 par offrande sur votre ${esc(E.ALTAR[card.g])}">−2<img src="img/${card.g}.svg" alt="${esc(E.GUILD_NAMES[card.g])}"></span>` : '';
   const costZone = `<div class="cz">${costHTML(card, o.cost)}${reqI.length ? `<span class="czreq" title="Prérequis">${reqI.join('')}</span>` : ''}${gdI}</div>`;
   const giveZone = `<div class="gz">${card.pv ? pvIcon(card.pv, 'big') : ''}</div>`, tagZone = `<div class="hdtags">${tagsHTML(card.t)}</div>`;
   return `<div data-tip="${card.id}" class="card ${o.sel ? 'sel' : ''} ${o.click ? 'click' : ''} ${o.locked ? 'locked' : ''} ${o.can ? (o.can.ok ? 'can' : 'cant') : ''} ${fr ? 'f-' + fr : ''}" ${o.attrs || ''}>
@@ -1655,7 +1655,7 @@ function cardPlain(card) {
   L.push(`<div><b>Coût</b> ${E.cardValue(card)} (valeur des âmes dépensées)${fr ? ` · ${esc(fr.label)} : ${esc(fr.txt)}` : ''}</div>`);
   const tags = Object.entries(card.t || {}).filter(([, v]) => v).map(([k, v]) => `${v > 1 ? v + ' × ' : ''}${E.TAG_NAMES[k]}`);
   L.push(`<div><b>Apporte</b> ${tags.length ? tags.join(', ') : 'aucun tag'}${card.pv ? `, ${card.pv} PV` : ''}</div>`);
-  const lab = { req: 'Prérequis', sx: 'Sacrifice', gd: 'Autel −1', imm: 'Immédiat', act: 'Activation', perm: 'Permanent', end: 'Fin de partie' };
+  const lab = { req: 'Prérequis', sx: 'Sacrifice', gd: 'Autel −2', imm: 'Immédiat', act: 'Activation', perm: 'Permanent', end: 'Fin de partie' };
   for (const k of Object.keys(lab)) if (tx[k]) L.push(`<div><b>${lab[k]}</b> ${esc(tx[k])}</div>`);
   return L.join('');
 }
@@ -1950,7 +1950,7 @@ function rulesHTML() {
   <p>Le coût est le chiffre en haut à gauche de la carte. S’il y a du Karma dessous, dépensez-le aussi. Consacrez-y des âmes dont la somme des niveaux atteint ce chiffre ; une âme de niveau 0 n’apporte rien, et l’on ne peut pas ajouter d’âme inutile. <strong>Les âmes consacrées meurent et renaissent au niveau 0</strong> : on perd leur sagesse, pas les âmes elles-mêmes. Exception : les œuvres marquées <strong>Sacrifice</strong> (œuvres de sage) libèrent ces âmes : elles retournent dans votre réserve. Les réductions d’autel et certaines œuvres réduisent le coût.</p>
   ${F.card}
   <h3>Conditions sur les cartes</h3>
-  <p><strong>Réduction d’autel</strong> (quelques œuvres) : 1 de moins par offrande sur l’autel indiqué, sans limite. <strong>Prérequis</strong> (toutes les œuvres de niveau 2 : ce sont les œuvres complexes) : avoir déjà ces tags dans son mandala ; le Joker ne compte pas. <strong>Prérequis Sanctuaire</strong> (les œuvres les plus fortes) : avoir au moins 1 âme sur un Sanctuaire. Une œuvre qui exige un âge (jeunesse, maturité, sagesse) n’a jamais de réduction d’autel : l’âge impose déjà le niveau des âmes à consacrer.</p>
+  <p><strong>Réduction d’autel</strong> (quelques œuvres) : 2 de moins par offrande sur l’autel indiqué, sans limite. <strong>Prérequis</strong> (toutes les œuvres de niveau 2 : ce sont les œuvres complexes) : avoir déjà ces tags dans son mandala ; le Joker ne compte pas. <strong>Prérequis Sanctuaire</strong> (les œuvres les plus fortes) : avoir au moins 1 âme sur un Sanctuaire. Une œuvre qui exige un âge (jeunesse, maturité, sagesse) n’a jamais de réduction d’autel : l’âge impose déjà le niveau des âmes à consacrer.</p>
   <p><strong>Les quatre tags</strong> ont chacun leur style :</p>
   <ul class="rtags"><li><strong>Prospérité</strong> : fait grandir la lignée (de nouvelles âmes).</li>
   <li><strong>Dévotion</strong> : conduit à l’Éveil (âmes très avancées, âmes posées sur les Sanctuaires).</li>
