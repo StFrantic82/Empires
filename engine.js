@@ -615,7 +615,7 @@ function retireNeed(p, G) {
 //   Marchands : 1 ouvrier de niveau k − 1 (0, 1, 2, 3, 4, puis 5)   Artisans : k niveaux à répartir   Érudits : k Savoir
 // Une colonne complète (une carte de chaque guilde) fait tourner la roue.
 // Au-delà d'un certain rang, l'effet d'un autel ne grandit plus
-let RANK_CAP = { mar: 99, art: 99, eru: 99 };
+let RANK_CAP = { mar: 6, art: 5, eru: 5 }; // effet maximal : toque de niveau 5, 5 niveaux à répartir, 5 épices
 const rankOf = (g, k) => Math.min(k, RANK_CAP[g] || 99);
 function matrixOps(g, k, raw) {
   if (!raw) k = rankOf(g, k);

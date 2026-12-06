@@ -748,6 +748,7 @@ aside .city .cell{min-height:84px}
 .wcard .wc-v i{font-size:15px}.wcard .wc-pl{gap:2px}.wcard .wc-places{padding:3px 4px 4px}
 @keyframes evpulse{0%,100%{opacity:.25;stroke-width:2}50%{opacity:1;stroke-width:4}}.ev-pulse{animation:evpulse 1.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.ev-pulse{animation:none;opacity:.8}}
 .chip.evhot{background:#ffe7a3;border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.35)}.chip.evhot b{color:#6b4a00}
+.po-max{margin-left:1mm;font-size:9px;font-weight:800;color:#6d3b8e;text-transform:uppercase;letter-spacing:.05em;align-self:center}
 </style>
 </head>
 <body>
@@ -1846,7 +1847,7 @@ function pnpHTML() {
   });
   const squares = out.join('');
   // offrandes : autant d'exemplaires que dans la pioche ; toutes ont le même dos : une seule page de dos
-  const offer = g => `<div class="pnp-card pnp-off"><div class="po-in"><img src="img/${g}.svg" alt=""><div class="po-n">${esc((window.offerName || (x => E.GUILD_NAMES[x]))(g))}</div>${g === 'voy' ? `<div class="po-r">${['mar', 'art', 'eru'].map(x => `<span><img src="img/${x}.svg" alt="" style="width:7mm;height:7mm"> −1</span>`).join('')}</div>` : `<div class="po-r">${[1, 2, 3, 4, 5, 6].map(k => `<span>${blessIco(g, k, 18)}</span>`).join('')}</div>`}</div></div>`;
+  const offer = g => `<div class="pnp-card pnp-off"><div class="po-in"><img src="img/${g}.svg" alt=""><div class="po-n">${esc((window.offerName || (x => E.GUILD_NAMES[x]))(g))}</div>${g === 'voy' ? `<div class="po-r">${['mar', 'art', 'eru'].map(x => `<span><img src="img/${x}.svg" alt="" style="width:7mm;height:7mm"> −1</span>`).join('')}</div>` : `<div class="po-r">${(g === 'mar' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5]).map((k, i, a) => `<span>${blessIco(g, k, 18)}${i === a.length - 1 && g === 'mar' ? '<b class="po-max">max</b>' : ''}</span>`).join('')}${g === 'mar' ? '' : '<span class="po-max">max</span>'}</div>`}</div></div>`;
   const offers = E.GCARDS.map(c => offer(c.g));
   const offs = chunk(offers, 16).map((g, i, all) => sheet(`Offrandes (${i + 1}/${all.length})`, `<div class="pnp-grid pnp-ogrid">${g.join('')}</div>`));
   const offsBack = sheet(`Offrandes : dos, à imprimer ${offs.length} fois (verso de chaque page d’offrandes)`, `<div class="pnp-grid pnp-ogrid">${Array(16).fill(`<div class="pnp-card pnp-off">${cardBackHTML('off')}</div>`).join('')}</div>`, 'pnp-backs');
@@ -1955,9 +1956,9 @@ function rulesHTML() {
   <h3>Les trois autels</h3>
   <p>Votre plateau porte trois autels. Plus un autel est honoré, plus sa bénédiction est forte : l’offrande que vous déposez donne l’effet de son rang.</p>
   <div class="scroll"><table><thead><tr><th>Offrande n°</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">6 et plus</th></tr></thead><tbody>
-  <tr><td><img class="ti" src="img/mar.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel de la Vie</strong> : une âme s’incarne au niveau…</td><td class="n">0</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td></tr>
-  <tr><td><img class="ti" src="img/art.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel de l’Enseignement</strong> : niveaux à répartir entre vos âmes</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">6, 7…</td></tr>
-  <tr><td><img class="ti" src="img/eru.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel du Karma</strong> : Karma gagné</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">6, 7…</td></tr></tbody></table></div>
+  <tr><td><img class="ti" src="img/mar.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel de la Vie</strong> : une âme s’incarne au niveau…</td><td class="n">0</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5 (max)</td></tr>
+  <tr><td><img class="ti" src="img/art.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel de l’Enseignement</strong> : niveaux à répartir entre vos âmes</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">5 (max)</td></tr>
+  <tr><td><img class="ti" src="img/eru.svg" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px"><strong>Autel du Karma</strong> : Karma gagné</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">5 (max)</td></tr></tbody></table></div>
   <p><strong>L’équilibre.</strong> Dès qu’une colonne contient une offrande sur chaque autel (votre 1re offrande sur chacun, puis votre 2e, etc.), <strong>votre roue tourne</strong>. Honorer un seul autel renforce ses bénédictions ; honorer les trois fait tourner la roue.</p>
   <p><strong>Moine errant (joker).</strong> Il dépose son offrande sur l’autel de votre choix, mais sa bénédiction vaut un cran de moins que la case (Vie : une âme d’un niveau de moins ; Enseignement et Karma : 1 de moins). Il compte normalement pour l’équilibre des colonnes.</p>
   <p><strong>Karma.</strong> Il se cumule et sert à trois choses. <strong>Certaines œuvres demandent du Karma</strong> en plus des âmes : le chiffre sous leur coût. <strong>Au début de votre tour</strong>, avant de déposer votre offrande, vous pouvez dépenser <strong>1 Karma</strong> pour renouveler les offrandes visibles : on les glisse sous la pioche et l’on en révèle autant d’autres (une fois par tour). Enfin, vous pouvez dépenser <strong>2 Karma</strong> pour ignorer un élément de prérequis d’une œuvre : un tag manquant, l’âme sur un Sanctuaire qui manque, ou l’âge exigé. Le Karma ne vaut aucun point, sauf effet de carte.</p>
