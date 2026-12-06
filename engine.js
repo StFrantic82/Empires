@@ -30,7 +30,7 @@ const CARDS = [
   { id: 'a1', lvl: 1, sx: true, g: 'art', name: 'Bénir les récoltes', t: { S: 1 }, v: 2, c: [1, 1], pv: 4, perm: { spendDisc: true }, d: D.A },
   { id: 'a5', lvl: 1, g: 'art', name: 'Ouvrir une échoppe', t: { P: 1 }, v: 2, k: 1, c: [1], pv: 2, imm: [{ op: 'gain', n: 1, lvl: { c: 'P', max: 5 } }], d: D.A },
   { id: 'a6', lvl: 1, g: 'mar', name: 'Accueillir les voyageurs', t: { P: 2 }, v: 2, k: 1, c: [1, 1], pv: 1, imm: [{ op: 'gain', n: { c: 'P' }, lvl: 1 }], d: D.B },
-  { id: 'a7', lvl: 1, g: 'eru', f: 'ag', name: 'Tenir le marché', t: { P: 1 }, v: 4, c: [2, 2], pv: 3, imm: [{ op: 'gain', n: 1, lvl: 3 }, { op: 'spend', k: 2, then: [{ op: 'progress', n: 1, by: 2 }] }], d: D.C },
+  { id: 'a7', lvl: 1, g: 'eru', f: 'ag', name: 'Tenir le marché', t: { P: 1 }, v: 4, c: [2, 2], pv: 3, imm: [{ op: 'progress', n: 1, by: 3 }], d: D.C },
   { id: 'a9', lvl: 1, g: 'art', name: 'Veiller au monastère', t: { M: 1 }, v: 2, k: 1, c: [1, 1], pv: 3, imm: [{ op: 'progress', n: 1, by: { c: 'M' } }], d: D.A },
   { id: 'a10', lvl: 1, g: 'mar', name: 'Gravir la montagne sacrée', t: { M: 1 }, v: 2, c: [1], pv: 3, imm: [{ op: 'gain', n: 1, lvl: { c: 'M', max: 5 } }, { op: 'spend', k: 1, then: [{ op: 'progress', n: 1, by: 1 }] }], d: D.B },
   { id: 'a11', sx: true, lvl: 1, f: 'ag', name: 'Ériger la porte du temple', t: { P: 1 }, v: 3, c: [1, 3], pv: 3, perm: { rankPlus: 1 }, d: D.C },
@@ -78,7 +78,7 @@ const CARDS = [
   { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 19, c: [2, 2, 3], pv: 0, end: { lines: 2 }, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
   { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 7, k: 1, c: [2, 3], pv: 0, end: { guild: 'mar', pts: 2 }, d: D.A },
-  { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, f: 'ag', name: 'Former les maîtres', t: { S: 1 }, v: 1, c: [2, 2], pv: 0, d: D.A, imm: [{ op: 'stash', n: 5 }], end: { stash: 2 } },
+  { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, name: 'Former les maîtres', t: { S: 1 }, v: 1, c: [2, 2], pv: 0, d: D.A, imm: [{ op: 'stash', n: 5 }], end: { stash: 2 } },
   { id: 'b31', lvl: 2, g: 'mar', f: 'or', sx: true, req: { wonder: 1 }, name: 'Convoquer le concile', t: { M: 1, S: 1 }, v: 10, k: 2, c: [3, 5], pv: 5, imm: [{ op: 'guildAny', times: 2 }], d: D.A },
   { id: 'b32', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Purifier les eaux', t: {}, v: 7, c: [2, 2], pv: 0, end: { guild: 'art', pts: 2 }, imm: [{ op: 'spend', k: 2, then: [{ op: 'gain', n: 1, lvl: 4 }] }], d: D.A },
   { id: 'b33', lvl: 2, g: 'mar', f: 'ag', req: { tags: { M: 1 } }, name: 'Honorer les sages', t: { M: 1 }, v: 5, c: [2, 3], pv: 0, end: { row: 'M', pts: 3 }, d: D.A },
@@ -93,7 +93,7 @@ const CARDS = [
   // Deux œuvres de niveau 1 ajoutées (36 au total, 3 planches de 12) : voisins Connaissance (comme a52 / a55) et une petite économie sans tag
   { id: 'a61', lvl: 1, g: 'art', name: 'Copier les sutras', t: { S: 1 }, v: 3, c: [1, 2], pv: 0, end: { adjTag: 'S', pts: 3 }, d: D.A },
   { id: 'a62', lvl: 1, sx: true, g: 'mar', name: 'Semer le riz', t: {}, v: 2, c: [1, 2], pv: 5, imm: [{ op: 'plan', n: 2 }], d: D.A },
-  { id: 'b51', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Ouvrir la grand-place', t: { C: 1 }, v: 4, c: [2, 4], pv: 0, end: { adjAny: 2 } },
+  { id: 'b51', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Ouvrir la grand-place', t: { C: 1 }, v: 2, k: 1, c: [2, 4], pv: 0, end: { adjAny: 2 } },
   { id: 'b56', lvl: 2, f: 'br', fn: 3, req: { tags: { P: 1 } }, name: 'Peupler les faubourgs', t: {}, v: 4, c: [2, 2, 2], pv: 0, end: { col3: 8 }, d: D.A },
   // Trois œuvres de niveau 2 ajoutées (30 au total) : une sans tag, deux Jokers
   { id: 'b61', lvl: 2, g: 'mar', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Restaurer le grand stupa', t: {}, v: 7, c: [3, 4], pv: 11, d: [{ op: 'gain', n: 4, lvl: 0 }] },
@@ -131,7 +131,7 @@ const WONDERS = [
   { id: 'M10', name: 'Lumbini', vals: [3, 2], by: 'sets' },
   // Les autels, le niveau 1, les effets de fin, les activations
   { id: 'M11', name: 'Varanasi', vals: [2, 1], multG: 'art' },
-  { id: 'M12', name: 'Tōdai-ji', vals: [3, 2], multG: 'eru' },
+  { id: 'M12', name: 'Tōdai-ji', vals: [2, 1], multG: 'eru' },
   { id: 'M13', name: 'Kinkaku-ji', vals: [1, 1], multG: 'mar' },
   { id: 'M14', name: 'Mont Kōya', vals: [2, 1], by: 'imm' },
   { id: 'M15', name: 'Shaolin', vals: [2, 1], by: 'endfx' },
