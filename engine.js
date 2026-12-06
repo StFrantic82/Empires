@@ -952,8 +952,8 @@ function scoreOf(G, pi) {
 }
 function finish(G) {
   G.over = true;
-  G.final = G.players.map((p, i) => Object.assign({ i, name: p.name, wheel: wheelCount(p) }, scoreOf(G, i)));
-  const best = G.final.slice().sort((a, b) => b.total - a.total || b.wheel - a.wheel)[0];
+  G.final = G.players.map((p, i) => Object.assign({ i, name: p.name, wheel: wheelCount(p), lvls: p.wheel.reduce((a, n, l) => a + n * l, 0) }, scoreOf(G, i)));
+  const best = G.final.slice().sort((a, b) => b.total - a.total || b.lvls - a.lvls)[0];
   G.winner = best.i;
   log(G, `Fin de partie : ${best.name} l’emporte avec ${best.total} PV.`);
 }
