@@ -698,7 +698,7 @@ aside .city .cell{min-height:84px}
 .wc-fx .ti{width:15px;height:15px;vertical-align:-3px}.wc-fx .pv.sm{width:22px!important;height:22px!important;font-size:8.5px!important;padding-top:2px!important;vertical-align:-7px}
 .wc-mult{display:flex;flex-direction:column;align-items:center;gap:1px}.wc-mi{font-weight:700;font-size:11px}.wc-mi .ti,.wc-mi img,.wc-mi svg{width:30px!important;height:30px!important;vertical-align:-9px}.wc-mi{font-size:12.5px}
 .wc-places{flex:none;display:grid;grid-template-columns:repeat(2,1fr);gap:2px;padding:4px 6px 5px;background:linear-gradient(0deg,#f3ecfa,#faf6fd);border-top:1px solid #d9c9ea}
-.wc-pl{display:flex;align-items:center;justify-content:center;gap:3px}
+.wc-pl{display:flex;align-items:center;justify-content:center;gap:3px}.wc-slot.wc-multi{width:auto!important;min-width:7mm;border-radius:4mm;padding:0 2px;display:flex;align-items:center;justify-content:center;gap:1px}.wc-slot.wc-multi b{font-size:13px;color:#6d3b8e}.wc-slot.wc-multi svg{width:3.6mm!important;height:4mm!important}
 .wc-pl .wc-slot{width:7mm;height:7mm}.wc-v{display:inline-flex;align-items:center;gap:1px;font-weight:800;color:#4a2a6a}.wc-v i{font-style:normal;font-size:12px}
 .wc-v .pv.sm{width:24px!important;height:24px!important;font-size:9.5px!important;padding-top:2.3px!important}
 .wonders .wc-fx{font-size:11px}.wonders .wc-v .pv.sm{width:28px!important;height:28px!important;font-size:11px!important;padding-top:2.6px!important}
@@ -938,8 +938,12 @@ function cardHTML(card, o = {}) {
   // le prérequis n'est pas répété dans le texte : ses icônes sont à côté du coût
   // déclencheur (« Quand… », « Si… ») sur la première ligne, l'effet sur la suivante
   const iz = t => { const s = iconize(t); const k = s.indexOf(' : '); return /^(Quand|Si|Chaque fois|À chaque)/.test(t) && k > 0 ? `<span class="trg">${s.slice(0, k)}\u00a0:</span> ${s.slice(k + 3).replace(/^(\S+) /, '$1\u00a0')}` : s.replace(/ : /g, '\u00a0: '); };
-  if (tx.gd) fx.push(`<div><b class="k-gd">Autel −2</b>${iz(tx.gd)}</div>`);
-  if (tx.imm) fx.push(`<div><b class="k-imm">Immédiat</b>${iz(tx.imm)}</div>`);
+  // la réduction de poste n'est pas répétée en texte : l'icône « −2 » à côté du coût suffit
+  if (tx.imm) { // une dépense facultative qui suit un autre effet passe sur sa propre ligne, sans coupure
+    let ih = iz(tx.imm); const k = tx.imm.lastIndexOf('. ');
+    if (card.imm && card.imm.length > 1 && card.imm[card.imm.length - 1].op === 'spend' && k > 0) ih = `${iz(tx.imm.slice(0, k + 1))}<br><span style="white-space:nowrap">${iz(tx.imm.slice(k + 2))}</span>`;
+    fx.push(`<div><b class="k-imm">Immédiat</b>${ih}</div>`);
+  }
   if (tx.act) fx.push(`<div><b class="k-act">Activation</b>${iz(tx.act)}</div>`);
   if (tx.perm) fx.push(`<div><b class="k-perm">Permanent</b>${iz(tx.perm)}</div>`);
   if (tx.end) fx.push(`<div><b class="k-end">Fin</b>${iz(tx.end)}</div>`);
@@ -1631,12 +1635,15 @@ function wonderCardHTML(W, slots) {
   // effet au milieu, comme sur les œuvres
   const special = { spicy: () => `${esc('Œuvres avec un coût en')} ${karmaIco('', 20)}`, sx: () => window.LANG === 'en' ? `<span class="wc-sx">Sacrifice</span> ${esc('Œuvres')}` : `${esc('Œuvres')} <span class="wc-sx">Sacrifice</span>`,
     sets: () => ['mar', 'art', 'eru'].map(g => `<img class="ti" src="img/${g}.svg" alt="${esc(E.ALTAR[g])}" title="${esc(E.ALTAR[g])}">`).join(' <span class="wc-plus">+</span> '),
+    sets4: () => ['P', 'M', 'S', 'C'].map(tagImg).join(''),
     endfx: () => `<b class="k-end wc-lab">Fin</b>`, perm: () => `<b class="k-perm wc-lab">Permanent</b>`, imm: () => `<b class="k-imm wc-lab">Immédiat</b>` }[W.by]
     || (W.multG ? () => `<img class="ti" src="img/${W.multG}.svg" alt="${esc(E.ALTAR[W.multG])}" title="${esc(E.ALTAR[W.multG])}">` : null);
   const fx = bonus ? `<div><b class="k-imm">Immédiat</b>${iconize(rest.replace(/^\+\s*/, '').replace(/^./, c => c.toUpperCase()))}</div>`
     : mult ? `<div class="wc-mult"><span class="wc-mi">${special ? special() : iconize(multTxt.replace(/^./, c => c.toUpperCase()))}</span></div>` : '';
   // score en bas : 2 places de gauche à droite, chacune avec son lotus (× si multiplicateur)
-  const places = W.vals.map((v, i) => `<div class="wc-pl"><span class="wc-slot">${slots && slots[i] != null ? `<svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${seats[slots[i]].color}" stroke="#3a2e1f" stroke-width="1"/></svg>` : ''}</span><span class="wc-v">${mult ? '<i>×</i>' : ''}${pvIcon(v, 'sm')}</span></div>`).join('');
+  const flame = s => `<svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${seats[s].color}" stroke="#3a2e1f" stroke-width="1"/></svg>`;
+  const places = W.vals.map((v, i) => { const last = i === W.vals.length - 1, here = slots ? (last ? slots.slice(i) : slots[i] != null ? [slots[i]] : []) : [];
+    return `<div class="wc-pl"><span class="wc-slot${last ? ' wc-multi' : ''}">${here.length ? here.map(flame).join('') : last ? '<b>∞</b>' : ''}</span><span class="wc-v">${mult ? '<i>×</i>' : ''}${pvIcon(v, 'sm')}</span></div>`; }).join('');
   return `<div class="wcard"><div class="wc-h"><img src="img/sanctuaire.svg" alt=""><span>${esc(W.name)}</span></div>
     <svg class="wc-art" viewBox="0 0 186 74" preserveAspectRatio="xMidYMid slice">${window.WSCENES && WSCENES[W.id] ? WSCENES[W.id]() : ''}</svg>
     ${fx ? `<div class="wc-fx">${fx}</div>` : ''}
@@ -1887,7 +1894,7 @@ function rulesFigs() {
     ages: ruleFig(`<div class="rrow">${['br', 'ag', 'or'].map(k => `<b class="zone age" style="background:${AGES[k].bg};font-size:14px;padding:4px 10px"><img src="img/${AGES[k].img}" alt="" style="width:18px;height:18px">${AGES[k].label}</b>`).join('')}</div>`),
     wheel: ruleFig(`<div class="rrow"><div style="width:220px">${wheelSVG(mid, WOOD, {})}</div><div style="display:flex;align-items:center;gap:8px;font-size:15px"><img src="img/eveil.svg" alt="" style="width:34px"> → <img src="img/sanctuaire.svg" alt="" style="width:30px"></div></div>`, 'Quand la roue tourne, chaque âme gagne un niveau. Celle qui dépasse le niveau 5 atteint l’Éveil et rejoint aussitôt un Sanctuaire, comme marqueur.'),
     mandala: ruleFig(`<div class="rmand">${[0, 1, 0, 1, 1, 1, 0, 1, 0].map((v, i) => v ? `<div class="on">${art(E.CARDS[(i * 7) % E.CARDS.length], 38)}</div>` : '<div></div>').join('')}</div>`, 'Le mandala : chaque nouvelle œuvre touche une œuvre déjà accomplie.'),
-    wonder: ruleFig(`<div class="rfig-wonder" style="width:260px;margin:auto">${wonderPreviewHTML(W)}</div>`, 'Un Sanctuaire : deux places, la première vaut le plus. Une seule âme par joueur.'),
+    wonder: ruleFig(`<div class="rfig-wonder" style="width:260px;margin:auto">${wonderPreviewHTML(W)}</div>`, 'Un Sanctuaire : la 1re âme marque la 1re valeur, toutes les suivantes la 2e. Une seule âme par joueur.'),
   };
 }
 // Ajoute l'icône devant chaque élément du jeu cité dans les règles (une fois par paragraphe), hors figures et tableaux
@@ -1983,7 +1990,7 @@ function rulesHTML() {
   <p>Le Joker compte comme le type manquant pour « 1 tag de chaque type », et comme un type de plus pour « tags différents ».</p>
   ${F.wheel}
   <h3>Sanctuaires et fin de partie</h3>
-  <p>Chaque Sanctuaire a 2 places, la première vaut le plus ; leurs points sont comptés <strong>en fin de partie</strong>, avec vos tags à ce moment-là : on ne marque aucun PV pendant la partie, tout se calcule à la fin sur le carnet de score. <strong>Une seule âme par joueur et par Sanctuaire</strong> : si tous les Sanctuaires libres portent déjà une de vos âmes, l’âme éveillée retourne dans votre réserve. La fin est déclenchée quand <strong>un mandala compte 9 œuvres</strong>, ou quand il y a <strong>2 âmes par joueur</strong> sur les Sanctuaires (4 à 2 joueurs, 6 à 3, 8 à 4). Elle l’est aussi si les offrandes ou la pioche de niveau 1 sont épuisées. On termine alors le tour de table. Égalité : le plus d’âmes sur la roue.</p>
+  <p>Chaque Sanctuaire a une première place, qui vaut le plus, puis une seconde place sans limite où toutes les âmes suivantes marquent la seconde valeur ; leurs points sont comptés <strong>en fin de partie</strong>, avec vos tags à ce moment-là : on ne marque aucun PV pendant la partie, tout se calcule à la fin sur le carnet de score. <strong>Une seule âme par joueur et par Sanctuaire</strong> : si tous les Sanctuaires libres portent déjà une de vos âmes, l’âme éveillée retourne dans votre réserve. La fin est déclenchée quand <strong>un mandala compte 9 œuvres</strong>, ou quand il y a <strong>2 âmes par joueur</strong> sur les Sanctuaires (4 à 2 joueurs, 6 à 3, 8 à 4). Elle l’est aussi si les offrandes ou la pioche de niveau 1 sont épuisées. On termine alors le tour de table. Égalité : le plus d’âmes sur la roue.</p>
   ${F.wonder}
 <div class="devnote">
   <h3>Équilibrage</h3>

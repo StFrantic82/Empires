@@ -39,7 +39,7 @@ const CARDS = [
   { id: 'a15', sx: true, lvl: 1, g: 'eru', gd: true, name: 'Bain rituel au fleuve', t: { C: 1 }, v: 9, c: [1, 1], pv: 0, imm: [{ op: 'turn', n: 1 }], end: { col: 'C', pts: 2 }, d: D.C },
   { id: 'a16', lvl: 1, g: 'mar', name: 'Chanter les mantras', t: { C: 1 }, v: 2, c: [1], pv: 0, end: { col: 'S', pts: 2 }, d: D.E },
   { id: 'a20', lvl: 1, name: 'Jouer le grand drame', t: { C: 1 }, v: 3, c: [1, 2], pv: 0, end: { allTypes: 6 }, d: D.A },
-  { id: 'a25', lvl: 1, g: 'art', name: 'Remplir le grenier', t: {}, v: 1, c: [1, 1], pv: 0, imm: [{ op: 'stash', n: 3 }], end: { stash: 3 }, d: D.D },
+  { id: 'a25', lvl: 1, g: 'art', name: 'Remplir le grenier', t: {}, v: 1, c: [1, 1], pv: 0, imm: [{ op: 'stash', n: 2 }], end: { stash: 4 }, d: D.D },
   // Niveau 1 — nouveaux bâtiments
   { id: 'a27', lvl: 1, g: 'mar', name: 'Partager le riz', t: { P: 1 }, v: 3, c: [1, 2], pv: 4, perm: { on: 'discard', g: 'art', ops: [{ op: 'gain', n: 1, lvl: 0 }] }, d: D.A },
   { id: 'a28', lvl: 1, g: 'eru', name: 'Presser l’huile des lampes', t: { P: 1 }, v: 3, c: [2, 2], pv: 4, imm: [{ op: 'progress', n: 2, by: 1 }], d: D.A },
@@ -75,7 +75,7 @@ const CARDS = [
   { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 6, k: 3, c: [3, 4], pv: 7, d: [{ op: 'vp', n: 3 }] },
   { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: {}, v: 4, c: [1, 2, 3], pv: 9, d: [{ op: 'turn', n: 2 }] },
   { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, k: 4, c: [1, 1, 2], pv: 4, imm: [{ op: 'gain', n: 1, lvl: 5 }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
-  { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { J: 1 }, v: 13, c: [2, 2, 3], pv: 0, end: { lines: 2 }, d: [{ op: 'vp', n: 2 }] },
+  { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 17, c: [2, 2, 3], pv: 0, end: { lines: 2 }, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
   { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 5, k: 1, c: [2, 3], pv: 0, end: { guild: 'mar', pts: 2 }, d: D.A },
   { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, f: 'ag', name: 'Former les maîtres', t: { S: 1 }, v: 2, c: [2, 2], pv: 0, d: D.A, imm: [{ op: 'stash', n: 5 }], end: { stash: 2 } },
@@ -86,9 +86,9 @@ const CARDS = [
   { id: 'b44', lvl: 2, g: 'eru', f: 'or', sx: true, req: { wonder: 1 }, name: 'Bâtir la porte des éveillés', t: { M: 1 }, v: 8, k: 3, c: [3, 5], pv: 0, end: { markers: 3 }, d: D.A },
   { id: 'b45', lvl: 2, g: 'mar', req: { tags: { S: 1 } }, f: 'ag', name: 'Consulter l’oracle', t: { S: 1 }, v: 7, c: [3, 3], pv: 3, imm: [{ op: 'choice', options: [[{ op: 'turn', n: 1 }], [{ op: 'progress', n: 2, by: 2 }]] }], d: D.A },
   // Bâtiments de placement et de guilde
-  { id: 'a51', lvl: 1, name: 'Animer la place', t: { C: 1 }, v: 4, c: [1, 2], pv: 0, imm: [{ op: 'spend', k: 2, then: [{ op: 'retrigger', times: 1 }] }], end: { adjAny: 2 } },
+  { id: 'a51', lvl: 1, name: 'Animer la place', t: { C: 1 }, v: 6, c: [1, 2], pv: 0, imm: [{ op: 'spend', k: 1, then: [{ op: 'retrigger', times: 1 }] }], end: { adjAny: 2 } },
   { id: 'a52', lvl: 1, name: 'Gin Tonic', t: { C: 1 }, v: 3, k: 2, c: [1, 1], pv: 0, end: { adjTag: 'C', pts: 3 } },
-  { id: 'a53', lvl: 1, name: 'Planter une borne', t: { S: 1 }, v: 3, c: [1], pv: 0, end: { col3: 5 }, imm: [{ op: 'spend', k: 1, then: [{ op: 'progress', n: 1, by: 1 }] }] },
+  { id: 'a53', lvl: 1, name: 'Planter une borne', t: { S: 1 }, v: 2, c: [1], pv: 0, end: { col3: 6 } },
   { id: 'a55', lvl: 1, g: 'mar', gd: true, name: 'Sonner le tambour', t: { M: 1 }, v: 7, c: [1, 2], pv: 0, end: { adjTag: 'M', pts: 3 } },
   // Deux œuvres de niveau 1 ajoutées (36 au total, 3 planches de 12) : voisins Connaissance (comme a52 / a55) et une petite économie sans tag
   { id: 'a61', lvl: 1, g: 'art', name: 'Copier les sutras', t: { S: 1 }, v: 3, c: [1, 2], pv: 0, end: { adjTag: 'S', pts: 3 }, d: D.A },
@@ -126,7 +126,7 @@ const WONDERS = [
   // La forme de la ville, la variété, les vétérans, les guildes
   { id: 'M6', name: 'Borobudur', vals: [2, 1], by: 'lines' },
   { id: 'M7', name: 'Potala', vals: [2, 1], by: 'lvl2' },
-  { id: 'M8', name: 'Mont Wutai', vals: [2, 1], by: 'diff' },
+  { id: 'M8', name: 'Mont Wutai', vals: [5, 3], by: 'sets4' },
   { id: 'M9', name: 'Bodh-Gaya', vals: [3, 2], by: 'sx' },
   { id: 'M10', name: 'Lumbini', vals: [3, 2], by: 'sets' },
   // Les autels, le niveau 1, les effets de fin, les activations
@@ -216,7 +216,7 @@ function newGame(names, opts = {}, seed) {
   if (o.guildFrom === 'row') for (const L of [1, 2]) for (let i = 0; i < (o.guildRow || 2); i++) if (G.decks[L].length) G.gmarket[L].push(G.decks[L].pop());
   G.wonders = shuffle(G, WONDERS.map(w => w.id)).slice(0, Math.min(WONDERS.length, n + (o.wondersPlus != null ? o.wondersPlus : 1))).map(id => ({ id, slots: [] }));
   // Joueurs + 1 Sanctuaires à 2 places. Fin : 2 âmes par joueur sur les Sanctuaires (4 à 2 joueurs, 6 à 3, 8 à 4)
-  G.wslots = o.wonderSlots || 2;
+  G.wslots = o.wonderSlots || 99; // 1re place, puis 2e place illimitée (une âme par joueur et par Sanctuaire)
   G.endAt = o.endWonders || Math.min((o.endPer || 2) * n + (o.endPlus != null ? o.endPlus : 0), G.wslots * G.wonders.length);
   G.start = G.cur = Math.floor(rnd(G) * n);
   // compensation selon l'ordre du tour (k = 0 pour le premier joueur)
@@ -669,11 +669,12 @@ function retriggerCells(G, pi) {
   // pas de boucle : on ne redéclenche ni un autre redéclenchement, ni l'Étude (qui active des cartes)
   return G.players[pi].grid.map((c, i) => { if (!c || !BY_ID[c.id].imm) return -1; const j = JSON.stringify(BY_ID[c.id].imm); return j.includes('retrigger') || j.includes('"line"') || j.includes('adjImm') || j.includes('extraBuild') ? -1 : i; }).filter(i => i >= 0);
 }
-const WONDER_BY = { lines: 'nb de lignes et colonnes complètes de votre mandala', lvl2: 'nb d’œuvres de niveau 2', diff: 'nb de tags différents', vets: 'nb d’âmes de niveau 5 sur votre roue', sets: 'nb de séries d’offrandes (une sur chaque autel)', spicy: 'nb d’œuvres avec un coût en Karma', sx: 'nb d’œuvres Sacrifice', imm: 'nb d’œuvres avec un effet immédiat', lvl1: 'nb d’œuvres de niveau 1', endfx: 'nb d’œuvres avec un effet de fin de partie', perm: 'nb d’œuvres avec un effet permanent' };
+const WONDER_BY = { sets4: 'nb de séries de 4 tags différents', lines: 'nb de lignes et colonnes complètes de votre mandala', lvl2: 'nb d’œuvres de niveau 2', diff: 'nb de tags différents', vets: 'nb d’âmes de niveau 5 sur votre roue', sets: 'nb de séries d’offrandes (une sur chaque autel)', spicy: 'nb d’œuvres avec un coût en Karma', sx: 'nb d’œuvres Sacrifice', imm: 'nb d’œuvres avec un effet immédiat', lvl1: 'nb d’œuvres de niveau 1', endfx: 'nb d’œuvres avec un effet de fin de partie', perm: 'nb d’œuvres avec un effet permanent' };
 function wonderCount(p, k) {
   if (k === 'lines') { let L = 0; for (let i = 0; i < 3; i++) { if ([0, 1, 2].every(j => p.grid[i * 3 + j])) L++; if ([0, 1, 2].every(j => p.grid[j * 3 + i])) L++; } return L; }
   if (k === 'lvl2') return p.grid.filter(c => c && BY_ID[c.id].lvl === 2).length;
   if (k === 'diff') return diffTags(p);
+  if (k === 'sets4') { const t = tagCounts(p), c = TAGS.map(x => t[x] || 0); for (let j = t.J || 0; j > 0; j--) c[c.indexOf(Math.min(...c))]++; return Math.min(...c); } // séries Entrée+Plat+Dessert+Boisson, un Joker comble un manque
   if (k === 'vets') return p.wheel[5];
   if (k === 'sets') return Math.min(...GUILDS.map(g => p.guilds[g].length));
   if (k === 'sx') return p.grid.filter(c => c && BY_ID[c.id].sx).length;
@@ -688,7 +689,7 @@ function wonderPoints(G, pi, wi, slotIndex) {
   const k = G.opts.wonderMul || 1; return k === 1 ? wonderPointsRaw(G, pi, wi, slotIndex) : Math.round(k * wonderPointsRaw(G, pi, wi, slotIndex));
 }
 function wonderPointsRaw(G, pi, wi, slotIndex) {
-  const W = W_BY_ID[G.wonders[wi].id]; const base = W.vals[slotIndex] || 0;
+  const W = W_BY_ID[G.wonders[wi].id]; const base = W.vals[Math.min(slotIndex, W.vals.length - 1)] || 0; // toutes les âmes après la 1re marquent la 2e valeur
   if (W.multG) return base * G.players[pi].guilds[W.multG].length;
   if (W.by) return base * wonderCount(G.players[pi], W.by);
   return W.mult ? base * tagCounts(G.players[pi])[W.mult] : base;
