@@ -156,7 +156,7 @@ const DEFAULT_OPTS = {
   market: 4,
   costMode: 'sum',               // 'sum' | 'levels'
   karmaDiscount: false,          // ancienne règle : 2 Karma = −1 au coût (abandonnée)
-  refresh: 1,                    // Karma pour renouveler les offrandes visibles en début de tour (0 = règle absente)
+  refresh: 0,                    // (abandonné : 4 renforts identiques sont renouvelés automatiquement) Karma pour renouveler les offrandes visibles en début de tour (0 = règle absente)
   guildRows: true,               // les cartes jouées en guilde restent devant le joueur
   guildDiscount: true,           // symbole d'autel : −2 par offrande sur cet autel, sans plafond
   prereqs: true,                 // prérequis de tags / de Merveille au niveau 2
@@ -212,7 +212,7 @@ function newGame(names, opts = {}, seed) {
   G.decks[2] = shuffle(G, Array.from({ length: o.copies2 || 1 }, () => L2).flat());
   for (const L of [1, 2]) for (let i = 0; i < o.market; i++) refill(G, L);
   G.gdeck = shuffle(G, GCARDS.map(c => c.id)); G.grow = [];
-  if (o.guildFrom === 'gdeck') for (let i = 0; i < 4; i++) G.grow.push(G.gdeck.pop());
+  if (o.guildFrom === 'gdeck') { for (let i = 0; i < 4; i++) G.grow.push(G.gdeck.pop()); sameRow(G); }
   G.gmarket = { 1: [], 2: [] };
   if (o.guildFrom === 'row') for (const L of [1, 2]) for (let i = 0; i < (o.guildRow || 2); i++) if (G.decks[L].length) G.gmarket[L].push(G.decks[L].pop());
   G.wonders = shuffle(G, WONDERS.map(w => w.id)).slice(0, Math.min(WONDERS.length, o.wondersFixed || (n + (o.wondersPlus != null ? o.wondersPlus : 1)))).map(id => ({ id, slots: [] }));
@@ -254,6 +254,14 @@ function hasAllTypes(p) {
 }
 function diffTags(p) { const t = tagCounts(p); return Math.min(5, TAGS.filter(k => t[k] > 0).length + (t.J > 0 ? 1 : 0)); }
 function wondersPresent(G, pi) { return G.wonders.filter(w => w.slots.includes(pi)).length; }
+// 4 offrandes visibles identiques : elles sont défaussées et on en révèle 4 nouvelles
+function sameRow(G) {
+  let guard = 0;
+  while (G.grow.length === 4 && G.grow.every(id => BY_ID[id].g === BY_ID[G.grow[0]].g) && G.gdeck.length >= 4 && guard++ < 10) {
+    (G.gdisc = G.gdisc || []).push(...G.grow.splice(0)); for (let i = 0; i < 4; i++) G.grow.push(G.gdeck.pop());
+    if (typeof log === 'function' && G.log) log(G, '4 offrandes identiques : elles sont défaussées et 4 nouvelles sont révélées.');
+  }
+}
 function placedOnWonders(G) { return G.wonders.reduce((s, w) => s + w.slots.length, 0); }
 function wheelCount(p) { return p.wheel.reduce((a, b) => a + b, 0); }
 function completeLines(p) { let L = 0; for (let i = 0; i < 3; i++) { if ([0, 1, 2].every(j => p.grid[i * 3 + j])) L++; if ([0, 1, 2].every(j => p.grid[j * 3 + i])) L++; } return L; }
@@ -772,7 +780,7 @@ function apply(G, a) {
       if (G.mainDone) throw new Error('Action principale déjà jouée');
       if (a.gi == null && !G.decks[a.L].length && G.disc[a.L].length) { G.decks[a.L] = shuffle(G, G.disc[a.L]); G.disc[a.L] = []; }
       let id;
-      if (a.gi != null) { id = G.grow[a.gi]; if (!id) throw new Error('Carte absente'); G.grow.splice(a.gi, 1); if (G.gdeck.length) G.grow.push(G.gdeck.pop()); }
+      if (a.gi != null) { id = G.grow[a.gi]; if (!id) throw new Error('Carte absente'); G.grow.splice(a.gi, 1); if (G.gdeck.length) G.grow.push(G.gdeck.pop()); sameRow(G); }
       else if (a.row) { id = G.gmarket[a.L][a.idx]; if (!id) throw new Error('Carte absente'); G.gmarket[a.L].splice(a.idx, 1); if (!G.decks[a.L].length && G.disc[a.L].length) { G.decks[a.L] = shuffle(G, G.disc[a.L]); G.disc[a.L] = []; } if (G.decks[a.L].length) G.gmarket[a.L].push(G.decks[a.L].pop()); }
       else if (a.idx != null) { id = G.market[a.L][a.idx]; if (!id) throw new Error('Carte absente'); G.market[a.L].splice(a.idx, 1); refill(G, a.L); }
       else id = G.decks[a.L].pop();
@@ -862,7 +870,7 @@ function resolve(G, v) {
   if (pd.type === 'choice') { const opt = pd.options[v]; if (!opt) throw new Error('Option invalide'); G.pending = null; push(G, opt); }
   else if (pd.type === 'takeGuild') {
     const id = G.grow[v]; if (!id) throw new Error('Carte absente');
-    G.pending = null; G.grow.splice(v, 1); if (G.gdeck.length) G.grow.push(G.gdeck.pop());
+    G.pending = null; G.grow.splice(v, 1); if (G.gdeck.length) G.grow.push(G.gdeck.pop()); sameRow(G);
     const card = BY_ID[id], extra = [];
     for (const c of p.grid) if (c) { const pm = BY_ID[c.id].perm; if (pm && pm.on === 'discard' && (!pm.g || pm.g === card.g)) extra.push(...pm.ops); }
     log(G, `${p.name} dépose une offrande ${card.g === 'voy' ? '(moine errant)' : 'sur l’' + ALTAR[card.g]} grâce à une œuvre.`);
