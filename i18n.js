@@ -49,6 +49,8 @@
     if (k === '%') return curName(nm[0]);
     if (/[.!?…] /.test(x)) { const ps = x.split(/(?<=[.!?…]) /).map(trSegQ); if (ps.every(p => p != null)) return ps.join(' '); }
     if (Object.prototype.hasOwnProperty.call(DICT, k)) { let i = 0, j = 0; return DICT[k].replace(/#/g, () => ns[i++] ?? '#').replace(/%/g, () => { const n = nm[j++] ?? '%'; return curName(n); }); }
+    // « Nom : phrase » (étiquettes d'accessibilité des cartes)
+    const mc = x.match(/^(.+?) : (.+)$/); if (mc) { const a = trSegQ(mc[1]), b = trSegQ(mc[2]); if (a != null && b != null) return a + (LANG === 'fr' ? ' : ' : ': ') + b; }
     return null;
   }
   function trText(t) {
