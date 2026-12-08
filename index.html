@@ -749,6 +749,8 @@ aside .city .cell{min-height:84px}
 @keyframes evpulse{0%,100%{opacity:.25;stroke-width:2}50%{opacity:1;stroke-width:4}}.ev-pulse{animation:evpulse 1.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.ev-pulse{animation:none;opacity:.8}}
 .chip.evhot{background:#ffe7a3;border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.35)}.chip.evhot b{color:#6b4a00}
 .po-max{margin-left:1mm;font-size:9px;font-weight:800;color:#6d3b8e;text-transform:uppercase;letter-spacing:.05em;align-self:center}
+/* le menu du joueur reste visible quand on fait défiler le plateau (écrans larges) */
+@media (min-width: 900px) { .stickyMenu { position: sticky; top: 8px; z-index: 3; box-shadow: 0 6px 18px rgba(60,40,20,.12); } }
 </style>
 </head>
 <body>
@@ -793,7 +795,7 @@ let view = 'jouer';
 let db = null, user = null, me = null, canWrite = null, backend = null;
 let overrides = {};
 let G = null, mode = null; // mode: 'local' | 'online'
-window.__dbg = { get G() { return G; }, render: () => render() }; // accès pour les tests automatiques
+window.__dbg = { get G() { return G; }, render: () => render(), tutoGo: k => { tuto.i = k; tuto.last = -1; tutoSync(); } }; // accès pour les tests automatiques
 let seats = [];            // [{bot, uid, label}]
 let undo = [];
 let sel = null;            // {L, idx} carte du marché sélectionnée
@@ -1253,7 +1255,7 @@ function gameHTML() {
       </section>
     </div>
     <aside style="display:grid;gap:14px">
-      <section class="panel"><h2>${G.over ? `Mandala de ${esc(seatName(pi))}` : 'Votre mandala'}</h2><div class="city">${p.grid.map((c, i) => cellHTML(p, c, i, my)).join('')}</div><p class="note" style="margin-bottom:0">1ʳᵉ œuvre dans la colonne de gauche, puis chaque œuvre touche une œuvre par un côté.</p></section>
+      <section class="panel stickyMenu"><h2>${G.over ? `Mandala de ${esc(seatName(pi))}` : 'Votre mandala'}</h2><div class="city">${p.grid.map((c, i) => cellHTML(p, c, i, my)).join('')}</div><p class="note" style="margin-bottom:0">1ʳᵉ œuvre dans la colonne de gauche, puis chaque œuvre touche une œuvre par un côté.</p></section>
       <section class="panel"><h2>Joueurs</h2><div class="opp">${opps}</div></section>
       <section class="panel"><h2>Journal</h2><div class="log">${G.log.slice().reverse().map(l => `<div>${esc(l)}</div>`).join('')}</div></section>
     </aside>
@@ -1404,7 +1406,7 @@ const TUTO = [
   { t: 'La roue du Samsara', s: '#tWheel', p: 'Vos âmes {ame} sont sur la roue, de 0 à 5. Leur niveau, c’est leur sagesse et leur valeur : une âme de niveau 3 apporte 3. La roue a trois âges : jeunes âmes {jeune} (1-2), âmes mûres {mure} (3-4) et âme ancienne {ancienne} (5).' },
   { t: 'Un tour en deux temps', s: '#tPanel', p: '<strong>1.</strong> Déposez une offrande. <strong>2.</strong> Accomplissez une œuvre, <strong>ou</strong> tournez la roue {tourne} d’un cran : toutes vos âmes vivent une vie de plus et gagnent un niveau.' },
   { t: 'Les offrandes', s: '#tGuilds', p: 'Chaque offrande va sur l’un de vos trois autels {vie}{ens}{eru}. Elle n’a pas de texte : sa bénédiction dépend de votre matrice des autels. Chaque carte indique ce qu’elle vous rapporterait maintenant.' },
-  { t: 'Les trois autels', s: '.matrix', p: '{vie} <strong>Vie</strong> : une âme s’incarne {ame}. {ens} <strong>Enseignement</strong> : des niveaux pour une âme {up}. {eru} <strong>Karma</strong> : du Karma {karma}. Plus un autel est honoré, plus l’offrande suivante est puissante, jusqu’au 5e rang (effet maximal). Quand une colonne contient une offrande sur chaque autel, l’équilibre fait tourner la roue {tourne}.' },
+  { t: 'Les trois autels', s: '.matrix', p: '{vie} <strong>Vie</strong> : une âme s’incarne {ameq}.<br>{ens} <strong>Enseignement</strong> : des niveaux pour une âme {upq}.<br>{eru} <strong>Karma</strong> : du Karma {karmaq}.<br>Plus un autel est honoré, plus l’offrande suivante est puissante, jusqu’au 5e rang (effet maximal). Quand une colonne contient une offrande sur chaque autel, l’équilibre fait tourner la roue {tourne}.' },
   { t: 'À vous : déposez une offrande', s: '#tGuilds', act: true, p: 'Cliquez sur une des offrandes. Pour commencer, la Vie ou l’Enseignement sont de bons choix.', until: () => meTurn() && G.mainDone },
   { t: 'Les œuvres', s: '#tMarket1', p: 'Le chiffre dans la flamme {cout}, en haut à gauche d’une carte, est son coût : additionnez les niveaux des âmes que vous y consacrez. Une fois l’œuvre accomplie, ces âmes meurent et renaissent au niveau 0. Les cartes encadrées en vert sont réalisables.' },
   { t: 'À vous : accomplissez une œuvre', s: '#tMarket1', act: true, p: 'Cliquez sur une carte encadrée en vert, puis sur une case de votre mandala. Si rien n’est réalisable, cliquez sur « Tournez votre roue » dans le panneau d’action.', until: () => meTurn() && G.mainDone && !canBuildNow() },
@@ -1421,6 +1423,7 @@ let tuto = { on: false, i: 0, last: -1 };
 // Pictogrammes glissés dans les bulles du tutoriel, pour que le joueur s'y familiarise
 function tutoIcons(s) {
   const I = {
+    ameq: soulIco('?', 18), upq: upIco('?', 14), karmaq: karmaIco('?', 18), // icônes grises « ? » : la valeur dépend du rang du poste
     ame: soulIco(2, 18), cout: soulIco(3, 18), up: upIco(1, 14), karma: karmaIco(1, 18), tourne: TURNICO.replace('width="22" height="22"', 'width="18" height="18"'), pv: pvIcon(2, 'sm'),
     vie: '<img class="ti" src="img/mar.svg" alt="">', ens: '<img class="ti" src="img/art.svg" alt="">', eru: '<img class="ti" src="img/eru.svg" alt="">',
     eveil: '<img class="ti" src="img/eveil.svg" alt="">', sanct: '<img class="ti" src="img/sanctuaire.svg" alt="">',
