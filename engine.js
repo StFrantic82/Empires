@@ -275,8 +275,8 @@ function num(G, pi, v) {
     const cell = G._lastCell, a = { P: 0, M: 0, S: 0, C: 0, J: 0 };
     if (cell != null) { const r = rowOf(cell), c = colOf(cell), nb = [[r, c]].concat([0, 1, 2].filter(k => k !== c).map(k => [r, k]), [0, 1, 2].filter(k => k !== r).map(k => [k, c])); // la recette posée compte aussi
       for (const [y, z] of nb) if (y >= 0 && y < 3 && z >= 0 && z < 3 && p.grid[y * 3 + z]) { const tt = BY_ID[p.grid[y * 3 + z].id].t; for (const k in tt) a[k] += tt[k]; } }
-    x = v.c === 'adjDiff' ? TAGS.filter(k => a[k] > 0).length + (a.J > 0 ? 1 : 0) : Math.max(...TAGS.map(k => a[k])) + a.J;
-    x = Math.min(5, x);
+    // tags différents : un Joker compte pour un type manquant, 4 types au maximum ; tag le plus présent : les Jokers s'y ajoutent (5 au maximum)
+    x = v.c === 'adjDiff' ? Math.min(4, TAGS.filter(k => a[k] > 0).length + a.J) : Math.min(5, Math.max(...TAGS.map(k => a[k])) + a.J);
   }
   else if (v.c === 'maxT') x = Math.min(5, Math.max(...TAGS.map(k => t[k] || 0)) + (t.J || 0)); // tag le plus présent (les Jokers s'y ajoutent)
   else if (v.c === 'PM') x = t.P + t.M;
