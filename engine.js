@@ -996,7 +996,7 @@ function pendingOptions(G) {
 }
 
 /* ---------- Bot ---------- */
-const BOT_W = { a0: 1.0, a1: 0.6, b0: 0.9, b1: 0.7, wk: 1.4, wl: 0.45, wp: 0.9, wr: 2.6, wperm: 1.5, wt: 0, wb: 0, gp: 1, et: 0, sf: 1, lt: 9, en: 0 };
+const BOT_W = { a0: 1.0, a1: 0.6, b0: 0.9, b1: 0.7, wk: 1.4, wl: 0.6, wp: 0.9, wr: 2.6, wperm: 1.5, wt: 0, wb: 0, gp: 1, et: 0, sf: 1, lt: 9, en: 0 };
 function evalPlayer(G, pi, forcePhase) {
   const p = G.players[pi], W = p.bw ? Object.assign({}, BOT_W, p.bw) : BOT_W;
   const nb = p.grid.filter(Boolean).length;
