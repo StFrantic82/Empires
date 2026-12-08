@@ -271,9 +271,9 @@ function num(G, pi, v) {
   const p = G.players[pi], t = tagCounts(p); let x = 0;
   if (v.c === 'diff') x = diffTags(p);
   else if (v.c === 'wondW') x = wondersPresent(G, pi);
-  else if (v.c === 'adjDiff' || v.c === 'adjSame') { // tags des recettes adjacentes (ligne et colonne) à celle qu'on vient de poser
+  else if (v.c === 'adjDiff' || v.c === 'adjSame') { // tags des autres recettes de la ligne et de la colonne de celle qu'on vient de poser
     const cell = G._lastCell, a = { P: 0, M: 0, S: 0, C: 0, J: 0 };
-    if (cell != null) { const r = rowOf(cell), c = colOf(cell), nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]; if (hasPerm(p, 'diag')) nb.push([r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]);
+    if (cell != null) { const r = rowOf(cell), c = colOf(cell), nb = [0, 1, 2].filter(k => k !== c).map(k => [r, k]).concat([0, 1, 2].filter(k => k !== r).map(k => [k, c]));
       for (const [y, z] of nb) if (y >= 0 && y < 3 && z >= 0 && z < 3 && p.grid[y * 3 + z]) { const tt = BY_ID[p.grid[y * 3 + z].id].t; for (const k in tt) a[k] += tt[k]; } }
     x = v.c === 'adjDiff' ? TAGS.filter(k => a[k] > 0).length + (a.J > 0 ? 1 : 0) : Math.max(...TAGS.map(k => a[k])) + a.J;
     x = Math.min(5, x);
@@ -1257,7 +1257,7 @@ function botTurn(G, noise = 0.6, level) {
 /* ---------- Texte des effets ---------- */
 function nTxt(v) {
   if (typeof v === 'number') return String(v);
-  const lbl = { P: 'nb de Prospérité', M: 'nb de Dévotion', S: 'nb de Connaissance', C: 'nb de Arts', diff: 'nb de tags différents dans votre mandala', maxT: 'nb de votre tag le plus présent', adjDiff: 'nb de tags différents sur les œuvres adjacentes', adjSame: 'nb du tag le plus présent sur les œuvres adjacentes', wondW: 'nb de Sanctuaires où vous êtes', PM: 'nb de Prospérité + Dévotion' }[v.c];
+  const lbl = { P: 'nb de Prospérité', M: 'nb de Dévotion', S: 'nb de Connaissance', C: 'nb de Arts', diff: 'nb de tags différents dans votre mandala', maxT: 'nb de votre tag le plus présent', adjDiff: 'nb de tags différents dans sa ligne et sa colonne', adjSame: 'nb du tag le plus présent dans sa ligne et sa colonne', wondW: 'nb de Sanctuaires où vous êtes', PM: 'nb de Prospérité + Dévotion' }[v.c];
   return 'X' + ` — X = ${lbl}`;
 }
 function opTxt(o) {
