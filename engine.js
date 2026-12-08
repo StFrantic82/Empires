@@ -321,7 +321,7 @@ const KARMA_PER_DISCOUNT = 2; // le Karma se dépense toujours par 2 : −1 au c
 const BYPASS_COST = 2; // Karma par élément de prérequis ignoré (un tag manquant, l'âme sur un Sanctuaire qui manque, l'âge exigé)
 // Nombre d'éléments de prérequis qui manquent (chacun peut être ignoré pour BYPASS_COST Karma)
 // Coût d'un élément de prérequis ignoré (1 au lieu de 2 pour une œuvre de niveau 2 avec la carte adéquate)
-function bypUnit(G, pi, card) { return card.lvl === 2 && hasPerm(G.players[pi], 'bypass1') ? 1 : BYPASS_COST; }
+function bypUnit(G, pi, card) { return hasPerm(G.players[pi], 'bypass1') ? BYPASS_COST - 1 : BYPASS_COST; }
 function reqMissing(G, pi, card) {
   if (!card.req || G.opts.prereqs === false) return 0;
   const p = G.players[pi]; let m = 0;
@@ -341,7 +341,7 @@ function bypassInfo(G, pi, card, cell, pay) {
   const okAge = !card.f || payOk(p.wheel, effectiveCost(G, pi, card, cell), pay, frameMin(G, card));
   p.plans += cost;
   const ageIg = !okAge;
-  if (ageIg) cost += BYPASS_COST;
+  if (ageIg) cost += bypUnit(G, pi, card);
   return { cost, miss, ageIg };
 }
 // Meilleur paiement avec contournement, du moins cher au plus cher en Karma
@@ -349,7 +349,7 @@ function bypassPlan(G, pi, card, cell, mode) {
   const p = G.players[pi], miss = reqMissing(G, pi, card);
   if (!legalCells(G, pi, card, true).includes(cell)) return null;
   for (const ageIg of card.f ? [false, true] : [false]) {
-    const cost = miss * bypUnit(G, pi, card) + (ageIg ? BYPASS_COST : 0);
+    const cost = miss * bypUnit(G, pi, card) + (ageIg ? bypUnit(G, pi, card) : 0);
     if (!cost || (p.plans || 0) - (card.k || 0) < cost) continue; // autant d'éléments ignorés que voulu, 2 Karma chacun (en plus du Karma exigé par la carte)
     p.plans -= cost;
     const pay = autoPay(p.wheel, effectiveCost(G, pi, card, cell, false, ageIg), mode || 'exact', ageIg ? 0 : frameMin(G, card));
@@ -1304,7 +1304,7 @@ function cardText(c) {
     else if (pm.dblImm) out.perm = 'Les effets immédiats de vos œuvres se déclenchent 2 fois.';
     else if (pm.capPlus) out.perm = `Vous pouvez avoir jusqu’à ${9 + pm.capPlus} âmes au lieu de 9.`;
     else if (pm.diag) out.perm = 'Pour vos effets de fin de partie, les œuvres en diagonale comptent aussi comme adjacentes.';
-    else if (pm.bypass1) out.perm = 'Ignorer le prérequis d’une œuvre de niveau 2 vous coûte 1 Karma de moins.';
+    else if (pm.bypass1) out.perm = 'Ignorer le prérequis d’une œuvre vous coûte 1 Karma de moins.';
     else if (pm.noSx) out.perm = 'Ignorez l’effet Sacrifice de vos œuvres.';
     else if (pm.rankPlus) out.perm = `L’effet de vos offrandes est toujours augmenté de ${pm.rankPlus}.`;
     else if (pm.spendDisc) out.perm = 'Vous pouvez dépenser X Karma pour réduire de X le coût d’une œuvre.';
