@@ -1134,7 +1134,6 @@ function setupHTML() {
     <p class="credits">Un jeu de <b>Régis Crosnier &amp; Matthieu Verdier</b> · 2 à 4 joueurs · 30 min</p>
     <div class="home-box">
       <div class="langpick" role="radiogroup" aria-label="Langue">${[['fr', 'Fran&#231;ais'], ['en', 'English'], ['it', 'Italiano']].map(([l, n]) => `<button role="radio" data-lang="${l}" aria-checked="${(window.LANG || 'fr') === l}" class="${(window.LANG || 'fr') === l ? 'on' : ''}">${FLAGS[l]}${n}</button>`).join('')}</div>
-      <div class="skinpick${window.PUBLIC_SKINS && PUBLIC_SKINS.length === 1 ? ' solo' : ''}" role="radiogroup" aria-label="Version du jeu">${Object.values(window.SKINS || {}).filter(k => !window.PUBLIC_SKINS || PUBLIC_SKINS.includes(k.id)).map(k => `<button role="radio" aria-checked="${window.SKIN && SKIN.id === k.id}" class="${window.SKIN && SKIN.id === k.id ? 'on' : ''}" data-skin="${k.id}"><img src="img/${k.id === 'vies' ? './' : k.id + '/'}samsara.svg" alt=""><b>${rawTxt(k.title)}</b><span>${rawTxt(k.short + ' · ' + k.blurb)}</span></button>`).join('')}</div>
       <p class="small mute" style="margin:0 0 6px">Joueurs autour de cet écran</p>
       ${seatsHTML('l')}
       <div class="play-row"><button class="big" id="startLocal">Jouer en solo</button><button class="big alt" id="goRemote" aria-expanded="${remoteOpen}">${remoteOpen ? 'Masquer le jeu à distance' : 'Jouer à distance'}</button></div>
@@ -1165,6 +1164,13 @@ function startLocal() {
   seats = s.map(x => ({ bot: x.bot, color: SEATS[x.i].c, label: SEATS[x.i].n }));
   G = E.newGame(seats.map(x => x.label), readOpts('l'));
   mode = 'local'; undo = []; sel = null; render(); scheduleBot();
+}
+
+// Rejouer : même tablée et mêmes options en local ; sinon retour à l’accueil pour ouvrir une nouvelle table
+function replayGame() {
+  if (mode !== 'local' || !G || !seats.length) return leaveGame();
+  const opts = G.opts; G = E.newGame(seats.map(x => x.label), opts);
+  undo = []; sel = null; pickFor = null; render(); scheduleBot(); window.scrollTo(0, 0);
 }
 
 /* ---------- Plateau ---------- */
@@ -1350,7 +1356,7 @@ function pendingHTML() {
 }
 function finalHTML() {
   const rows = G.final.slice().sort((a, b) => b.total - a.total).map(f => `<tr><td><span class="dot" style="background:${seats[f.i].color}"></span> ${esc(seatName(f.i))}${f.i === G.winner ? ' — gagne' : ''}</td><td class="n">${f.bat}</td><td class="n">${f.fin}</td><td class="n">${f.wond}</td><td class="n">${pvIcon(f.total, 'lg')}</td></tr>`).join('');
-  return `<section class="panel prompt" style="margin-bottom:14px"><h2>Fin de partie (${esc(G.endReason)})</h2><div class="scroll"><table><tr><th>Joueur</th><th class="n">Œuvres</th><th class="n">Fin de partie</th><th class="n">Sanctuaires</th><th class="n">Total</th></tr>${rows}</table></div></section>`;
+  return `<section class="panel prompt" style="margin-bottom:14px"><h2>Fin de partie (${esc(G.endReason)})</h2><div class="scroll"><table><tr><th>Joueur</th><th class="n">Œuvres</th><th class="n">Fin de partie</th><th class="n">Sanctuaires</th><th class="n">Total</th></tr>${rows}</table></div><div class="row" style="margin-top:10px"><button class="pri big" id="replay">Rejouer</button></div></section>`;
 }
 
 /* ---------- Actions de jeu ---------- */
@@ -2051,6 +2057,7 @@ document.addEventListener('click', e => {
   if (ds.open) return openOnline(ds.open);
   if (ds.del) { db.doc('games/' + ds.del).delete().catch(err => toast(err.code)); return; }
   if (id === 'startOnline') return startOnline();
+  if (id === 'replay') { tutoStop(); return replayGame(); }
   if (id === 'quit') { const go = () => { tutoStop(); leaveGame(); }; return G && !G.over ? askLeave(go) : go(); }
   if (id === 'runSim') return runSim();
   if (id === 'resetSim') { keepSimForm(); simRes = null; saveSim(); return render(); }
