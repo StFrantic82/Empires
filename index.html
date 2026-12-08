@@ -1161,6 +1161,7 @@ function readSeats(pref) { const out = []; for (let i = 0; i < 4; i++) { const v
 // Texte protégé du filtre de vocabulaire des versions (entités HTML)
 function rawTxt(s) { return String(s).replace(/[aeiouâéÉÀ-ÿ]/g, c => '&#' + c.charCodeAt(0) + ';'); }
 function startLocal() {
+  endView = null;
   const s = readSeats('l'); if (s.length < 2) return toast('Il faut au moins 2 sièges.');
   seats = s.map(x => ({ bot: x.bot, color: SEATS[x.i].c, label: SEATS[x.i].n }));
   G = E.newGame(seats.map(x => x.label), readOpts('l'));
@@ -1169,6 +1170,7 @@ function startLocal() {
 
 // Rejouer : même tablée et mêmes options en local ; sinon retour à l’accueil pour ouvrir une nouvelle table
 function replayGame() {
+  endView = null;
   if (mode !== 'local' || !G || !seats.length) return leaveGame();
   const opts = G.opts; G = E.newGame(seats.map(x => x.label), opts);
   undo = []; sel = null; pickFor = null; render(); scheduleBot(); window.scrollTo(0, 0);
@@ -1188,8 +1190,15 @@ function seatName(i) {
   if (mode === 'online' && s.uid) return `${s.label} — ${names[s.uid] || 'joueur'}`;
   return s.label || G.players[i].name;
 }
+// Fin de partie : tableau affiché en grand (par défaut celui du joueur humain, au choix dans le récap)
+let endView = null;
+function endPi() {
+  if (endView != null && G.players[endView]) return endView;
+  const mine = seats.findIndex(s => s && !s.bot && (mode !== 'online' || s.uid === me));
+  return mine >= 0 ? mine : (G.winner != null ? G.winner : G.cur);
+}
 function gameHTML() {
-  const p = G.players[G.cur], my = isMyTurn(), pi = G.cur;
+  const pi = G.over ? endPi() : G.cur, p = G.players[pi], my = isMyTurn();
   const wonders = G.wonders.map(w => wonderCardHTML(E.W_BY_ID[w.id], w.slots)).join('');
   const market = [1, 2].map(L => {
     const back = '';
@@ -1224,7 +1233,7 @@ function gameHTML() {
     <div style="display:grid;gap:14px">
       <section class="panel mk-panel ${G.pending && my ? 'prompt' : ''}">
         <div class="mk-turn">
-          <div class="turnbar"><h2 style="margin:0"><span class="dot" style="background:${seats[pi].color}"></span> Au tour de ${esc(seatName(pi))}</h2>
+          <div class="turnbar"><h2 style="margin:0"><span class="dot" style="background:${seats[pi].color}"></span> ${G.over ? 'Tableau de' : 'Au tour de'} ${esc(seatName(pi))}</h2>
             <div class="stats"><span class="chip pvi">${pvIcon(sc.total, 'sm')}</span>${G.opts.soulCap ? `<span class="chip" title="Âmes encore dans votre réserve (${G.opts.soulCap} à votre couleur)">Réserve ${E.soulsLeft(G, pi)}/${G.opts.soulCap}</span>` : ''}${G.opts.supply === 'cycle' ? `<span class="chip">Âmes ${E.wheelCount(p) + p.grid.filter(c => c && c.occ).length}</span>` : `<span class="chip">Réserve ${p.reserve}</span><span class="chip">Bloqués ${p.locked}</span>`}<span class="chip ico" id="tKarma" title="Karma en stock. Il se dépense par 2 : 2 Karma = 1 de moins sur le coût d’une œuvre (automatique), ou 2 Karma = ignorer un élément de prérequis (un seul par œuvre).">${karmaIco(p.plans || 0, 22)}</span></div>${my || mode === 'local' ? `<button class="pri endturn" id="endTurn" ${my && !G.pending && G.mainDone && !(G.opts.guildChoice && G.mainDone && G.lastMain === 'guild' && !G.bonusBuilt) ? '' : 'disabled'}>Fin du tour</button>` : ''}</div>
           <div id="tPanel">${panel}</div>
         </div>
@@ -1241,7 +1250,7 @@ function gameHTML() {
       </section>
     </div>
     <aside style="display:grid;gap:14px">
-      <section class="panel"><h2>Votre mandala</h2><div class="city">${p.grid.map((c, i) => cellHTML(p, c, i, my)).join('')}</div><p class="note" style="margin-bottom:0">1ʳᵉ œuvre dans la colonne de gauche, puis chaque œuvre touche une œuvre par un côté.</p></section>
+      <section class="panel"><h2>${G.over ? `Mandala de ${esc(seatName(pi))}` : 'Votre mandala'}</h2><div class="city">${p.grid.map((c, i) => cellHTML(p, c, i, my)).join('')}</div><p class="note" style="margin-bottom:0">1ʳᵉ œuvre dans la colonne de gauche, puis chaque œuvre touche une œuvre par un côté.</p></section>
       <section class="panel"><h2>Joueurs</h2><div class="opp">${opps}</div></section>
       <section class="panel"><h2>Journal</h2><div class="log">${G.log.slice().reverse().map(l => `<div>${esc(l)}</div>`).join('')}</div></section>
     </aside>
@@ -1356,7 +1365,7 @@ function pendingHTML() {
   return '';
 }
 function finalHTML() {
-  const rows = G.final.slice().sort((a, b) => b.total - a.total).map(f => `<tr><td><span class="dot" style="background:${seats[f.i].color}"></span> ${esc(seatName(f.i))}${f.i === G.winner ? ' — gagne' : ''}</td><td class="n">${f.bat}</td><td class="n">${f.fin}</td><td class="n">${f.wond}</td><td class="n">${pvIcon(f.total, 'lg')}</td></tr>`).join('');
+  const rows = G.final.slice().sort((a, b) => b.total - a.total).map(f => `<tr><td><span class="dot" style="background:${seats[f.i].color}"></span> ${esc(seatName(f.i))}${f.i === G.winner ? ' — gagne' : ''} <button class="small${f.i === endPi() ? ' pri' : ''}" data-endview="${f.i}" aria-pressed="${f.i === endPi()}">Voir son tableau</button></td><td class="n">${f.bat}</td><td class="n">${f.fin}</td><td class="n">${f.wond}</td><td class="n">${pvIcon(f.total, 'lg')}</td></tr>`).join('');
   return `<section class="panel prompt" style="margin-bottom:14px"><h2>Fin de partie (${esc(G.endReason)})</h2><div class="scroll"><table><tr><th>Joueur</th><th class="n">Œuvres</th><th class="n">Fin de partie</th><th class="n">Sanctuaires</th><th class="n">Total</th></tr>${rows}</table></div><div class="row" style="margin-top:10px"><button class="pri big" id="replay">Rejouer</button></div></section>`;
 }
 
@@ -1520,7 +1529,7 @@ async function startOnline() {
   online.rev = 1;
   try { await db.doc('games/' + online.id).update({ state: JSON.stringify(G), rev: 1, status: 'playing' }); } catch (e) { toast('Lancement impossible : ' + (e.code || e.message)); }
 }
-function leaveGame() { if (online.unsub) online.unsub(); online = { id: null, unsub: null, rev: 0, doc: null, writing: Promise.resolve() }; G = null; mode = null; sel = null; pickFor = null; undo = []; clearTimeout(botTimer); render(); }
+function leaveGame() { endView = null; if (online.unsub) online.unsub(); online = { id: null, unsub: null, rev: 0, doc: null, writing: Promise.resolve() }; G = null; mode = null; sel = null; pickFor = null; undo = []; clearTimeout(botTimer); render(); }
 async function resolveNames(ids) {
   if (!user) return;
   ids = ids || seats.map(s => s.uid).filter(Boolean);
@@ -2058,6 +2067,7 @@ document.addEventListener('click', e => {
   if (ds.open) return openOnline(ds.open);
   if (ds.del) { db.doc('games/' + ds.del).delete().catch(err => toast(err.code)); return; }
   if (id === 'startOnline') return startOnline();
+  if (ds.endview != null) { endView = +ds.endview; render(); const tb = document.querySelector('.turnbar'); if (tb) tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (id === 'replay') { tutoStop(); return replayGame(); }
   if (id === 'quit') { const go = () => { tutoStop(); leaveGame(); }; return G && !G.over ? askLeave(go) : go(); }
   if (id === 'runSim') return runSim();
