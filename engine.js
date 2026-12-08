@@ -75,7 +75,7 @@ const CARDS = [
   { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 6, k: 3, c: [3, 4], pv: 7, d: [{ op: 'vp', n: 3 }] },
   { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: {}, v: 4, c: [1, 2, 3], pv: 11, d: [{ op: 'turn', n: 2 }] },
   { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, k: 4, c: [1, 1, 2], pv: 4, imm: [{ op: 'gain', n: 1, lvl: 5 }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
-  { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 21, c: [2, 2, 3], pv: 0, end: { lines: 2 }, d: [{ op: 'vp', n: 2 }] },
+  { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 10, c: [2, 2, 3], pv: 0, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
   { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 8, k: 1, c: [2, 3], pv: 0, end: { guild: 'mar', pts: 2 }, d: D.A },
   { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, name: 'Former les maîtres', t: { S: 1 }, v: 1, c: [2, 2], pv: 0, d: D.A, imm: [{ op: 'stash', n: 5 }], end: { stash: 2 } },
@@ -96,7 +96,7 @@ const CARDS = [
   { id: 'b51', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Ouvrir la grand-place', t: { C: 1 }, v: 2, c: [2, 4], pv: 2, end: { adjAny: 2 } },
   { id: 'b56', lvl: 2, f: 'br', fn: 3, req: { tags: { P: 1 } }, name: 'Peupler les faubourgs', t: {}, v: 4, c: [2, 2, 2], pv: 0, end: { col3: 8 }, d: D.A },
   // Trois œuvres de niveau 2 ajoutées (30 au total) : une sans tag, deux Jokers
-  { id: 'b61', lvl: 2, g: 'mar', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Restaurer le grand stupa', t: {}, v: 7, c: [3, 4], pv: 12, d: [{ op: 'gain', n: 4, lvl: 0 }] },
+  { id: 'b61', lvl: 2, g: 'mar', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Restaurer le grand stupa', t: {}, v: 7, c: [3, 4], pv: 0, end: { lines: 2 }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
   { id: 'b62', lvl: 2, g: 'art', req: { tags: { P: 1 } }, f: 'ag', name: 'Accueillir le pèlerin', t: { J: 1 }, v: 3, c: [2, 2], pv: 4, imm: [{ op: 'choice', options: [[{ op: 'gain', n: 1, lvl: 3 }], [{ op: 'plan', n: 3 }]] }], d: [{ op: 'vp', n: 2 }] },
   { id: 'b63', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Rassembler les aumônes', t: { J: 1 }, v: 11, c: [2, 3], pv: 0, imm: [{ op: 'extraBuild' }], end: { guildEach: 2 }, d: [{ op: 'turn', n: 2 }] },
 ];
