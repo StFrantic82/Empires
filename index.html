@@ -798,6 +798,7 @@ let seats = [];            // [{bot, uid, label}]
 let undo = [];
 let sel = null;            // {L, idx} carte du marché sélectionnée
 let payMode = 'exact';
+let manPay = []; // âmes choisies à la main sur la roue pour payer l'œuvre sélectionnée (vide = paiement automatique)
 let online = { id: null, unsub: null, rev: 0, doc: null, writing: Promise.resolve() };
 let lobby = [], names = {};
 let botTimer = null;
@@ -998,6 +999,8 @@ function wheelSVG(p, color, opts = {}) {
     const n = p.wheel[i], slots = [[52, -16], [52, 16], [86, -18], [86, 0], [86, 18], [52, 0]];
     for (let k = 0; k < Math.min(n, 6); k++) {
       const [mx, my] = pt(slots[k][0], c + slots[k][1]);
+      const ch = opts.chosen && k < opts.chosen.filter(x => x === i).length;
+      if (ch) o.push(`<circle cx="${f(mx)}" cy="${f(my)}" r="13" fill="#f6d365" stroke="#b8860b" stroke-width="2" pointer-events="none"/>`);
       o.push(`<g transform="translate(${f(mx - 10)} ${f(my - 11)})" pointer-events="none"><path d="${FLAME}" fill="${color}" stroke="${ink}" stroke-width="1.3"/><path d="${(window.SKIN && SKIN.soulHi) || 'M10.3 10.5c1.8 1.9 3 3.2 3 5.1 0 1.9-1.4 3.2-3.2 3.2S6.9 17.5 6.9 15.6c0-1.6 1.3-3 3.4-5.1z'}" fill="#fff3c4" opacity=".85"/></g>`);
     }
     if (n > 6) { const [bx, by] = pt(104, c); o.push(`<g pointer-events="none"><circle cx="${f(bx)}" cy="${f(by)}" r="10" fill="${ink}"/><text x="${f(bx)}" y="${f(by + 4)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fbf7ee">×${n}</text></g>`); }
@@ -1241,7 +1244,7 @@ function gameHTML() {
           ${guildRow}
         </div>
         <aside class="mk-right" aria-label="Votre roue et vos autels">
-          <div class="mk-wh"><div id="tWheel" class="${canSpin ? 'canspin' : ''}">${wheelSVG(p, WOOD, { pick: my && pickingLevel(), spin: canSpin, evColor: seats[pi].color })}</div>
+          <div class="mk-wh"><div id="tWheel" class="${canSpin ? 'canspin' : ''}">${wheelSVG(p, WOOD, { pick: my && pickingLevel(), spin: canSpin, evColor: seats[pi].color, chosen: my && sel ? manPay : null })}</div>
           ${canSpin ? '<div class="spinhint">Cliquez le moyeu pour tourner la roue d’un cran</div>' : ''}</div><div class="mk-side">
           
           ${matrixHTML(p)}
@@ -1304,6 +1307,10 @@ function buildInfo(L, idx) {
 // Comment payer cette carte à cet emplacement : paiement normal, ou en dépensant 2 Karma par élément de prérequis ignoré
 function buildPlan(s, cell) {
   const card = E.BY_ID[G.market[s.L][s.idx]], p = G.players[G.cur];
+  if (manPay.length && s === sel) { // paiement choisi sur la roue : on le vérifie en le jouant sur une copie
+    for (const bypass of [false, true]) { try { E.apply(E.clone(G), { type: 'build', L: s.L, idx: s.idx, cell, pay: manPay.slice(), bypass }); const bi = bypass ? E.bypassInfo(G, G.cur, card, cell, manPay) : null; return bi ? { pay: manPay.slice(), bypass, cost: bi.cost, miss: bi.miss, ageIg: bi.ageIg } : { pay: manPay.slice() }; } catch (e) { /* essai suivant */ } }
+    return null;
+  }
   if (E.legalCells(G, G.cur, card).includes(cell) && (p.plans || 0) >= (card.k || 0)) {
     const pay = E.autoPay(p.wheel, E.effectiveCost(G, G.cur, card, cell), payMode, E.frameMin(G, card));
     if (pay) return { pay };
@@ -1318,7 +1325,7 @@ function affordable(s, cell) {
   return !!buildPlan(s, cell);
 }
 let pickFor = null; // {kind:'activate', cell} | {kind:'token'}
-function pickingLevel() { return !!pickFor || (G.pending && G.pending.type === 'progress'); }
+function pickingLevel() { return !!pickFor || (G.pending && G.pending.type === 'progress') || (!!sel && !G.pending && canBuildNow()); }
 function actionPanel(my) {
   if (G.over) return '';
   const s = seats[G.cur];
@@ -1338,7 +1345,8 @@ function actionPanel(my) {
       const cells = E.legalCells(G, G.cur, card).filter(i => affordable(sel, i));
       const v = E.effectiveCost(G, G.cur, card, null);
       parts.push(`<div class="row"><strong>${esc(card.name)}</strong> — coût ${Array.isArray(v) ? v.join(', ') : v}
-        ${cells.length ? '<span>: cliquez une case dorée de votre mandala.</span>' : '<span class="hot">: vous ne pouvez pas la réaliser.</span>'}
+        ${cells.length ? '<span>: cliquez une case dorée de votre mandala.</span>' : manPay.length ? '<span class="hot">: ces âmes ne paient cette œuvre sur aucune case.</span>' : '<span class="hot">: vous ne pouvez pas la réaliser.</span>'}
+        <span class="note">${manPay.length ? `Âmes choisies : <b>${manPay.slice().sort((a, b) => b - a).join(' + ')} = ${manPay.reduce((a, b) => a + b, 0)}</b>` : 'Cliquez les secteurs de votre roue pour choisir les âmes à dépenser (sinon, paiement automatique).'}</span>${manPay.length ? ' <button id="clearPay">Vider</button>' : ''}
         <label class="f" style="flex-direction:row">Payer avec <select id="payMode"><option value="exact" ${payMode === 'exact' ? 'selected' : ''}>le moins de gaspillage</option><option value="old" ${payMode === 'old' ? 'selected' : ''}>les âmes les plus anciennes</option></select></label>
         <button id="unsel">Annuler</button></div>`);
     } else parts.push(`<p style="margin:.3em 0"><strong>${second ? '2. Réalisez une œuvre' : 'Action principale : réalisez une œuvre'}</strong> (choisissez une carte du marché)${second ? (G.extraBuild ? ', <strong>ou</strong> <button id="spin">Ne pas réaliser d’autre œuvre</button>' : ', <strong>ou</strong> <button id="spin">Tournez votre roue d’un cran</button>') : ''}</p>`);
@@ -1376,7 +1384,7 @@ function act(a) {
   const g = E.clone(G);
   try { E.apply(g, a); } catch (e) { return toast(e.message); }
   if (a.type === 'end') undo = []; else undo.push(before);
-  G = g; sel = null; pickFor = null;
+  G = g; sel = null; pickFor = null; manPay = [];
   after();
 }
 function after() { render(); if (mode === 'online') pushOnline(); scheduleBot(); }
@@ -1510,7 +1518,7 @@ function openOnline(id) {
     if (!snap.exists) { toast('Partie supprimée.'); leaveGame(); return; }
     const d = snap.data(); online.doc = d;
     seats = d.seats.map(x => ({ bot: x.bot, uid: x.uid, color: SEATS[x.si].c, label: SEATS[x.si].n }));
-    if (d.state && d.rev > online.rev) { online.rev = d.rev; G = JSON.parse(d.state); undo = []; sel = null; pickFor = null; }
+    if (d.state && d.rev > online.rev) { online.rev = d.rev; G = JSON.parse(d.state); undo = []; sel = null; pickFor = null; manPay = []; }
     if (!d.state) { G = null; renderWaiting(d); return; }
     render(); scheduleBot();
   }, e => toast('Connexion perdue : ' + e.code));
@@ -2099,7 +2107,7 @@ document.addEventListener('click', e => {
   if (id === 'refresh') return act({ type: 'refresh' });
   if (id === 'pnpPrint') return window.print();
   if (id === 'homePnp') { location.hash = '#imprimer'; setTimeout(() => window.print(), 700); return; }
-  if (ds.mk && isMyTurn() && canBuildNow()) { const [L, idx] = ds.mk.split(':').map(Number); sel = sel && sel.L === L && sel.idx === idx ? null : { L, idx }; pickFor = null; return render(); }
+  if (ds.mk && isMyTurn() && canBuildNow()) { const [L, idx] = ds.mk.split(':').map(Number); sel = sel && sel.L === L && sel.idx === idx ? null : { L, idx }; pickFor = null; manPay = []; return render(); }
   if (ds.guild) return act({ type: 'guild', L: +ds.guild });
   if (ds.cell != null && sel) {
     const cell = +ds.cell, card = E.BY_ID[G.market[sel.L][sel.idx]];
@@ -2112,6 +2120,10 @@ document.addEventListener('click', e => {
   if (id === 'cancelPick') { pickFor = null; return render(); }
   const lvl = ds.pick != null ? +ds.pick : ds.lvl != null ? +ds.lvl : null;
   if (lvl != null) {
+    if (sel && !G.pending && !pickFor && canBuildNow()) { // choix des âmes qui paient l'œuvre
+      const p = G.players[G.cur], have = p.wheel[lvl] || 0, n = manPay.filter(x => x === lvl).length;
+      manPay = n < have ? manPay.concat([lvl]) : manPay.filter(x => x !== lvl); return render();
+    }
     if (G.pending && G.pending.type === 'progress') return act({ type: 'resolve', value: lvl });
     if (pickFor && pickFor.kind === 'activate') return act({ type: 'activate', cell: pickFor.cell, lvl });
     if (pickFor && pickFor.kind === 'token') return act({ type: 'token', lvl });
@@ -2119,8 +2131,9 @@ document.addEventListener('click', e => {
   if (ds.res != null) return act({ type: 'resolve', value: +ds.res });
   if (ds.ress != null) return act({ type: 'resolve', value: ds.ress });
   if (id === 'rest') return act({ type: 'rest' });
-  if (id === 'unsel') { sel = null; return render(); }
-  if (id === 'undo' && undo.length) { G = JSON.parse(undo.pop()); sel = null; pickFor = null; render(); if (mode === 'online') pushOnline(); return; }
+  if (id === 'unsel') { sel = null; manPay = []; return render(); }
+  if (id === 'clearPay') { manPay = []; return render(); }
+  if (id === 'undo' && undo.length) { G = JSON.parse(undo.pop()); sel = null; pickFor = null; manPay = []; render(); if (mode === 'online') pushOnline(); return; }
   if (id === 'endTurn') return act({ type: 'end' });
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[tabindex="0"]:not(button)')) { e.preventDefault(); e.target.click(); } });
