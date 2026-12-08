@@ -1199,7 +1199,7 @@ function endPi() {
 }
 function gameHTML() {
   const pi = G.over ? endPi() : G.cur, p = G.players[pi], my = isMyTurn();
-  const wonders = G.wonders.map(w => wonderCardHTML(E.W_BY_ID[w.id], w.slots)).join('');
+  const wonders = G.wonders.map((w, wi) => wonderCardHTML(E.W_BY_ID[w.id], w.slots, wonderTip(wi))).join('');
   const market = [1, 2].map(L => {
     const back = '';
     const cards = G.market[L].map((id, idx) => {
@@ -1644,7 +1644,20 @@ function simResultHTML(R) {
     </tbody></table></div></section>`;
 }
 // Aperçu d'une carte ou d'un Sanctuaire au survol (ou au focus clavier) d'une ligne
-function wonderCardHTML(W, slots) {
+// Survol d'un Sanctuaire : points que le joueur y marquerait (ou y marque déjà), avec son mandala actuel
+function viewerPi() {
+  if (G.over) return endPi();
+  if (mode === 'online') { const i = seats.findIndex(s => s && s.uid === me); return i >= 0 ? i : G.cur; }
+  if (seats[G.cur] && !seats[G.cur].bot) return G.cur;
+  const i = seats.findIndex(s => s && !s.bot); return i >= 0 ? i : G.cur;
+}
+function wonderTip(wi) {
+  const pi = viewerPi(), slots = G.wonders[wi].slots, at = slots.indexOf(pi);
+  if (at >= 0) return `Votre âme y est : ${E.wonderPoints(G, pi, wi, at)} PV en fin de partie (avec votre mandala actuel).`;
+  const pts = E.wonderPoints(G, pi, wi, slots.length);
+  return slots.length ? `Une âme qui vous arriverait ici marquerait ${pts} PV (place suivante, avec votre mandala actuel).` : `Une âme qui vous arriverait ici marquerait ${pts} PV (1re place, avec votre mandala actuel).`;
+}
+function wonderCardHTML(W, slots, tip) {
   const t = E.wonderText(W), m = t.match(/^\d+(?: \/ \d+)* PV\s*/), rest = m ? t.slice(m[0].length) : '';
   const mult = /^×/.test(rest), bonus = /^\+/.test(rest);
   const multTxt = rest.replace(/^×\s*/, '').replace(/^nb (de |d’)/, '');
@@ -1660,7 +1673,7 @@ function wonderCardHTML(W, slots) {
   const flame = s => `<svg viewBox="0 0 20 22"><path d="${FLAME}" fill="${seats[s].color}" stroke="#3a2e1f" stroke-width="1"/></svg>`;
   const places = W.vals.map((v, i) => { const last = i === W.vals.length - 1, here = slots ? (last ? slots.slice(i) : slots[i] != null ? [slots[i]] : []) : [];
     return `<div class="wc-pl"><span class="wc-slot${last ? ' wc-multi' : ''}">${here.length ? here.map(flame).join('') : last ? '<b>∞</b>' : ''}</span><span class="wc-v">${mult ? '<i>×</i>' : ''}${pvIcon(v, 'sm')}</span></div>`; }).join('');
-  return `<div class="wcard"><div class="wc-h"><img src="img/sanctuaire.svg" alt=""><span>${esc(W.name)}</span></div>
+  return `<div class="wcard"${tip ? ` title="${esc(tip)}"` : ''}><div class="wc-h"><img src="img/sanctuaire.svg" alt=""><span>${esc(W.name)}</span></div>
     <svg class="wc-art" viewBox="0 0 186 74" preserveAspectRatio="xMidYMid slice">${window.WSCENES && WSCENES[W.id] ? WSCENES[W.id]() : ''}</svg>
     ${fx ? `<div class="wc-fx">${fx}</div>` : ''}
     <div class="wc-places">${places}</div></div>`;
