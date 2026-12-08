@@ -88,7 +88,7 @@ const CARDS = [
   // Bâtiments de placement et de guilde
   { id: 'a51', lvl: 1, name: 'Animer la place', t: { C: 1 }, v: 7, k: 1, c: [1, 2], pv: 0, imm: [{ op: 'spend', k: 1, then: [{ op: 'retrigger', times: 1 }] }], end: { adjAny: 2 } },
   { id: 'a52', lvl: 1, name: 'Gin Tonic', t: { C: 1 }, v: 3, k: 2, c: [1, 1], pv: 0, end: { adjTag: 'C', pts: 3 } },
-  { id: 'a53', lvl: 1, name: 'Planter une borne', t: { S: 1 }, v: 2, c: [1], pv: 0, imm: [{ op: 'spend', k: 1, then: [{ op: 'vp', n: 2 }] }], end: { row: 'S', pts: 2 } },
+  { id: 'a53', lvl: 1, name: 'Planter une borne', t: { S: 1 }, v: 2, c: [1], pv: 0, imm: [{ op: 'spend', k: 1, then: [{ op: 'gain', n: 1, lvl: 2 }] }], end: { row: 'S', pts: 2 } },
   { id: 'a55', lvl: 1, g: 'mar', gd: true, name: 'Sonner le tambour', t: { M: 1 }, v: 7, c: [1, 2], pv: 0, end: { adjTag: 'M', pts: 3 } },
   // Deux œuvres de niveau 1 ajoutées (36 au total, 3 planches de 12) : voisins Connaissance (comme a52 / a55) et une petite économie sans tag
   { id: 'a61', lvl: 1, g: 'art', name: 'Copier les sutras', t: { S: 1 }, v: 3, c: [1, 2], pv: 0, end: { adjTag: 'S', pts: 3 }, d: D.A },
