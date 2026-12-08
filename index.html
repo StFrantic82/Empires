@@ -1352,7 +1352,7 @@ function pendingHTML() {
   if (pd.type === 'eject') return `<div><strong>Une âme dépasse la case 5 et atteint l’Éveil. Sur quel Sanctuaire ?</strong><div class="row" style="margin-top:6px">${pd.options.map(wi => { const W = E.W_BY_ID[G.wonders[wi].id]; return `<button data-res="${wi}">${esc(W.name)} (+${E.wonderPoints(G, G.cur, wi, G.wonders[wi].slots.length)} PV)</button>`; }).join('')}</div></div>`;
   if (pd.type === 'retrigger') return `<div class="row"><strong>Déclencher l’effet immédiat de quelle œuvre${pd.times > 1 ? ` (${pd.times} fois)` : ''} ?</strong>${pd.cells.map(i => `<button data-res="${i}">${esc(E.BY_ID[p.grid[i].id].name)}</button>`).join('')}<button data-res="-1">Passer</button></div>`;
   if (pd.type === 'progress') return `<div class="row"><strong>Faites progresser une âme de ${pd.by} niveau${pd.by > 1 ? 'x' : ''} (encore ${pd.left}) — cliquez un niveau sur la roue ou :</strong>
-    ${[0, 1, 2, 3, 4, 5].filter(l => p.wheel[l] > 0).map(l => `<button data-res="${l}">${l} → ${l + pd.by > 5 ? 'Sanctuaire' : l + pd.by}</button>`).join('')}<button data-res="-1">Terminer</button></div>`;
+    ${[0, 1, 2, 3, 4].filter(l => p.wheel[l] > 0).map(l => `<button data-res="${l}">${l} → ${Math.min(5, l + pd.by)}</button>`).join('')}<button data-res="-1">Terminer</button></div>`;
   return '';
 }
 function finalHTML() {
