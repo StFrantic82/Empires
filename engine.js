@@ -26,7 +26,7 @@ const IF_ALL = (ops) => [{ op: 'if', cond: 'allTypes', then: ops }];
 // t: tags, c: coût (niveau minimum de chaque ouvrier), imm/act: listes d'effets, perm, end, d: défausse
 const CARDS = [
   // Niveau 1
-  { id: 'a60', lvl: 1, name: 'Contempler le lotus', t: { M: 1 }, v: 3, c: [2, 2], pv: 4, imm: [{ op: 'gain', n: 1, lvl: { c: 'adjDiff', max: 5 } }] },
+  { id: 'a60', lvl: 1, name: 'Contempler le lotus', t: { M: 1 }, v: 3, c: [2, 2], pv: 3, imm: [{ op: 'gain', n: 1, lvl: { c: 'adjDiff', max: 5 } }] },
   { id: 'a1', lvl: 1, sx: true, g: 'art', name: 'Bénir les récoltes', t: { S: 1 }, v: 2, c: [1, 1], pv: 4, perm: { spendDisc: true }, d: D.A },
   { id: 'a5', lvl: 1, g: 'art', name: 'Ouvrir une échoppe', t: { P: 1 }, v: 2, k: 1, c: [1], pv: 2, imm: [{ op: 'gain', n: 1, lvl: { c: 'P', max: 5 } }], d: D.A },
   { id: 'a6', lvl: 1, g: 'mar', name: 'Accueillir les voyageurs', t: { P: 2 }, v: 8, c: [1, 1], pv: 0, end: { adjTag: 'P', pts: 3 }, d: D.B },
@@ -42,7 +42,7 @@ const CARDS = [
   { id: 'a25', lvl: 1, g: 'art', name: 'Remplir le grenier', t: {}, v: 1, c: [1, 1], pv: 0, imm: [{ op: 'stash', n: 2 }], end: { stash: 4 }, d: D.D },
   // Niveau 1 — nouveaux bâtiments
   { id: 'a27', lvl: 1, g: 'mar', name: 'Partager le riz', t: { P: 1 }, v: 3, c: [1, 2], pv: 3, perm: { on: 'discard', g: 'art', ops: [{ op: 'gain', n: 1, lvl: 0 }] }, d: D.A },
-  { id: 'a28', lvl: 1, g: 'eru', name: 'Presser l’huile des lampes', t: { P: 1 }, v: 3, c: [2, 2], pv: 5, imm: [{ op: 'progress', n: 1, by: { c: 'adjDiff' } }], d: D.A },
+  { id: 'a28', lvl: 1, g: 'eru', name: 'Presser l’huile des lampes', t: { P: 1 }, v: 3, c: [2, 2], pv: 4, imm: [{ op: 'progress', n: 1, by: { c: 'adjDiff' } }], d: D.A },
   { id: 'a29', lvl: 1, g: 'art', name: 'Planter un verger', t: { P: 1 }, v: 2, c: [1], pv: 0, end: { row: 'P', pts: 2 }, d: D.A },
   { id: 'a34', lvl: 1, g: 'art', name: 'Fondre la cloche', t: { S: 1 }, v: 3, c: [1, 2], pv: 4, imm: [{ op: 'plan', n: { c: 'S' } }], d: D.A },
   { id: 'a35', lvl: 1, g: 'eru', name: 'Tisser les robes', t: { M: 1 }, v: 2, c: [1, 2], pv: 4, perm: { noSx: true }, d: D.A },
@@ -74,7 +74,7 @@ const CARDS = [
   { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'br', fn: 4, name: 'Ériger le grand stupa', t: { M: 3 }, v: 8, k: 2, c: [3, 3], pv: 2, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 6, k: 3, c: [3, 4], pv: 7, d: [{ op: 'vp', n: 3 }] },
   { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: {}, v: 4, c: [1, 2, 3], pv: 11, d: [{ op: 'turn', n: 2 }] },
-  { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, k: 1, c: [1, 1, 2], pv: 5, imm: [{ op: 'progress', n: 2, by: { c: 'adjSame' } }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
+  { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, k: 2, c: [1, 1, 2], pv: 4, imm: [{ op: 'progress', n: 2, by: { c: 'adjSame' } }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
   { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 10, c: [2, 2, 3], pv: 0, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
   { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 8, k: 1, c: [2, 3], pv: 0, end: { guild: 'mar', pts: 2 }, d: D.A },
@@ -271,9 +271,9 @@ function num(G, pi, v) {
   const p = G.players[pi], t = tagCounts(p); let x = 0;
   if (v.c === 'diff') x = diffTags(p);
   else if (v.c === 'wondW') x = wondersPresent(G, pi);
-  else if (v.c === 'adjDiff' || v.c === 'adjSame') { // tags des autres recettes de la ligne et de la colonne de celle qu'on vient de poser
+  else if (v.c === 'adjDiff' || v.c === 'adjSame') { // tags de la recette posée et des autres recettes de sa ligne et de sa colonne
     const cell = G._lastCell, a = { P: 0, M: 0, S: 0, C: 0, J: 0 };
-    if (cell != null) { const r = rowOf(cell), c = colOf(cell), nb = [0, 1, 2].filter(k => k !== c).map(k => [r, k]).concat([0, 1, 2].filter(k => k !== r).map(k => [k, c]));
+    if (cell != null) { const r = rowOf(cell), c = colOf(cell), nb = [[r, c]].concat([0, 1, 2].filter(k => k !== c).map(k => [r, k]), [0, 1, 2].filter(k => k !== r).map(k => [k, c])); // la recette posée compte aussi
       for (const [y, z] of nb) if (y >= 0 && y < 3 && z >= 0 && z < 3 && p.grid[y * 3 + z]) { const tt = BY_ID[p.grid[y * 3 + z].id].t; for (const k in tt) a[k] += tt[k]; } }
     x = v.c === 'adjDiff' ? TAGS.filter(k => a[k] > 0).length + (a.J > 0 ? 1 : 0) : Math.max(...TAGS.map(k => a[k])) + a.J;
     x = Math.min(5, x);
@@ -1257,7 +1257,7 @@ function botTurn(G, noise = 0.6, level) {
 /* ---------- Texte des effets ---------- */
 function nTxt(v) {
   if (typeof v === 'number') return String(v);
-  const lbl = { P: 'nb de Prospérité', M: 'nb de Dévotion', S: 'nb de Connaissance', C: 'nb de Arts', diff: 'nb de tags différents dans votre mandala', maxT: 'nb de votre tag le plus présent', adjDiff: 'nb de tags différents dans sa ligne et sa colonne', adjSame: 'nb du tag le plus présent dans sa ligne et sa colonne', wondW: 'nb de Sanctuaires où vous êtes', PM: 'nb de Prospérité + Dévotion' }[v.c];
+  const lbl = { P: 'nb de Prospérité', M: 'nb de Dévotion', S: 'nb de Connaissance', C: 'nb de Arts', diff: 'nb de tags différents dans votre mandala', maxT: 'nb de votre tag le plus présent', adjDiff: 'nb de tags différents dans sa ligne et sa colonne, elle comprise', adjSame: 'nb du tag le plus présent dans sa ligne et sa colonne, elle comprise', wondW: 'nb de Sanctuaires où vous êtes', PM: 'nb de Prospérité + Dévotion' }[v.c];
   return 'X' + ` — X = ${lbl}`;
 }
 function opTxt(o) {
@@ -1395,7 +1395,7 @@ function exportTables(opts) {
   for (const k in lbl) { let v = o[k]; if (Array.isArray(v)) v = "'" + v.join(', '); if (typeof v === 'boolean') v = v ? 'oui' : 'non'; if (human[v]) v = human[v]; settings.push([lbl[k], String(v)]); }
   return { 'Œuvres': cards, 'Offrandes': gcards, 'Sanctuaires': wonders, 'Autels': guilds, 'Tags': tags, 'Réglages': settings };
 }
-const API = {
+const API = { _num: (G, pi, v) => num(G, pi, v),
   GCARDS, TAGS, TAG_NAMES, GUILDS, GUILD_FIXED, GUILD_NAMES, prereqOk, CARDS, BASE_CARDS, BASE_WONDERS, applyOverrides, BY_ID, WONDERS, W_BY_ID, DEFAULT_OPTS,
   soulsOwned, soulsLeft, reqMissing, bypassInfo, bypassPlan, cardValue, discountFor, frameMin, newGame, apply, resolve, clone, canAct, mainOptions, pendingOptions, legalCells, effectiveCost, autoPay, payOk,
   tagCounts, hasAllTypes, diffTags, scoreOf, endPoints, wheelCount, placedOnWonders, wonderPoints,
