@@ -1110,15 +1110,14 @@ function render() {
   tutoSync();
   pinMenu();
 }
-// Le menu du joueur reste fixé en haut à droite pendant le défilement (écrans larges)
+// La colonne de droite (menu, joueurs, journal) reste fixée en haut à droite ; si elle dépasse l'écran, elle défile seule
 function pinMenu() {
-  const m = document.querySelector('.stickyMenu'); if (!m) return;
-  const col = m.parentElement; let ph = col.querySelector('.menuPh');
-  if (innerWidth < 1001) { if (ph) ph.remove(); m.style.cssText = ''; return; }
-  if (!ph) { ph = document.createElement('div'); ph.className = 'menuPh'; col.insertBefore(ph, m); }
-  ph.style.height = m.offsetHeight + 'px';
-  const r = ph.getBoundingClientRect();
-  Object.assign(m.style, { position: 'fixed', left: r.left + 'px', width: r.width + 'px', top: Math.max(8, r.top) + 'px', zIndex: 5, maxHeight: 'calc(100vh - 16px)', overflowY: 'auto', margin: 0 });
+  const a = document.querySelector('.sideCol'); if (!a) return;
+  let ph = a.parentElement.querySelector('.sidePh');
+  if (innerWidth < 1001) { if (ph) ph.remove(); a.style.cssText = 'display:grid;gap:14px'; return; }
+  if (!ph) { ph = document.createElement('div'); ph.className = 'sidePh'; a.parentElement.insertBefore(ph, a); }
+  const r = ph.getBoundingClientRect(), top = Math.max(8, r.top);
+  Object.assign(a.style, { position: 'fixed', left: r.left + 'px', width: r.width + 'px', top: top + 'px', maxHeight: (innerHeight - top - 8) + 'px', overflowY: 'auto', overscrollBehavior: 'contain', zIndex: 5 });
 }
 addEventListener('scroll', pinMenu, { passive: true }); addEventListener('resize', pinMenu);
 
@@ -1269,7 +1268,7 @@ function gameHTML() {
       </section>
     </div>
     <aside class="sideCol" style="display:grid;gap:14px">
-      <section class="panel stickyMenu"><h2>${G.over ? `Mandala de ${esc(seatName(pi))}` : 'Votre mandala'}</h2><div class="city">${p.grid.map((c, i) => cellHTML(p, c, i, my)).join('')}</div><p class="note" style="margin-bottom:0">1ʳᵉ œuvre dans la colonne de gauche, puis chaque œuvre touche une œuvre par un côté.</p></section>
+      <section class="panel"><h2>${G.over ? `Mandala de ${esc(seatName(pi))}` : 'Votre mandala'}</h2><div class="city">${p.grid.map((c, i) => cellHTML(p, c, i, my)).join('')}</div><p class="note" style="margin-bottom:0">1ʳᵉ œuvre dans la colonne de gauche, puis chaque œuvre touche une œuvre par un côté.</p></section>
       <section class="panel"><h2>Joueurs</h2><div class="opp">${opps}</div></section>
       <section class="panel"><h2>Journal</h2><div class="log">${G.log.slice().reverse().map(l => `<div>${esc(l)}</div>`).join('')}</div></section>
     </aside>
