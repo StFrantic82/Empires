@@ -63,7 +63,7 @@ const CARDS = [
   { id: 'b3', lvl: 2, g: 'art', req: { tags: { S: 1 } }, f: 'ag', name: 'Débattre des écritures', t: { S: 3 }, v: 10, c: [1, 1], pv: 0, end: { adjTag: 'S', pts: 3 }, d: [{ op: 'vp', n: 2 }] }, // scoring de ligne porté par une carte du même tag (comme a29, a38, a49)
   { id: 'b4', lvl: 2, req: { tags: { C: 1 } }, g: 'art', gd: true, name: 'Peindre les fresques', t: { C: 1 }, v: 9, c: [1, 2, 2], pv: 0, end: { col: 'C', pts: 3 }, d: [{ op: 'vp', n: 2 }] },
   { id: 'b5', lvl: 2, g: 'mar', req: { tags: { P: 1 } }, f: 'ag', name: 'Commercer au port', t: { P: 1 }, end: { guildEach: 2 }, v: 7, k: 1, c: [1, 2], pv: 0, perm: { cross: true }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
-  { id: 'b6', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', fn: 2, name: 'Fonder un ordre', t: { M: 1 }, v: 6, c: [1, 2], pv: 7, perm: { onMarker: [{ op: 'plan', n: 3 }] }, d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
+  { id: 'b6', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', fn: 2, name: 'Fonder un ordre', t: { M: 1 }, v: 6, c: [1, 2], pv: 7, perm: { onMarker: [{ op: 'progress', n: 3, by: 1 }] }, d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b7', lvl: 2, req: { tags: { C: 1 } }, f: 'ag', name: 'Irish Coffee', t: { S: 1, C: 1 }, v: 8, c: [2, 2], pv: 4, perm: { dblImm: true }, d: [{ op: 'turn', n: 2 }] },
   { id: 'b8', lvl: 2, g: 'eru', req: { tags: { P: 1 } }, f: 'ag', name: 'Irriguer la vallée', t: { P: 1 }, v: 4, c: [1, 2], pv: 5, imm: [{ op: 'adjImm' }], d: [{ op: 'progress', n: 3, by: 1 }] },
   { id: 'b10', lvl: 2, g: 'eru', req: { tags: { M: 1, S: 1 } }, f: 'ag', name: 'Soigner les malades', t: { P: 1, S: 1 }, v: 10, k: 4, c: [2, 2], pv: 3, imm: [{ op: 'takeGuild' }, { op: 'turn', n: 1 }], d: [{ op: 'turn', n: 2 }] },
@@ -80,7 +80,7 @@ const CARDS = [
   { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 8, k: 1, c: [2, 3], pv: 0, end: { guild: 'mar', pts: 2 }, d: D.A },
   { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, name: 'Former les maîtres', t: { S: 1 }, v: 1, c: [2, 2], pv: 0, d: D.A, imm: [{ op: 'stash', n: 5 }], end: { stash: 2 } },
   { id: 'b31', lvl: 2, g: 'mar', f: 'or', sx: true, req: { wonder: 1 }, name: 'Convoquer le concile', t: { M: 1, S: 1 }, v: 10, k: 2, c: [3, 5], pv: 5, imm: [{ op: 'guildAny', times: 2 }], d: D.A },
-  { id: 'b32', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Purifier les eaux', t: {}, v: 9, k: 1, c: [2, 2], pv: 0, end: { guild: 'art', pts: 2 }, imm: [{ op: 'spend', k: 2, then: [{ op: 'gain', n: 1, lvl: 4 }] }], d: D.A },
+  { id: 'b32', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Purifier les eaux', t: {}, v: 10, k: 2, c: [2, 2], pv: 0, end: { guild: 'art', pts: 1 }, imm: [{ op: 'spend', k: 2, then: [{ op: 'turn', n: 2 }] }], d: D.A },
   { id: 'b33', lvl: 2, g: 'mar', f: 'ag', req: { tags: { M: 1 } }, name: 'Honorer les sages', t: { M: 1 }, v: 5, c: [2, 3], pv: 0, end: { row: 'M', pts: 3 }, d: D.A },
   { id: 'b38', lvl: 2, g: 'eru', f: 'or', sx: true, req: { tags: { P: 1, C: 1 } }, name: 'Fonder la banque du temple', t: { P: 1 }, v: 7, c: [3, 5], pv: 1, imm: [{ op: 'plan', n: 3 }], end: { perPlans: 1 }, d: D.A },
   { id: 'b44', lvl: 2, g: 'eru', f: 'or', sx: true, req: { wonder: 1 }, name: 'Bâtir la porte des éveillés', t: { M: 1 }, v: 11, k: 3, c: [3, 5], pv: 0, end: { markers: 3 }, d: D.A },
@@ -126,9 +126,9 @@ const WONDERS = [
   // La forme de la ville, la variété, les vétérans, les guildes
   { id: 'M6', name: 'Borobudur', vals: [2, 1], by: 'lines' },
   { id: 'M7', name: 'Potala', vals: [2, 1], by: 'lvl2' },
-  { id: 'M8', name: 'Mont Wutai', vals: [5, 3], by: 'sets4' },
+  { id: 'M8', name: 'Mont Wutai', vals: [6, 4], by: 'sets4' },
   { id: 'M9', name: 'Bodh-Gaya', vals: [3, 2], by: 'sx' },
-  { id: 'M10', name: 'Lumbini', vals: [3, 2], by: 'sets' },
+  { id: 'M10', name: 'Lumbini', vals: [3, 2], by: 'vets' },
   // Les autels, le niveau 1, les effets de fin, les activations
   { id: 'M11', name: 'Varanasi', vals: [2, 1], multG: 'art' },
   { id: 'M12', name: 'Tōdai-ji', vals: [2, 1], multG: 'eru' },
