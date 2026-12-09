@@ -655,7 +655,7 @@ function jokerText(g, k) {
 }
 function matrixText(g, k) {
   if (g === 'mar') return `Une âme s’incarne au niveau ${Math.min(5, k - 1)}`;
-  if (g === 'art') return `${k} niveau${k > 1 ? 'x' : ''} à répartir entre vos âmes`;
+  if (g === 'art') return `Faites progresser 1 âme de ${k} niveau${k > 1 ? 'x' : ''}`;
   return `Gagnez ${karmaAt(k)} Karma`;
 }
 function guildColumns(p) { return Math.min(...GUILDS.map(x => p.guilds[x].length)); }
