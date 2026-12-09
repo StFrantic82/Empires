@@ -75,7 +75,7 @@ const CARDS = [
   { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 6, k: 3, c: [3, 4], pv: 7, d: [{ op: 'vp', n: 3 }] },
   { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: {}, v: 4, k: 1, c: [1, 2, 3], pv: 11, d: [{ op: 'turn', n: 2 }] },
   { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, k: 2, c: [1, 1, 2], pv: 4, imm: [{ op: 'progress', n: 2, by: { c: 'adjSame' } }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
-  { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 10, c: [2, 2, 3], pv: 2, d: [{ op: 'vp', n: 2 }] },
+  { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 10, c: [2, 2, 3], pv: 1, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
   { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 8, k: 1, c: [2, 3], pv: 0, end: { guild: 'mar', pts: 2 }, d: D.A },
   { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, name: 'Former les maîtres', t: { S: 1 }, v: 1, c: [2, 2], pv: 0, d: D.A, imm: [{ op: 'stash', n: 5 }], end: { stash: 2 } },
@@ -128,7 +128,7 @@ const WONDERS = [
   { id: 'M7', name: 'Potala', vals: [3, 2], by: 'lvl2' },
   { id: 'M8', name: 'Mont Wutai', vals: [6, 4], by: 'sets4' },
   { id: 'M9', name: 'Bodh-Gaya', vals: [3, 2], by: 'sx' },
-  { id: 'M10', name: 'Lumbini', vals: [2, 1], by: 'green' },
+  { id: 'M10', name: 'Lumbini', vals: [3, 2], by: 'green' },
   // Les autels, le niveau 1, les effets de fin, les activations
   { id: 'M11', name: 'Varanasi', vals: [2, 1], multG: 'art' },
   { id: 'M12', name: 'Tōdai-ji', vals: [2, 1], multG: 'eru' },
