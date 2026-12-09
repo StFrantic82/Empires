@@ -128,7 +128,7 @@ const WONDERS = [
   { id: 'M7', name: 'Potala', vals: [2, 1], by: 'lvl2' },
   { id: 'M8', name: 'Mont Wutai', vals: [6, 4], by: 'sets4' },
   { id: 'M9', name: 'Bodh-Gaya', vals: [3, 2], by: 'sx' },
-  { id: 'M10', name: 'Lumbini', vals: [3, 2], by: 'vets' },
+  { id: 'M10', name: 'Lumbini', vals: [2, 1], by: 'wheel' },
   // Les autels, le niveau 1, les effets de fin, les activations
   { id: 'M11', name: 'Varanasi', vals: [2, 1], multG: 'art' },
   { id: 'M12', name: 'Tōdai-ji', vals: [2, 1], multG: 'eru' },
@@ -687,13 +687,14 @@ function retriggerCells(G, pi) {
   // pas de boucle : on ne redéclenche ni un autre redéclenchement, ni l'Étude (qui active des cartes)
   return G.players[pi].grid.map((c, i) => { if (!c || !BY_ID[c.id].imm) return -1; const j = JSON.stringify(BY_ID[c.id].imm); return j.includes('retrigger') || j.includes('"line"') || j.includes('adjImm') || j.includes('extraBuild') ? -1 : i; }).filter(i => i >= 0);
 }
-const WONDER_BY = { sets4: 'nb de séries de 4 tags différents', lines: 'nb de lignes et colonnes complètes de votre mandala', lvl2: 'nb d’œuvres de niveau 2', diff: 'nb de tags différents', vets: 'nb d’âmes de niveau 5 sur votre roue', sets: 'nb de séries d’offrandes (une sur chaque autel)', spicy: 'nb d’œuvres avec un coût en Karma', sx: 'nb d’œuvres Sacrifice', imm: 'nb d’œuvres avec un effet immédiat', lvl1: 'nb d’œuvres de niveau 1', endfx: 'nb d’œuvres avec un effet de fin de partie', perm: 'nb d’œuvres avec un effet permanent' };
+const WONDER_BY = { sets4: 'nb de séries de 4 tags différents', lines: 'nb de lignes et colonnes complètes de votre mandala', lvl2: 'nb d’œuvres de niveau 2', diff: 'nb de tags différents', vets: 'nb d’âmes de niveau 5 sur votre roue', wheel: 'nb d’âmes sur votre roue', sets: 'nb de séries d’offrandes (une sur chaque autel)', spicy: 'nb d’œuvres avec un coût en Karma', sx: 'nb d’œuvres Sacrifice', imm: 'nb d’œuvres avec un effet immédiat', lvl1: 'nb d’œuvres de niveau 1', endfx: 'nb d’œuvres avec un effet de fin de partie', perm: 'nb d’œuvres avec un effet permanent' };
 function wonderCount(p, k) {
   if (k === 'lines') { let L = 0; for (let i = 0; i < 3; i++) { if ([0, 1, 2].every(j => p.grid[i * 3 + j])) L++; if ([0, 1, 2].every(j => p.grid[j * 3 + i])) L++; } return L; }
   if (k === 'lvl2') return p.grid.filter(c => c && BY_ID[c.id].lvl === 2).length;
   if (k === 'diff') return diffTags(p);
   if (k === 'sets4') { const t = tagCounts(p), c = TAGS.map(x => t[x] || 0); for (let j = t.J || 0; j > 0; j--) c[c.indexOf(Math.min(...c))]++; return Math.min(...c); } // séries Entrée+Plat+Dessert+Boisson, un Joker comble un manque
   if (k === 'vets') return p.wheel[5];
+  if (k === 'wheel') return wheelCount(p);
   if (k === 'sets') return Math.min(...GUILDS.map(g => p.guilds[g].length));
   if (k === 'sx') return p.grid.filter(c => c && BY_ID[c.id].sx).length;
   if (k === 'spicy') return p.grid.filter(c => c && BY_ID[c.id].k).length;
