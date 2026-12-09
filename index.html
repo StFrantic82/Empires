@@ -1235,9 +1235,9 @@ function gameHTML() {
     <div class="row"><span class="chip">Manche ${G.round}</span><span class="chip">Âmes sur les Sanctuaires : ${E.placedOnWonders(G)} / ${G.endAt}</span>${G.endTriggered && !G.over ? '<span class="chip hot">Dernier tour de table</span>' : ''}</div>
     <div class="row">${mode === 'local' ? '' : `<span class="chip">En ligne</span>`}<button id="openCardList" title="Consulter toutes les cartes du jeu">Les cartes</button><button id="quit">Quitter la partie</button></div>
   </div>
-  <section class="panel" style="margin-bottom:14px"><h2 class="h-sanct">Sanctuaires</h2><div class="wonders">${wonders}</div></section>
   <div class="table">
     <div style="display:grid;gap:14px">
+      <section class="panel"><h2 class="h-sanct">Sanctuaires</h2><div class="wonders">${wonders}</div></section>
       <section class="panel mk-panel ${G.pending && my ? 'prompt' : ''}">
         <div class="mk-turn">
           <div class="turnbar"><h2 style="margin:0"><span class="dot" style="background:${seats[pi].color}"></span> ${G.over ? 'Tableau de' : 'Au tour de'} ${esc(seatName(pi))}</h2>
