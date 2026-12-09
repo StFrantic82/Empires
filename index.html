@@ -1108,7 +1108,19 @@ function render() {
   if (view === 'jouer' && G) resolveNames();
   fitCards();
   tutoSync();
+  pinMenu();
 }
+// Le menu du joueur reste fixé en haut à droite pendant le défilement (écrans larges)
+function pinMenu() {
+  const m = document.querySelector('.stickyMenu'); if (!m) return;
+  const col = m.parentElement; let ph = col.querySelector('.menuPh');
+  if (innerWidth < 1001) { if (ph) ph.remove(); m.style.cssText = ''; return; }
+  if (!ph) { ph = document.createElement('div'); ph.className = 'menuPh'; col.insertBefore(ph, m); }
+  ph.style.height = m.offsetHeight + 'px';
+  const r = ph.getBoundingClientRect();
+  Object.assign(m.style, { position: 'fixed', left: r.left + 'px', width: r.width + 'px', top: Math.max(8, r.top) + 'px', zIndex: 5, maxHeight: 'calc(100vh - 16px)', overflowY: 'auto', margin: 0 });
+}
+addEventListener('scroll', pinMenu, { passive: true }); addEventListener('resize', pinMenu);
 
 /* ---------- Mise en place ---------- */
 let seatPick = { l: ['h', 'b', 'x', 'x'], o: ['h', 'h', 'x', 'x'] };
@@ -1230,13 +1242,13 @@ function gameHTML() {
       <div class="minicity ${i === G.cur && my && sel && canBuildNow() ? 'picking' : ''}">${q.grid.map((c, ci) => { const lg = i === G.cur && my && sel && canBuildNow() && affordable(sel, ci); const la = lg ? ` data-cell="${ci}" role="button" aria-label="Placer l’œuvre ici (case ${ci + 1})"` : ''; return c ? `<div data-hc="${c.id}"${la} tabindex="0" class="${lg ? 'legal' : ''}" style="background:${TAGC[Object.keys(E.BY_ID[c.id].t)[0]] || '#7a6a55'};color:#fff;cursor:${lg ? 'pointer' : 'help'}">${esc(E.BY_ID[c.id].name)}</div>` : `<div${la} ${lg ? 'tabindex="0" class="legal"' : ''}>${lg ? 'Ici' : ''}</div>`; }).join('')}</div>${i === G.cur && my && sel && canBuildNow() ? '<div class="small" style="color:var(--brown);font-weight:700;margin-top:3px">Cliquez sur une case dorée pour placer l’œuvre.</div>' : ''}</div>`;
   }).join('');
   const over = G.over ? finalHTML() : '';
-  return `${over}
-  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+  return `
+  <div class="table">
+    <div style="display:grid;gap:14px">${over}
+  <div class="row" style="justify-content:space-between;margin-bottom:0">
     <div class="row"><span class="chip">Manche ${G.round}</span><span class="chip">Âmes sur les Sanctuaires : ${E.placedOnWonders(G)} / ${G.endAt}</span>${G.endTriggered && !G.over ? '<span class="chip hot">Dernier tour de table</span>' : ''}</div>
     <div class="row">${mode === 'local' ? '' : `<span class="chip">En ligne</span>`}<button id="openCardList" title="Consulter toutes les cartes du jeu">Les cartes</button><button id="quit">Quitter la partie</button></div>
   </div>
-  <div class="table">
-    <div style="display:grid;gap:14px">
       <section class="panel"><h2 class="h-sanct">Sanctuaires</h2><div class="wonders">${wonders}</div></section>
       <section class="panel mk-panel ${G.pending && my ? 'prompt' : ''}">
         <div class="mk-turn">
