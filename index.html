@@ -1616,10 +1616,43 @@ function collect(R, g) {
     gcards: g.players.reduce((a, p) => a + (p.guilds ? E.GUILDS.reduce((b, k) => b + p.guilds[k].length, 0) : 0), 0) / g.players.length,
     l2: Object.entries(g.cs || {}).filter(([k]) => k[0] === 'b').reduce((a, [, v]) => a + v.b, 0) / g.players.length });
   for (const id in g.cs || {}) { const c = (R.cs[id] = R.cs[id] || { b: 0, g: 0, held: 0, wins: 0 }); c.b += g.cs[id].b; c.g += g.cs[id].g; }
+  R.games[R.games.length - 1].pp = g.players.map((p, i) => profileOf(g, p, i));
   g.players.forEach((p, i) => p.grid.forEach(cell => { if (cell) { const c = (R.cs[cell.id] = R.cs[cell.id] || { b: 0, g: 0, held: 0, wins: 0 }); c.held++; if (i === win) c.wins++; } }));
   const W0 = () => ({ games: 0, placed: 0, pts: 0, first: 0, firstN: 0, wins: 0 });
   g.wonders.forEach(w => { const x = (R.wond[w.id] = R.wond[w.id] || W0()); x.games++; x.placed += w.slots.length; if (w.slots.includes(win)) x.wins = (x.wins || 0) + 1; });
   for (const [id, slot, pts] of g.wst || []) { const x = (R.wond[id] = R.wond[id] || W0()); x.pts = (x.pts || 0) + pts; if (slot === 0) { x.first = (x.first || 0) + pts; x.firstN = (x.firstN || 0) + 1; } }
+}
+// Profil de fin de partie d'un joueur (pour comparer gagnants et perdants)
+function profileOf(g, p, i) {
+  const ids = p.grid.filter(Boolean).map(c => E.BY_ID[c.id]), t = {};
+  ids.forEach(c => { for (const k in c.t) t[k] = (t[k] || 0) + c.t[k]; });
+  let L = 0; for (let r = 0; r < 3; r++) { if ([0, 1, 2].every(j => p.grid[r * 3 + j])) L++; if ([0, 1, 2].every(j => p.grid[j * 3 + r])) L++; }
+  const f = g.final[i], gl = E.GUILDS.map(k => p.guilds[k].length);
+  return { win: i === g.winner ? 1 : 0, total: f.total, bat: f.bat, fin: f.fin, wond: f.wond, l1: ids.filter(c => c.lvl === 1).length, l2: ids.filter(c => c.lvl === 2).length, built: ids.length,
+    g: gl, gt: gl.reduce((a, b) => a + b, 0), cols: Math.min(...gl), top: gl.indexOf(Math.max(...gl)), wheel: E.wheelCount(p), onW: g.wonders.reduce((a, w) => a + w.slots.filter(x => x === i).length, 0),
+    kLeft: p.plans || 0, kSpent: (p.st.kCard || 0) + (p.st.kFx || 0) + (p.st.kByp || 0), sx: ids.filter(c => c.sx).length, spicy: ids.filter(c => c.k).length, tags: E.TAGS.concat('J').map(k => t[k] || 0), lines: L };
+}
+function profileHTML(R) {
+  const P = R.games.flatMap(g => g.pp || []); if (!P.length) return '';
+  const fx = (x, d = 1) => x.toFixed(d).replace('.', ',');
+  const grp = [P.filter(x => x.win), P.filter(x => !x.win), P];
+  const m = (arr, f) => arr.length ? arr.reduce((a, x) => a + f(x), 0) / arr.length : 0;
+  const rows = [
+    ['Score total', x => x.total], ['PV des œuvres', x => x.bat], ['PV de fin de partie', x => x.fin], ['PV des Sanctuaires', x => x.wond],
+    ['Œuvres accomplies', x => x.built], ['Œuvres de niveau 1', x => x.l1], ['Œuvres de niveau 2', x => x.l2], ['Œuvres Sacrifice', x => x.sx], ['Œuvres avec un coût en Karma', x => x.spicy],
+    ['Lignes et colonnes complètes du mandala', x => x.lines],
+    ...E.TAGS.concat('J').map((k, j) => [E.TAG_NAMES[k], x => x.tags[j]]),
+    ['Offrandes au total', x => x.gt], ...E.GUILDS.map((k, j) => [E.ALTAR[k], x => x.g[j]]), ['Colonnes d’offrandes complètes', x => x.cols],
+    ['Âmes sur la roue en fin de partie', x => x.wheel], ['Âmes sur les Sanctuaires', x => x.onW], ['Dépense de Karma', x => x.kSpent], ['Karma en réserve à la fin', x => x.kLeft]];
+  const pct = (arr, j) => arr.length ? Math.round(100 * arr.filter(x => x.top === j).length / arr.length) + ' %' : '—';
+  return `<section class="panel" style="margin-bottom:14px"><h2>Profil des joueurs</h2>
+    <p class="note">Moyennes par joueur en fin de partie, en séparant les gagnants des perdants (${grp[0].length} gagnants, ${grp[1].length} perdants). Un écart net entre les deux colonnes montre ce qui fait gagner les bots.</p>
+    <div class="grid2"><div class="scroll"><table class="stack"><thead><tr><th></th><th class="n">Gagnants</th><th class="n">Perdants</th><th class="n">Moyenne</th></tr></thead><tbody>
+    ${rows.map(([k, f]) => `<tr><td>${esc(k)}</td>${grp.map(a => `<td class="n">${fx(m(a, f))}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <div><h3>Autel le plus fourni</h3><div class="scroll"><table class="stack"><thead><tr><th></th><th class="n">Gagnants</th><th class="n">Perdants</th><th class="n">Tous</th></tr></thead><tbody>
+    ${E.GUILDS.map((k, j) => `<tr><td>${esc(E.ALTAR[k])}</td>${grp.map(a => `<td class="n">${pct(a, j)}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div><p class="note">Pour chaque autel : part des joueurs chez qui il porte le plus d’offrandes en fin de partie (en cas d’égalité, le premier de la liste).</p></div></div></section>`;
 }
 // En-tête de colonne triable
 function sortTh(tbl, k, label, num) {
@@ -1658,6 +1691,7 @@ function simResultHTML(R) {
       <h3 style="margin-top:14px">Victoires par place de départ</h3>
       <div class="stats">${seatWins.map((w, i) => `<span class="chip">Siège ${i + 1} : ${Math.round(100 * w / R.N)} %</span>`).join('')}</div>
       <p class="note">Le premier joueur est tiré au hasard ; un siège qui gagne nettement plus que ${Math.round(100 / n)} % sur beaucoup de parties signalerait un problème d’ordre de tour.</p></div></div></section>
+  ${profileHTML(R)}
   <section class="panel" style="margin-bottom:14px"><h2 class="h-sanct">Sanctuaires</h2>
     <p class="note">Cliquez sur un en-tête pour trier. Passez la souris sur une ligne pour voir le Sanctuaire. « Victoire » : part des parties gagnées par un joueur qui y avait une âme.</p>
     <div class="scroll"><table class="stack"><thead><tr>${sortTh('wond', 'name', 'Sanctuaire')}${sortTh('wond', 'games', 'Parties où elle est présente', 1)}${sortTh('wond', 'placed', 'Âmes / partie', 1)}${sortTh('wond', 'first', 'PV de la 1re âme', 1)}${sortTh('wond', 'per', 'PV / âme', 1)}${sortTh('wond', 'wr', 'Victoire', 1)}</tr></thead><tbody>
@@ -2063,9 +2097,14 @@ function rulesRows() {
   d.querySelectorAll('h2,h3,p,li').forEach(el => { if (el.tagName === 'H2' || el.tagName === 'H3') sec = el.textContent.trim(); else rows.push([sec, el.textContent.replace(/\s+/g, ' ').trim()]); });
   return rows;
 }
-function sheetTables() { const T = E.exportTables(); T['Règles'] = rulesRows(); return T; }
+function sheetTables() {
+  const T = E.exportTables(); T['Règles'] = rulesRows();
+  const sk = x => typeof x === 'string' && window.skinText ? skinText(x) : x, out = {};
+  for (const [k, rows] of Object.entries(T)) out['App · ' + sk(k)] = rows.map(r => r.map(sk));
+  return out;
+}
 window.sheetTables = sheetTables;
-const SHEET_ID = '1rMHgc_mMu4IrVlTSeb0PP9M3aEuUYScOAv0xsXldzIo', SHEET_SERVER = 'Google Sheets';
+const SHEET_ID = '1bqf6JSZl1ZU9Uq1b5gGuNzZJQqSiX5wHKlgdhv7ZO4M', SHEET_SERVER = 'Google Sheets';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
 let sheetSync = { state: 'idle', at: null, msg: '' }, syncing = false;
 function hashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) | 0; return String(h >>> 0); }

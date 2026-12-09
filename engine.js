@@ -41,7 +41,7 @@ const CARDS = [
   { id: 'a20', lvl: 1, name: 'Jouer le grand drame', t: { C: 1 }, v: 3, c: [1, 2], pv: 0, end: { allTypes: 7 }, d: D.A },
   { id: 'a25', lvl: 1, g: 'art', name: 'Remplir le grenier', t: {}, v: 1, k: 1, c: [1, 1], pv: 0, imm: [{ op: 'stash', n: 2 }], end: { stash: 4 }, d: D.D },
   // Niveau 1 — nouveaux bâtiments
-  { id: 'a27', lvl: 1, g: 'mar', name: 'Partager le riz', t: { P: 1 }, v: 3, c: [1, 2], pv: 3, perm: { on: 'discard', g: 'art', ops: [{ op: 'gain', n: 1, lvl: 0 }] }, d: D.A },
+  { id: 'a27', lvl: 1, g: 'mar', name: 'Partager le riz', t: { P: 1 }, v: 3, c: [1, 2], pv: 3, perm: { on: 'discard', g: 'art', ops: [{ op: 'gain', n: 1, lvl: 1 }] }, d: D.A },
   { id: 'a28', lvl: 1, g: 'eru', name: 'Presser l’huile des lampes', t: { P: 1 }, v: 3, c: [2, 2], pv: 5, imm: [{ op: 'progress', n: 1, by: { c: 'adjDiff' } }], d: D.A },
   { id: 'a29', lvl: 1, g: 'art', name: 'Planter un verger', t: { P: 1 }, v: 1, c: [1], pv: 2, end: { row: 'P', pts: 2 }, d: D.A },
   { id: 'a34', lvl: 1, g: 'art', name: 'Fondre la cloche', t: { S: 1 }, v: 3, c: [1, 2], pv: 6, imm: [{ op: 'plan', n: { c: 'S' } }], d: D.A },
@@ -68,14 +68,14 @@ const CARDS = [
   { id: 'b8', lvl: 2, g: 'eru', req: { tags: { P: 1 } }, f: 'ag', name: 'Irriguer la vallée', t: { P: 1 }, v: 4, c: [1, 2], pv: 5, imm: [{ op: 'adjImm' }], d: [{ op: 'progress', n: 3, by: 1 }] },
   { id: 'b10', lvl: 2, g: 'eru', req: { tags: { M: 1, S: 1 } }, f: 'ag', name: 'Soigner les malades', t: { P: 1, S: 1 }, v: 10, k: 4, c: [2, 2], pv: 3, imm: [{ op: 'takeGuild' }, { op: 'turn', n: 1 }], d: [{ op: 'turn', n: 2 }] },
   { id: 'b11', lvl: 2, g: 'art', req: { tags: { P: 1, C: 1 } }, f: 'ag', name: 'Ouvrir les bains publics', t: { P: 1, C: 1 }, v: 7, k: 1, c: [3, 3], pv: 0, end: { adjDiff: 3 }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
-  { id: 'b12', lvl: 2, req: { wonder: 1 }, f: 'ag', fn: 2, sx: true, name: 'Assiette de tapas', t: { P: 3 }, v: 11, k: 2, c: [3, 3], pv: 0, end: { row: 'P', pts: 2 }, d: D.A },
+  { id: 'b12', lvl: 2, req: { wonder: 1 }, f: 'ag', fn: 2, sx: true, name: 'Assiette de tapas', t: { P: 3 }, v: 12, k: 2, c: [3, 3], pv: 0, end: { row: 'P', pts: 2 }, d: D.A },
   { id: 'b13', lvl: 2, g: 'eru', req: { wonder: 1 }, f: 'ag', fn: 2, name: 'Célébrer les éveillés', t: { M: 1, C: 1 }, v: 6, k: 2, c: [2, 2], pv: 4, imm: [{ op: 'gain', n: { c: 'wondW' }, lvl: 3, free: true }, { op: 'spend', k: 2, then: [{ op: 'gain', n: 1, lvl: 3 }] }], d: [{ op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b14', lvl: 2, g: 'voy', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Fonder la bibliothèque', t: { S: 1 }, v: 6, k: 2, c: [2, 2], pv: 2, perm: { diag: true }, d: [{ op: 'vp', n: 2 }] },
   { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'br', fn: 4, name: 'Ériger le grand stupa', t: { M: 3 }, v: 9, k: 2, c: [3, 3], pv: 0, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 6, k: 3, c: [3, 4], pv: 7, d: [{ op: 'vp', n: 3 }] },
   { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: {}, v: 4, k: 1, c: [1, 2, 3], pv: 11, d: [{ op: 'turn', n: 2 }] },
   { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, k: 2, c: [1, 1, 2], pv: 4, imm: [{ op: 'progress', n: 2, by: { c: 'adjSame' } }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
-  { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 10, c: [2, 2, 3], pv: 0, d: [{ op: 'vp', n: 2 }] },
+  { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 10, c: [2, 2, 3], pv: 2, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
   { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 8, k: 1, c: [2, 3], pv: 0, end: { guild: 'mar', pts: 2 }, d: D.A },
   { id: 'b28', lvl: 2, g: 'art', req: { tags: { S: 1 } }, name: 'Former les maîtres', t: { S: 1 }, v: 1, c: [2, 2], pv: 0, d: D.A, imm: [{ op: 'stash', n: 5 }], end: { stash: 2 } },
@@ -125,10 +125,10 @@ const WONDERS = [
   { id: 'M5', name: 'Ellora', vals: [2, 1], mult: 'C' },
   // La forme de la ville, la variété, les vétérans, les guildes
   { id: 'M6', name: 'Borobudur', vals: [2, 1], by: 'lines' },
-  { id: 'M7', name: 'Potala', vals: [2, 1], by: 'lvl2' },
+  { id: 'M7', name: 'Potala', vals: [3, 2], by: 'lvl2' },
   { id: 'M8', name: 'Mont Wutai', vals: [6, 4], by: 'sets4' },
   { id: 'M9', name: 'Bodh-Gaya', vals: [3, 2], by: 'sx' },
-  { id: 'M10', name: 'Lumbini', vals: [2, 1], by: 'wheel' },
+  { id: 'M10', name: 'Lumbini', vals: [2, 1], by: 'green' },
   // Les autels, le niveau 1, les effets de fin, les activations
   { id: 'M11', name: 'Varanasi', vals: [2, 1], multG: 'art' },
   { id: 'M12', name: 'Tōdai-ji', vals: [2, 1], multG: 'eru' },
@@ -687,7 +687,7 @@ function retriggerCells(G, pi) {
   // pas de boucle : on ne redéclenche ni un autre redéclenchement, ni l'Étude (qui active des cartes)
   return G.players[pi].grid.map((c, i) => { if (!c || !BY_ID[c.id].imm) return -1; const j = JSON.stringify(BY_ID[c.id].imm); return j.includes('retrigger') || j.includes('"line"') || j.includes('adjImm') || j.includes('extraBuild') ? -1 : i; }).filter(i => i >= 0);
 }
-const WONDER_BY = { sets4: 'nb de séries de 4 tags différents', lines: 'nb de lignes et colonnes complètes de votre mandala', lvl2: 'nb d’œuvres de niveau 2', diff: 'nb de tags différents', vets: 'nb d’âmes de niveau 5 sur votre roue', wheel: 'nb d’âmes sur votre roue', sets: 'nb de séries d’offrandes (une sur chaque autel)', spicy: 'nb d’œuvres avec un coût en Karma', sx: 'nb d’œuvres Sacrifice', imm: 'nb d’œuvres avec un effet immédiat', lvl1: 'nb d’œuvres de niveau 1', endfx: 'nb d’œuvres avec un effet de fin de partie', perm: 'nb d’œuvres avec un effet permanent' };
+const WONDER_BY = { sets4: 'nb de séries de 4 tags différents', lines: 'nb de lignes et colonnes complètes de votre mandala', lvl2: 'nb d’œuvres de niveau 2', diff: 'nb de tags différents', vets: 'nb d’âmes de niveau 5 sur votre roue', wheel: 'nb d’âmes sur votre roue', green: 'nb d’âmes de niveau 1 ou 2 sur votre roue', sets: 'nb de séries d’offrandes (une sur chaque autel)', spicy: 'nb d’œuvres avec un coût en Karma', sx: 'nb d’œuvres Sacrifice', imm: 'nb d’œuvres avec un effet immédiat', lvl1: 'nb d’œuvres de niveau 1', endfx: 'nb d’œuvres avec un effet de fin de partie', perm: 'nb d’œuvres avec un effet permanent' };
 function wonderCount(p, k) {
   if (k === 'lines') { let L = 0; for (let i = 0; i < 3; i++) { if ([0, 1, 2].every(j => p.grid[i * 3 + j])) L++; if ([0, 1, 2].every(j => p.grid[j * 3 + i])) L++; } return L; }
   if (k === 'lvl2') return p.grid.filter(c => c && BY_ID[c.id].lvl === 2).length;
@@ -695,6 +695,7 @@ function wonderCount(p, k) {
   if (k === 'sets4') { const t = tagCounts(p), c = TAGS.map(x => t[x] || 0); for (let j = t.J || 0; j > 0; j--) c[c.indexOf(Math.min(...c))]++; return Math.min(...c); } // séries Entrée+Plat+Dessert+Boisson, un Joker comble un manque
   if (k === 'vets') return p.wheel[5];
   if (k === 'wheel') return wheelCount(p);
+  if (k === 'green') return p.wheel[1] + p.wheel[2];
   if (k === 'sets') return Math.min(...GUILDS.map(g => p.guilds[g].length));
   if (k === 'sx') return p.grid.filter(c => c && BY_ID[c.id].sx).length;
   if (k === 'spicy') return p.grid.filter(c => c && BY_ID[c.id].k).length;
