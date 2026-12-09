@@ -65,7 +65,7 @@
         b45: 'Fraisier',
         b4: 'Cocktail moléculaire',
         b60: 'Kir royal',
-        b51: 'Cidre et bolée',
+        b51: 'Hypocras',
         b12: 'Trilogie d’amuse-bouches',
         b16: 'Bouillabaisse',
         b3: 'Croquembouche',

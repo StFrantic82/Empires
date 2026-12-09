@@ -149,7 +149,7 @@
     panforte: () => wall('S') + cloth('#d98e04') + plate(84, G + 6, 36) + `<path d="M56 ${G + 2} q28 -10 56 0 v-6 q-28 -10 -56 0z" fill="#6a3a1a" ${st}/>` + E(84, G - 4, 28, 5, '#fbf7ec') + P(`M118 ${G + 4} L140 ${G - 4} L148 ${G + 4}Z`, '#6a3a1a') + dots(134, G + 1, ['#f3e3b8', '#c9762e', '#3a1a10'], 6, 6) + [0, 1].map(i => R(152 + i * 6, G - 6, 3, 14, '#8a4a22', 1)).join(''),
     cassata: () => wall('S') + cloth(GOLD) + plate(93, G + 7, 38) + `<path d="M64 ${G + 3} v-12 q29 -10 58 0 v12z" fill="#a8d08a" ${st}/>` + E(93, G - 9, 29, 5, '#fbf7ec') + [-18, -8, 0, 8, 18].map((d, i) => C(93 + d, G - 10 + (i % 2), 2.4, ['#c0392b', '#7fbf3a', '#f2a33a', '#c0392b', '#f2c14e'][i])).join('') + L(`M68 ${G - 2} q6 3 12 0 q6 3 12 0 q6 3 12 0 q6 3 12 0`, '#fbf7ec', 1.6),
     bellini: () => wall('C') + cloth('#e07a9f') + flute(84, G + 6, '#f6b48a') + flute(102, G + 6, '#f6b48a') + C(136, G, 7, '#f6a46a') + C(148, G + 2, 6, '#f2905a') + leaf(134, G - 8, -30, GRN, .6),
-    cidre: () => wall('C') + wood() + bottle(140, '#3f6a2c') + P(`M62 ${G - 18} q2 24 22 24 q20 0 22 -24z`, '#f3ead6') + L(`M64 ${G - 12} q20 6 40 0`, '#5a7ab0', 2) + E(84, G - 18, 22, 4, '#e8b04a') + [[112, '#c8342a'], [125, '#8ab83a']].map(([x, c]) => C(x, G + 1, 7, c) + leaf(x + 2, G - 7, -30, GRN, .4)).join(''),
+    hypocras: () => wall('C') + wood() + P(`M60 ${G + 6} V${G - 22} q0 -10 10 -14 V${G - 46} h12 V${G - 36} q10 4 10 14 V${G + 6}Z`, '#eaf4f7') + P(`M61 ${G + 5} V${G - 20} q0 -6 6 -9 H85 q6 3 6 9 V${G + 5}Z`, '#8a1f2e', false) + wineg(110, G + 6, '#8a1f2e') + [0, 1, 2].map(i => R(124 + i * 4, G - 1 - i * 5, 20, 5, '#a8622e', 2)).join('') + slice(98, G + 2, 7, '#f2a33a', '#d9762a'),
     americano: () => wall('C') + wood('#8a5a3a') + tumbler(84, '#c0403a', 30) + icecube(78, G - 18) + slice(94, G - 22, 5, '#f2a33a', '#d9762a') + bottle(130, '#e8f0e8') + bottle(152, '#a8203a'),
     cicchetti: () => wall('P') + wood() + board(84, G + 6, 60) + [0, 1, 2, 3].map(i => toast(44 + i * 24, G - 2, 18, 8) + [P(`M${38 + i * 24} ${G - 6} q6 -6 12 0z`, '#f6efdc'), fish(44 + i * 24, G - 7, .4, '#8fa0b0'), C(44 + i * 24, G - 7, 3, '#3a4a2a') + L(`M${44 + i * 24} ${G - 10} v-6`, '#c9a46a', 1), E(44 + i * 24, G - 7, 6, 2.4, '#e8a0a0')][i]).join('') + wineg(156, G + 6, '#f3e3a8'),
     zuccotto: () => wall('S') + cloth('#2b5aa8') + plate(93, G + 7, 36) + `<path d="M66 ${G + 3} q0 -32 27 -32 q27 0 27 32z" fill="#e8b45a" ${st}/>` + [-14, 0, 14].map(d => L(`M93 ${G - 29} Q${93 + d * 1.6} ${G - 14} ${93 + d * 1.9} ${G + 3}`, '#b8782e', 1)).join('') + dots(93, G - 18, ['#6a3a1a'], 10, 18),
@@ -170,7 +170,7 @@
     fr: {
       a29: 'pistou', a5: 'rillettes', a27: 'mimosa', a11: 'poireaux', a55: 'steakfrites', a9: 'cassoulet', a60: 'blanquette', a10: 'tartiflette',
       a20: 'diabolo', a15: 'tipunch', a52: 'panache', a6: 'charcuterie', a12: 'potee', a43: 'millefeuille', a49: 'vinchaud', a50: 'cassecroute',
-      b38: 'caviar', b33: 'bourguignon', b6: 'aligot', b45: 'fraisier', b12: 'amusebouches', b7: 'liegeois', b63: 'dejeuner', b51: 'cidre',
+      b38: 'caviar', b33: 'bourguignon', b6: 'aligot', b45: 'fraisier', b12: 'amusebouches', b7: 'liegeois', b63: 'dejeuner', b51: 'hypocras',
     },
     en: {
       a29: 'prawncocktail', a5: 'devilled', a56: 'scotchegg', a27: 'caesar', a28: 'waldorf', a7: 'chowder', a11: 'wings',
