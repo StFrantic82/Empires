@@ -750,6 +750,7 @@ aside .city .cell{min-height:84px}
 .chip.evhot{background:#ffe7a3;border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.35)}.chip.evhot b{color:#6b4a00}
 .po-max{margin-left:1mm;font-size:9px;font-weight:800;color:#6d3b8e;text-transform:uppercase;letter-spacing:.05em;align-self:center}
 /* le menu du joueur reste visible quand on fait défiler le plateau (écrans larges) */
+@media (min-width: 1001px) { .sideCol { align-self: stretch; align-content: start; } }
 @media (min-width: 900px) { .stickyMenu { position: sticky; top: 8px; z-index: 3; box-shadow: 0 6px 18px rgba(60,40,20,.12); } }
 .tbtn { display: inline-block; padding: 1px 10px; border-radius: 999px; background: linear-gradient(180deg,#b3302f,var(--laque) 60%,var(--laque2)); color: #fff3d6; border: 1px solid var(--or); font-weight: 700; font-size: .92em; box-shadow: 0 1px 2px rgba(0,0,0,.25); white-space: nowrap; }
 </style>
@@ -1255,7 +1256,7 @@ function gameHTML() {
         <div class="mk-market">${market}</div>
       </section>
     </div>
-    <aside style="display:grid;gap:14px">
+    <aside class="sideCol" style="display:grid;gap:14px">
       <section class="panel stickyMenu"><h2>${G.over ? `Mandala de ${esc(seatName(pi))}` : 'Votre mandala'}</h2><div class="city">${p.grid.map((c, i) => cellHTML(p, c, i, my)).join('')}</div><p class="note" style="margin-bottom:0">1ʳᵉ œuvre dans la colonne de gauche, puis chaque œuvre touche une œuvre par un côté.</p></section>
       <section class="panel"><h2>Joueurs</h2><div class="opp">${opps}</div></section>
       <section class="panel"><h2>Journal</h2><div class="log">${G.log.slice().reverse().map(l => `<div>${esc(l)}</div>`).join('')}</div></section>
