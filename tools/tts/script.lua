@@ -33,16 +33,7 @@ function addTurnButton(board, lang)
     board.createButton({ click_function = "turnWheel", function_owner = Global, label = "", tooltip = TXT[lang].turn, position = { 0, 0.15, 0 }, width = 260, height = 260, color = { 1, 1, 1, 0 }, hover_color = { 1, 0.85, 0.4, 0.35 }, press_color = { 1, 0.85, 0.4, 0.6 } })
   end, 1)
 end
-function fitMat()
-  -- tapis : environ 64 × 52, juste ce qu'il faut pour le matériel
-  local m = getObjectFromGUID("5e7a00"); if not m then return end
-  Wait.time(function()
-    local b = m.getBounds().size
-    if b.x > 0 and b.z > 0 then local sc = m.getScale(); m.setScale({ sc.x * 64 / b.x, sc.y, sc.z * 52 / b.z }) end
-  end, 0.5)
-end
 function onLoad(state)
-  fitMat()
   if state and state ~= "" then
     local d = JSON.decode(state)
     if d then done = d.done or false; BOARDS = d.boards or {}; REFILL = d.refill; LANG = d.lang or "fr"; STEP = d.step or STEP end
