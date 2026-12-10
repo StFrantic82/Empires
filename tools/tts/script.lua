@@ -11,9 +11,9 @@ TXT = {
 }
 -- k = nom de la planche, n = nb de cartes, w/h = grille de la planche, sx/sz = échelle de la carte
 DECKS = {
-  { k = "w1", id = 1, n = 36, w = 10, h = 4, sx = 1.55, sz = 1.11, pos = { -13, 1, 1.5 }, row = { -6.9, 1, 1.5 } },
-  { k = "w2", id = 2, n = 30, w = 10, h = 3, sx = 1.55, sz = 1.11, pos = { -13, 1, 5.6 }, row = { -6.9, 1, 5.6 } },
-  { k = "sanct", id = 3, n = 16, w = 4, h = 4, sx = 1.55, sz = 1.11, pos = { -13, 1, 9.7 }, row = { -6.9, 1, 9.7 } },
+  { k = "w1", id = 1, n = 36, w = 10, h = 4, sx = 1.5, sz = 1.5, pos = { -13, 1, 1.5 }, row = { -6.9, 1, 1.5 } },
+  { k = "w2", id = 2, n = 30, w = 10, h = 3, sx = 1.5, sz = 1.5, pos = { -13, 1, 5.6 }, row = { -6.9, 1, 5.6 } },
+  { k = "sanct", id = 3, n = 16, w = 4, h = 4, sx = 1.5, sz = 1.5, pos = { -13, 1, 9.7 }, row = { -6.9, 1, 9.7 } },
   { k = "off", id = 4, n = 54, w = 10, h = 6, sx = 1.1, sz = 1.1, pos = { -13, 1, -2.8 }, row = { -7.4, 1, -3.0 } },
 }
 SEATS = {
