@@ -5,7 +5,7 @@
  "VersionNumber": "v13.2.2",
  "Gravity": 0.5,
  "PlayArea": 0.5,
- "Table": "Table_RPG",
+ "Table": "Table_Custom",
  "Sky": "Sky_Museum",
  "Note": "La Roue des Saveurs — Régis Crosnier & Matthieu Verdier.\nSur la tuile centrale : choisissez le nombre de joueurs (2, 3 ou 4 ; par défaut, les joueurs assis), puis la langue. Le matériel est installé et la mise en place faite. Cliquez au centre de votre roue pour la faire tourner. Le bouton « Compléter les rangées » (sous les pioches) remplace les cartes prises.\n\nOn the central tile: pick the number of players, then a language. Click the centre of your wheel to turn it.",
  "Rules": "",
@@ -158,5 +158,6 @@
     }
    ]
   }
- ]
+ ],
+ "TableURL": "https://raw.githubusercontent.com/StFrantic82/Empires/main/tts/table.jpg?v=3"
 }
