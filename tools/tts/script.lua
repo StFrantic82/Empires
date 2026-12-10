@@ -17,11 +17,12 @@ DECKS = {
   { k = "off", id = 4, n = 54, w = 10, h = 6, sx = 1.1, sz = 1.1, pos = { -13, 1, -4.0 }, row = { -7.4, 1, -4.2 } },
 }
 SEATS = {
-  { pos = { -22, 1, -15 }, rot = 180 }, { pos = { 6, 1, -15 }, rot = 180 },
-  { pos = { 22, 1, 16.5 }, rot = 0 }, { pos = { -6, 1, 16.5 }, rot = 0 },
+  { pos = { -22, 1, -16.5 }, rot = 180 }, { pos = { 6, 1, -16.5 }, rot = 180 },
+  { pos = { 22, 1, 18 }, rot = 0 }, { pos = { -6, 1, 18 }, rot = 0 },
 }
 done = false
 BOARDS = {}
+BOARD = 3.6 / 0.315
 STEP = { w1 = 4.1, w2 = 4.1, sanct = 4.1, off = 3.0 }
 REFILL = nil
 LANG = "fr"
@@ -146,7 +147,10 @@ function setup(lang, clicker)
 
     local tint = TINT[i]
     Wait.time(function()
-      local half = board.getBounds().size.x / 2
+      -- plateau dimensionné pour que ses encoches (31,5 % de sa hauteur) aient la taille des cartes recettes (3,6)
+      local B = board.getBounds().size.x
+      if B and B > 0 then local sc = board.getScale(); board.setScale({ sc.x * BOARD / B, sc.y, sc.z * BOARD / B }) end
+      local half = BOARD / 2
       local rad = half * 0.5
       for lvl = 0, 2 do
         local a = math.rad(60 * lvl)
@@ -159,7 +163,7 @@ function setup(lang, clicker)
     end, 1.2)
   end
   -- premier joueur au hasard
-  local half0 = 4.2
+  local half0 = BOARD / 2
   local fp = players[math.random(#players)]
   local fi = 1; for i, c in ipairs(players) do if c == fp then fi = i end end
   token("first.png", vec(SEATS[math.min(fi, 4)], half0 + 1.0, 1.0), SEATS[math.min(fi, 4)].rot, 0.4, nil, TXT[lang].first)
