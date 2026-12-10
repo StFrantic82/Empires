@@ -5,9 +5,9 @@ NAMES = {fr={w1={"Blanquette de veau","Crêpes","Rillettes","Plateau de charcute
 ROOT = "https://raw.githubusercontent.com/StFrantic82/Empires/main/"
 RULES = { fr = "regles-cuisine.pdf", en = "regles-cuisine-en.pdf", it = "regles-cuisine-it.pdf" }
 TXT = {
-  fr = { setup = "Mise en place terminée. Bonne partie !", w1 = "Recettes niv. 1", w2 = "Recettes niv. 2", sanct = "Restaurants étoilés", off = "Renforts", board = "Plateau", rules = "Règles", reserve = "réserve", spice = "Épice", first = "Premier joueur", toque = "Toque", turn = "Tourner la roue", star = "décroche l’Étoile : placez-la sur un Restaurant étoilé." },
-  en = { setup = "Setup complete. Enjoy the game!", w1 = "Level 1 recipes", w2 = "Level 2 recipes", sanct = "Starred restaurants", off = "Reinforcements", board = "Board", rules = "Rules", reserve = "reserve", spice = "Spice", first = "First player", toque = "Cook", turn = "Turn the wheel", star = "earns the Star: place it on a Starred restaurant." },
-  it = { setup = "Preparazione completata. Buona partita!", w1 = "Ricette liv. 1", w2 = "Ricette liv. 2", sanct = "Ristoranti stellati", off = "Rinforzi", board = "Plancia", rules = "Regole", reserve = "riserva", spice = "Spezia", first = "Primo giocatore", toque = "Cuoco", turn = "Gira la ruota", star = "conquista la Stella: mettila su un Ristorante stellato." },
+  fr = { setup = "Mise en place terminée. Bonne partie !", w1 = "Recettes niv. 1", w2 = "Recettes niv. 2", sanct = "Restaurants étoilés", off = "Renforts", board = "Plateau", rules = "Règles", reserve = "réserve", spice = "Épice", first = "Premier joueur", toque = "Toque", turn = "Tourner la roue", refill = "Compléter les rangées", star = "décroche l’Étoile : placez-la sur un Restaurant étoilé." },
+  en = { setup = "Setup complete. Enjoy the game!", w1 = "Level 1 recipes", w2 = "Level 2 recipes", sanct = "Starred restaurants", off = "Reinforcements", board = "Board", rules = "Rules", reserve = "reserve", spice = "Spice", first = "First player", toque = "Cook", turn = "Turn the wheel", refill = "Refill the rows", star = "earns the Star: place it on a Starred restaurant." },
+  it = { setup = "Preparazione completata. Buona partita!", w1 = "Ricette liv. 1", w2 = "Ricette liv. 2", sanct = "Ristoranti stellati", off = "Rinforzi", board = "Plancia", rules = "Regole", reserve = "riserva", spice = "Spezia", first = "Primo giocatore", toque = "Cuoco", turn = "Gira la ruota", refill = "Riempi le file", star = "conquista la Stella: mettila su un Ristorante stellato." },
 }
 -- k = nom de la planche, n = nb de cartes, w/h = grille de la planche, sx/sz = échelle de la carte
 DECKS = {
@@ -22,8 +22,11 @@ SEATS = {
 }
 done = false
 BOARDS = {}
+STEP = { w1 = 4.1, w2 = 4.1, sanct = 4.1, off = 3.0 }
+REFILL = nil
+LANG = "fr"
 
-function onSave() return JSON.encode({ done = done, boards = BOARDS }) end
+function onSave() return JSON.encode({ done = done, boards = BOARDS, refill = REFILL, lang = LANG, step = STEP }) end
 function addTurnButton(board, lang)
   Wait.time(function()
     board.createButton({ click_function = "turnWheel", function_owner = Global, label = "", tooltip = TXT[lang].turn, position = { 0, 0.15, 0 }, width = 260, height = 260, color = { 1, 1, 1, 0 }, hover_color = { 1, 0.85, 0.4, 0.35 }, press_color = { 1, 0.85, 0.4, 0.6 } })
@@ -32,7 +35,8 @@ end
 function onLoad(state)
   if state and state ~= "" then
     local d = JSON.decode(state)
-    if d then done = d.done or false; BOARDS = d.boards or {} end
+    if d then done = d.done or false; BOARDS = d.boards or {}; REFILL = d.refill; LANG = d.lang or "fr"; STEP = d.step or STEP end
+    if REFILL then local r = getObjectFromGUID(REFILL); if r then addRefillButton(r) end end
     for guid, info in pairs(BOARDS) do local b = getObjectFromGUID(guid); if b then addTurnButton(b, info.lang) end end
   end
   local t = getObjectFromGUID("5e7a01")
@@ -115,10 +119,15 @@ function setup(lang, clicker)
         local w = deck.getBounds().size.x
         if w and w > 0 then local f = target / w; local sc = deck.getScale(); deck.setScale({ sc.x * f, sc.y, sc.z * f }) end
         local step = target + 0.5
+        STEP[d.k] = step
         for i = 0, 3 do deck.takeObject({ position = { d.row[1] + i * step, 1.5, d.row[3] }, rotation = { 0, 180, 0 }, smooth = true }) end
       end, 1.0)
     end })
   end
+  -- bouton pour compléter les rangées de recettes et de renforts
+  LANG = lang
+  spawnObject({ type = "BlockSquare", position = { -13, 1, -7 }, rotation = { 0, 180, 0 }, scale = { 2.6, 0.25, 1.1 },
+    callback_function = function(o) o.setColorTint({ 0.85, 0.63, 0.23 }); o.setLock(true); o.setName(TXT[lang].refill); REFILL = o.getGUID(); addRefillButton(o) end })
   -- joueurs
   for i, color in ipairs(players) do
     if i > 4 then break end
@@ -187,6 +196,41 @@ function turnWheel(board, clicker)
       local t = ((k % 3) - 1) * 0.75 * half / 4.2
       local up, rt = math.cos(a) * rad - math.sin(a) * t, math.sin(a) * rad + math.cos(a) * t
       m.o.setPositionSmooth({ c.x + ux * up + rx * rt, c.y + 0.5 + k * 0.05, c.z + uz * up + rz * rt }, false, true)
+    end
+  end
+end
+
+function addRefillButton(o)
+  o.createButton({ click_function = "refillRows", function_owner = Global, label = TXT[LANG].refill, tooltip = TXT[LANG].refill, position = { 0, 0.6, 0 }, rotation = { 0, 0, 0 }, scale = { 0.38, 1, 0.9 }, width = 1700, height = 420, font_size = 230, color = { 0.95, 0.9, 0.8 }, font_color = { 0.23, 0.15, 0.1 } })
+end
+
+local function near(x, z, types, r)
+  for _, o in ipairs(getObjects()) do
+    if types[o.type] then
+      local p = o.getPosition()
+      if math.abs(p.x - x) < r and math.abs(p.z - z) < r and p.y < 6 then return o end
+    end
+  end
+end
+
+-- Remplit chaque emplacement vide des rangées (recettes niv. 1 et 2, renforts) avec la carte du dessus de sa pioche
+function refillRows()
+  for _, d in ipairs(DECKS) do
+    if d.k ~= "sanct" then
+      local step = STEP[d.k] or 4
+      for i = 0, 3 do
+        local x, z = d.row[1] + i * step, d.row[3]
+        if not near(x, z, { Card = true, Deck = true }, step * 0.4) then
+          local src = near(d.pos[1], d.pos[3], { Deck = true, Card = true }, 1.5)
+          if src then
+            if src.type == "Deck" then
+              src.takeObject({ position = { x, 1.5, z }, rotation = { 0, 180, 0 }, smooth = true })
+            else
+              src.setPositionSmooth({ x, 1.5, z }, false, true); src.setRotationSmooth({ 0, 180, 0 }, false, true)
+            end
+          end
+        end
+      end
     end
   end
 end
