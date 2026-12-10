@@ -11,14 +11,14 @@ TXT = {
 }
 -- k = nom de la planche, n = nb de cartes, w/h = grille de la planche, sx/sz = échelle de la carte
 DECKS = {
-  { k = "w1", id = 1, n = 36, w = 10, h = 4, sx = 1.5, sz = 1.5, pos = { -13, 1, 1.5 }, row = { -6.9, 1, 1.5 } },
-  { k = "w2", id = 2, n = 30, w = 10, h = 3, sx = 1.5, sz = 1.5, pos = { -13, 1, 5.6 }, row = { -6.9, 1, 5.6 } },
-  { k = "sanct", id = 3, n = 16, w = 4, h = 4, sx = 1.5, sz = 1.5, pos = { -13, 1, 9.7 }, row = { -6.9, 1, 9.7 } },
-  { k = "off", id = 4, n = 54, w = 10, h = 6, sx = 1.1, sz = 1.1, pos = { -13, 1, -2.8 }, row = { -7.4, 1, -3.0 } },
+  { k = "w1", id = 1, n = 36, w = 10, h = 4, sx = 1.5, sz = 1.5, pos = { -13, 1, 0.3 }, row = { -6.9, 1, 0.3 } },
+  { k = "w2", id = 2, n = 30, w = 10, h = 3, sx = 1.5, sz = 1.5, pos = { -13, 1, 4.4 }, row = { -6.9, 1, 4.4 } },
+  { k = "sanct", id = 3, n = 16, w = 4, h = 4, sx = 1.5, sz = 1.5, pos = { -13, 1, 8.5 }, row = { -6.9, 1, 8.5 } },
+  { k = "off", id = 4, n = 54, w = 10, h = 6, sx = 1.1, sz = 1.1, pos = { -13, 1, -4.0 }, row = { -7.4, 1, -4.2 } },
 }
 SEATS = {
-  { pos = { -22, 1, -14 }, rot = 180 }, { pos = { 6, 1, -14 }, rot = 180 },
-  { pos = { 22, 1, 14 }, rot = 0 }, { pos = { -6, 1, 14 }, rot = 0 },
+  { pos = { -22, 1, -13 }, rot = 180 }, { pos = { 6, 1, -13 }, rot = 180 },
+  { pos = { 22, 1, 14.5 }, rot = 0 }, { pos = { -6, 1, 14.5 }, rot = 0 },
 }
 done = false
 BOARDS = {}
@@ -126,7 +126,7 @@ function setup(lang, clicker)
   end
   -- bouton pour compléter les rangées de recettes et de renforts
   LANG = lang
-  spawnObject({ type = "BlockSquare", position = { -13, 1, -7 }, rotation = { 0, 180, 0 }, scale = { 2.6, 0.25, 1.1 },
+  spawnObject({ type = "BlockSquare", position = { -13, 1, -7.4 }, rotation = { 0, 180, 0 }, scale = { 2.6, 0.25, 1.1 },
     callback_function = function(o) o.setColorTint({ 0.85, 0.63, 0.23 }); o.setLock(true); o.setName(TXT[lang].refill); REFILL = o.getGUID(); addRefillButton(o) end })
   -- joueurs
   for i, color in ipairs(players) do
@@ -147,15 +147,16 @@ function setup(lang, clicker)
         token("toque.png", vec(seat, math.cos(a) * rad, math.sin(a) * rad), seat.rot, 0.2, tint, TXT[lang].toque)
       end
       for k = 0, 5 do
-        token("toque.png", vec(seat, half - 1.2 - (k % 3) * 1.2, -half - 1.2 - math.floor(k / 3) * 1.2), seat.rot, 0.2, tint, TXT[lang].toque .. " (" .. TXT[lang].reserve .. ")")
+        token("toque.png", vec(seat, -half - 1.1, -half + 0.6 + k * 1.05), seat.rot, 0.2, tint, TXT[lang].toque .. " (" .. TXT[lang].reserve .. ")")
       end
-      token("spice1.png", vec(seat, -half + 1.5, -half - 1.4), seat.rot, 0.3, nil, TXT[lang].spice)
+      token("spice1.png", vec(seat, -half - 1.2, -half + 7.4), seat.rot, 0.3, nil, TXT[lang].spice)
     end, 1.2)
   end
   -- premier joueur au hasard
+  local half0 = 4.2
   local fp = players[math.random(#players)]
   local fi = 1; for i, c in ipairs(players) do if c == fp then fi = i end end
-  token("first.png", vec(SEATS[math.min(fi, 4)], -1, -7), 0, 0.5, nil, TXT[lang].first)
+  token("first.png", vec(SEATS[math.min(fi, 4)], -half0 - 1.3, half0 - 1.2), 0, 0.5, nil, TXT[lang].first)
   broadcastToAll(TXT[lang].setup .. "  (" .. TXT[lang].first .. " : " .. fp .. ")", { 1, 0.85, 0.5 })
 end
 
