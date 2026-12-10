@@ -17,8 +17,8 @@ DECKS = {
   { k = "off", id = 4, n = 54, w = 10, h = 6, sx = 1.1, sz = 1.1, pos = { -13, 1, -4.0 }, row = { -7.4, 1, -4.2 } },
 }
 SEATS = {
-  { pos = { -22, 1, -13 }, rot = 180 }, { pos = { 6, 1, -13 }, rot = 180 },
-  { pos = { 22, 1, 14.5 }, rot = 0 }, { pos = { -6, 1, 14.5 }, rot = 0 },
+  { pos = { -22, 1, -15 }, rot = 180 }, { pos = { 6, 1, -15 }, rot = 180 },
+  { pos = { 22, 1, 16.5 }, rot = 0 }, { pos = { -6, 1, 16.5 }, rot = 0 },
 }
 done = false
 BOARDS = {}
@@ -155,14 +155,14 @@ function setup(lang, clicker)
       for k = 0, 5 do
         token("toque.png", { -20 - (i - 1) * 2.6 - (k % 2) * 1.0, 1.3, 0.2 + math.floor(k / 2) * 1.1 }, 180, 0.2, tint, TXT[lang].toque .. " (" .. TXT[lang].reserve .. ")")
       end
-      token("spice1.png", vec(seat, half * 0.86, half * 0.42), seat.rot, 0.3, nil, TXT[lang].spice)
+      token("spice1.png", vec(seat, half + 0.9, -1.0), seat.rot, 0.25, nil, TXT[lang].spice)
     end, 1.2)
   end
   -- premier joueur au hasard
   local half0 = 4.2
   local fp = players[math.random(#players)]
   local fi = 1; for i, c in ipairs(players) do if c == fp then fi = i end end
-  token("first.png", vec(SEATS[math.min(fi, 4)], half0 * 0.84, half0 * 0.7), SEATS[math.min(fi, 4)].rot, 0.38, nil, TXT[lang].first)
+  token("first.png", vec(SEATS[math.min(fi, 4)], half0 + 1.0, 1.0), SEATS[math.min(fi, 4)].rot, 0.4, nil, TXT[lang].first)
   broadcastToAll(TXT[lang].setup .. "  (" .. TXT[lang].first .. " : " .. fp .. ")", { 1, 0.85, 0.5 })
 end
 
