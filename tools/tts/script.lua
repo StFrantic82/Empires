@@ -14,11 +14,11 @@ DECKS = {
   { k = "w1", id = 1, n = 36, w = 10, h = 4, sx = 1.55, sz = 1.11, pos = { -13, 1, 1.5 }, row = { -6.9, 1, 1.5 } },
   { k = "w2", id = 2, n = 30, w = 10, h = 3, sx = 1.55, sz = 1.11, pos = { -13, 1, 5.6 }, row = { -6.9, 1, 5.6 } },
   { k = "sanct", id = 3, n = 16, w = 4, h = 4, sx = 1.55, sz = 1.11, pos = { -13, 1, 9.7 }, row = { -6.9, 1, 9.7 } },
-  { k = "off", id = 4, n = 54, w = 10, h = 6, sx = 1.1, sz = 1.1, pos = { -13, 1, -2.8 }, row = { -7.4, 1, -2.8 } },
+  { k = "off", id = 4, n = 54, w = 10, h = 6, sx = 1.1, sz = 1.1, pos = { -13, 1, -2.8 }, row = { -7.4, 1, -3.0 } },
 }
 SEATS = {
-  { pos = { -21, 1, -16 }, rot = 180 }, { pos = { 21, 1, -16 }, rot = 180 },
-  { pos = { 21, 1, 16 }, rot = 0 }, { pos = { -21, 1, 16 }, rot = 0 },
+  { pos = { -21, 1, -14 }, rot = 180 }, { pos = { 21, 1, -14 }, rot = 180 },
+  { pos = { 21, 1, 14 }, rot = 0 }, { pos = { -21, 1, 14 }, rot = 0 },
 }
 done = false
 
@@ -68,16 +68,21 @@ function setup(lang, clicker)
   local players = getSeatedPlayers()
   if #players == 0 then players = { clicker or "White" } end
   -- règles
-  local pdf = spawnObject({ type = "Custom_PDF", position = { 25, 1, 6 }, rotation = { 0, 180, 0 }, scale = { 1.4, 1, 1.4 } })
-  pdf.setCustomObject({ url = ROOT .. RULES[lang] }); pdf.setName(TXT[lang].rules)
+  spawnObjectData({ data = { Name = "Custom_PDF", Nickname = TXT[lang].rules,
+    Transform = { posX = 25, posY = 1, posZ = 6, rotX = 0, rotY = 180, rotZ = 0, scaleX = 1.4, scaleY = 1, scaleZ = 1.4 },
+    CustomPDF = { PDFUrl = ROOT .. RULES[lang], PDFPassword = "", PDFPage = 0, PDFPageOffset = 0 } } })
   -- pioches et rangées visibles
   for _, d in ipairs(DECKS) do
     spawnObjectData({ data = deckData(d, lang), callback_function = function(deck)
       deck.shuffle()
       Wait.time(function()
-        local step = d.k == "off" and 3.0 or 4.2
+        -- mise à l'échelle d'après la taille réelle : 3,6 (carrées) ou 2,5 (renforts) de large
+        local target = d.k == "off" and 2.5 or 3.6
+        local w = deck.getBounds().size.x
+        if w and w > 0 then local f = target / w; local sc = deck.getScale(); deck.setScale({ sc.x * f, sc.y, sc.z * f }) end
+        local step = target + 0.5
         for i = 0, 3 do deck.takeObject({ position = { d.row[1] + i * step, 1.5, d.row[3] }, rotation = { 0, 180, 0 }, smooth = true }) end
-      end, 0.8)
+      end, 1.0)
     end })
   end
   -- joueurs
