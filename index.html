@@ -875,7 +875,7 @@ function costHTML(card, cost) {
 }
 // Remplace dans les textes d'effet les mots qui ont un icône : tags, PV, Karma, autels
 const TAGW = { 'Prospérité': 'P', 'Dévotion': 'M', 'Connaissance': 'S', 'Arts': 'C' };
-function tagImg(k) { return `<img class="ti" src="img/${TAGICON[k]}.svg" alt="${E.TAG_NAMES[k]}" title="${E.TAG_NAMES[k]}">`; }
+function tagImg(k) { return TAGICON[k] ? `<img class="ti" src="img/${TAGICON[k]}.svg" alt="${E.TAG_NAMES[k]}" title="${E.TAG_NAMES[k]}">` : `<span class="tag" style="background:${TAGC[k]};display:inline-block;width:18px;height:18px;line-height:18px;border-radius:50%;text-align:center;color:#fff;font-weight:700;vertical-align:middle" title="Joker">?</span>`; }
 // Sur les tuiles Sanctuaire, les PV par rang sont déjà sur les cases : le texte commence par un lotus sans chiffre
 function wonderShort(W) { const t = E.wonderText(W), m = t.match(/^\d+(?: \/ \d+)* PV\s*/); return m ? `<span class="pv sm" title="${esc(W.vals.join(' / '))} PV"></span>` + iconize(t.slice(m[0].length)) : iconize(t); }
 // Même chose qu'iconize, avec les mots de la langue choisie (I18N[lang].ico)
@@ -1423,7 +1423,7 @@ const TUTO = [
   { t: 'À vous : déposez une offrande', s: '#tGuilds', act: true, p: 'Cliquez sur une des offrandes. Pour commencer, la Vie ou l’Enseignement sont de bons choix.', until: () => meTurn() && G.mainDone },
   { t: 'Les œuvres', s: '#tMarket1', p: 'Le chiffre dans la flamme {cout}, en haut à gauche d’une carte, est son coût : additionnez les niveaux des âmes que vous y consacrez. Une fois l’œuvre accomplie, ces âmes meurent et renaissent au niveau 0. Les cartes encadrées en vert sont réalisables.' },
   { t: 'À vous : accomplissez une œuvre', s: '#tMarket1', act: true, p: 'Cliquez sur une carte encadrée en vert, puis sur une case de votre mandala. Si rien n’est réalisable, cliquez sur « Tournez votre roue » dans le panneau d’action.', until: () => meTurn() && G.mainDone && !canBuildNow() },
-  { t: 'Votre mandala', s: '.city', p: 'Une grille de 3 × 3 : la première œuvre se pose dans la colonne de gauche, chaque suivante touche par un côté une œuvre déjà accomplie. En bas d’une carte : les tags qu’elle apporte ({P} Prospérité, {M} Dévotion, {S} Connaissance, {C} Arts) et ses points {pvq}. Passez la souris sur une œuvre pour revoir ses effets.' },
+  { t: 'Votre mandala', s: '.city', p: 'Une grille de 3 × 3 : la première œuvre se pose dans la colonne de gauche, chaque suivante touche par un côté une œuvre déjà accomplie. En bas d’une carte : les tags qu’elle apporte ({P} Prospérité, {M} Dévotion, {S} Connaissance, {C} Arts, ou {J} Joker, qui compte comme n’importe lequel, prérequis compris) et ses points {pvq}. Passez la souris sur une œuvre pour revoir ses effets.' },
   { t: 'À vous : terminez votre tour', s: '#endTurn', act: true, p: 'Cliquez sur {finbtn}. Le bot jouera ensuite.', until: () => !G || G.cur !== 0 },
   { t: 'Le bot joue…', act: true, p: 'Le journal, à droite, raconte ce qu’il fait.', until: () => meTurn() && !G.mainDone && !G.pending },
   { t: 'L’Éveil', s: '#tWheel', p: 'Une âme qui dépasse le niveau 5 atteint l’Éveil {eveil} et rejoint aussitôt le Sanctuaire {sanct} de votre choix, où elle marquera des points. Un effet de progression {upq} s’arrête au niveau 5 : seule la roue mène à l’Éveil. Vous avez 9 âmes à votre couleur, pas une de plus.' },
@@ -1443,7 +1443,7 @@ function tutoIcons(s) {
     vie: '<img class="ti" src="img/mar.svg" alt="">', ens: '<img class="ti" src="img/art.svg" alt="">', eru: '<img class="ti" src="img/eru.svg" alt="">',
     eveil: '<img class="ti" src="img/eveil.svg" alt="">', sanct: '<img class="ti" src="img/sanctuaire.svg" alt="">',
     jeune: '<img class="ti" src="img/age1.svg" alt="">', mure: '<img class="ti" src="img/age2.svg" alt="">', ancienne: '<img class="ti" src="img/age3.svg" alt="">',
-    P: tagImg('P'), M: tagImg('M'), S: tagImg('S'), C: tagImg('C'),
+    P: tagImg('P'), M: tagImg('M'), S: tagImg('S'), C: tagImg('C'), J: tagImg('J'),
   };
   return s.replace(/\{(\w+)\}/g, (m, k) => I[k] || m);
 }
@@ -2057,7 +2057,7 @@ function rulesHTML() {
   <p>Le coût est le chiffre en haut à gauche de la carte. S’il y a du Karma dessous, dépensez-le aussi. Consacrez-y des âmes dont la somme des niveaux atteint ce chiffre ; une âme de niveau 0 n’apporte rien, et l’on ne peut pas ajouter d’âme inutile. <strong>Les âmes consacrées meurent et renaissent au niveau 0</strong> : on perd leur sagesse, pas les âmes elles-mêmes. Exception : les œuvres marquées <strong>Sacrifice</strong> (œuvres de sage) libèrent ces âmes : elles retournent dans votre réserve. Les réductions d’autel et certaines œuvres réduisent le coût.</p>
   ${F.card}
   <h3>Conditions sur les cartes</h3>
-  <p><strong>Réduction d’autel</strong> (quelques œuvres) : 2 de moins par offrande sur l’autel indiqué, sans limite. <strong>Prérequis</strong> (toutes les œuvres de niveau 2 : ce sont les œuvres complexes) : avoir déjà ces tags dans son mandala ; le Joker ne compte pas. <strong>Prérequis Sanctuaire</strong> (les œuvres les plus fortes) : avoir au moins 1 âme sur un Sanctuaire. Une œuvre qui exige un âge (jeunesse, maturité, sagesse) n’a jamais de réduction d’autel : l’âge impose déjà le niveau des âmes à consacrer.</p>
+  <p><strong>Réduction d’autel</strong> (quelques œuvres) : 2 de moins par offrande sur l’autel indiqué, sans limite. <strong>Prérequis</strong> (toutes les œuvres de niveau 2 : ce sont les œuvres complexes) : avoir déjà ces tags dans son mandala ; chaque Joker remplace un tag manquant. <strong>Prérequis Sanctuaire</strong> (les œuvres les plus fortes) : avoir au moins 1 âme sur un Sanctuaire. Une œuvre qui exige un âge (jeunesse, maturité, sagesse) n’a jamais de réduction d’autel : l’âge impose déjà le niveau des âmes à consacrer.</p>
   <p><strong>Les quatre tags</strong> ont chacun leur style :</p>
   <ul class="rtags"><li><strong>Prospérité</strong> : fait grandir la lignée (de nouvelles âmes).</li>
   <li><strong>Dévotion</strong> : conduit à l’Éveil (âmes très avancées, âmes posées sur les Sanctuaires).</li>
@@ -2076,7 +2076,7 @@ function rulesHTML() {
   <h3>La roue et l’Éveil</h3>
   <p><strong>Un cycle continu.</strong> Une âme qui entre sur votre roue y reste. « Tournez votre roue » fait avancer toutes vos âmes d’une case. Une âme qui dépasse le niveau 5 atteint l’<strong>Éveil</strong> : elle rejoint aussitôt le Sanctuaire de votre choix (première place libre, dans un Sanctuaire où vous n’êtes pas encore) et y reste comme marqueur. Si aucun Sanctuaire ne vous est ouvert, elle retourne dans votre réserve. Les âmes des œuvres Sacrifice retournent aussi dans votre réserve.</p>
   <p>Un effet qui fait progresser une âme s’arrête au niveau 5 : seule la rotation de la roue lui fait atteindre l’Éveil.</p>
-  <p>Le Joker compte comme un tag de n’importe quel type : il s’ajoute à chaque décompte « par Prospérité », « nb de Dévotion », etc. Il compte aussi comme le type manquant pour « 1 tag de chaque type », et comme un type de plus pour « tags différents ». Seule exception : il ne remplit pas les prérequis.</p>
+  <p>Le Joker compte comme un tag de n’importe quel type : il s’ajoute à chaque décompte « par Prospérité », « nb de Dévotion », etc. Il compte aussi comme le type manquant pour « 1 tag de chaque type », comme un type de plus pour « tags différents », et remplace un tag manquant dans les prérequis.</p>
   ${F.wheel}
   <h3>Sanctuaires et fin de partie</h3>
   <p>Chaque Sanctuaire a une première place, qui vaut le plus, puis une seconde place sans limite où toutes les âmes suivantes marquent la seconde valeur ; leurs points sont comptés <strong>en fin de partie</strong>, avec vos tags à ce moment-là : on ne marque aucun PV pendant la partie, tout se calcule à la fin sur le carnet de score. <strong>Une seule âme par joueur et par Sanctuaire</strong> : si tous les Sanctuaires libres portent déjà une de vos âmes, l’âme éveillée retourne dans votre réserve. La fin est déclenchée quand <strong>un mandala compte 9 œuvres</strong>, ou quand il y a <strong>2 âmes par joueur</strong> sur les Sanctuaires (4 à 2 joueurs, 6 à 3, 8 à 4). Elle l’est aussi si les offrandes ou la pioche de niveau 1 sont épuisées. On termine alors le tour de table. Égalité : le plus haut total des niveaux des âmes restant sur la roue.</p>
