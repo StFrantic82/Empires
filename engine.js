@@ -51,10 +51,10 @@ const CARDS = [
   { id: 'a42', lvl: 1, g: 'eru', name: 'Classer les rouleaux', t: { S: 1 }, v: 2, k: 1, c: [1, 2], pv: 4, perm: { on: 'discard', g: 'eru', ops: [{ op: 'progress', n: 1, by: 1 }] }, d: D.A },
   { id: 'a43', sx: true, lvl: 1, g: 'art', name: 'Dessiner les plans du temple', t: { S: 2 }, v: 2, c: [1, 1], pv: 5, perm: { bypass1: true }, d: D.A },
   { id: 'a44', lvl: 1, g: 'eru', name: 'Creuser le puits', t: { S: 1 }, v: 2, c: [1], pv: 4, perm: { on: 'discard', g: 'mar', ops: [{ op: 'plan', n: 1 }] }, d: D.A },
-  { id: 'a45', lvl: 1, sx: true, name: 'Croque-monsieur', t: { J: 1 }, v: 7, k: 1, c: [1, 2], pv: 0, perm: { lineTurn: true }, d: D.A },
+  { id: 'a45', lvl: 1, sx: true, name: 'Croque-monsieur', t: { J: 1 }, v: 8, k: 1, c: [1, 2], pv: 0, perm: { lineTurn: true }, d: D.A },
   { id: 'a46', lvl: 1, g: 'art', name: 'Graver une stèle', t: { C: 1 }, v: 5, k: 1, c: [1, 2], pv: 0, end: { guild: 'eru', pts: 2 }, d: D.A, imm: [{ op: 'spend', k: 1, then: [{ op: 'gain', n: 1, lvl: 2 }] }] },
   { id: 'a49', lvl: 1, g: 'art', gd: true, name: 'Planter le bosquet sacré', t: { C: 2 }, v: 9, c: [1, 3], pv: 0, end: { row: 'C', pts: 2 }, d: D.A },
-  { id: 'a50', lvl: 1, g: 'voy', name: 'Accueillir un moine errant', t: { J: 1 }, v: 3, k: 2, c: [1, 1], pv: 0, imm: [{ op: 'takeGuild' }], d: D.A },
+  { id: 'a50', lvl: 1, g: 'voy', name: 'Accueillir un moine errant', t: { J: 1 }, v: 5, k: 2, c: [1, 1], pv: 0, imm: [{ op: 'takeGuild' }], d: D.A },
   // Niveau 2
   // Cadre bronze : payables uniquement avec des ouvriers de niveau 1 ou 2
   { id: 'a56', lvl: 1, name: 'Laver le linge au fleuve', t: { P: 1 }, v: 1, c: [1, 2], pv: 1, end: { col: 'P', pts: 2 }, d: D.A },
@@ -74,7 +74,7 @@ const CARDS = [
   { id: 'b16', lvl: 2, g: 'mar', req: { wonder: 1 }, f: 'br', fn: 4, name: 'Ériger le grand stupa', t: { M: 3 }, v: 9, k: 2, c: [3, 3], pv: 0, imm: [{ op: 'gain', n: 2, lvl: 2, free: true }], d: [{ op: 'recall', n: 9 }, { op: 'gain', n: 1, lvl: 2, free: true }] },
   { id: 'b18', lvl: 2, g: 'art', req: { wonder: 1 }, f: 'or', sx: true, name: 'Écrire l’épopée', t: { C: 3 }, v: 6, k: 3, c: [3, 4], pv: 7, d: [{ op: 'vp', n: 3 }] },
   { id: 'b19', lvl: 2, g: 'voy', req: { tags: { all: 1 } }, f: 'ag', name: 'Unir le royaume', t: {}, v: 4, k: 1, c: [1, 2, 3], pv: 11, d: [{ op: 'turn', n: 2 }] },
-  { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 6, k: 2, c: [1, 1, 2], pv: 4, imm: [{ op: 'progress', n: 2, by: { c: 'adjSame' } }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
+  { id: 'b21', lvl: 2, req: { tags: { P: 1 } }, g: 'eru', gd: true, name: 'Frapper la monnaie', t: { J: 1 }, v: 8, k: 2, c: [1, 1, 2], pv: 2, imm: [{ op: 'progress', n: 2, by: { c: 'adjSame' } }], d: [{ op: 'gain', n: 1, lvl: 4 }] },
   { id: 'b23', lvl: 2, req: { tags: { C: 1 } }, g: 'mar', gd: true, name: 'Dessiner le jardin sec', t: { P: 1, M: 1, S: 1, C: 1 }, v: 10, c: [2, 2, 3], pv: 1, d: [{ op: 'vp', n: 2 }] },
   // Niveau 2 — nouveaux bâtiments
   { id: 'b26', lvl: 2, g: 'eru', req: { tags: { P: 1, M: 1 } }, f: 'ag', name: 'Offrir un banquet au temple', t: { P: 1, M: 1 }, v: 8, k: 1, c: [2, 3], pv: 0, end: { guild: 'mar', pts: 2 }, d: D.A },
@@ -97,8 +97,8 @@ const CARDS = [
   { id: 'b56', lvl: 2, f: 'br', fn: 3, req: { tags: { P: 1 } }, name: 'Peupler les faubourgs', t: {}, v: 4, c: [2, 2, 2], pv: 0, end: { col3: 9 }, d: D.A },
   // Trois œuvres de niveau 2 ajoutées (30 au total) : une sans tag, deux Jokers
   { id: 'b61', lvl: 2, g: 'mar', req: { tags: { S: 1, C: 1 } }, f: 'ag', name: 'Restaurer le grand stupa', t: {}, v: 8, k: 2, c: [3, 4], pv: 0, end: { lines: 2 }, d: [{ op: 'gain', n: 4, lvl: 0 }] },
-  { id: 'b62', lvl: 2, g: 'art', req: { tags: { P: 1 } }, f: 'ag', name: 'Accueillir le pèlerin', t: { J: 1 }, v: 3, c: [2, 2], pv: 5, imm: [{ op: 'gain', n: 1, lvl: { c: 'adjSame', max: 5 } }], d: [{ op: 'vp', n: 2 }] },
-  { id: 'b63', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Rassembler les aumônes', t: { J: 1 }, v: 11, c: [2, 3], pv: 0, imm: [{ op: 'extraBuild' }], end: { guildEach: 2 }, d: [{ op: 'turn', n: 2 }] },
+  { id: 'b62', lvl: 2, g: 'art', req: { tags: { P: 1 } }, f: 'ag', name: 'Accueillir le pèlerin', t: { J: 1 }, v: 3, c: [2, 2], pv: 2, imm: [{ op: 'gain', n: 1, lvl: { c: 'adjSame', max: 5 } }], d: [{ op: 'vp', n: 2 }] },
+  { id: 'b63', lvl: 2, g: 'eru', req: { tags: { M: 1 } }, f: 'ag', name: 'Rassembler les aumônes', t: { J: 1 }, v: 12, c: [2, 3], pv: 0, imm: [{ op: 'extraBuild' }], end: { guildEach: 2 }, d: [{ op: 'turn', n: 2 }] },
 ];
 // Les bâtiments ne sont plus des cartes de guilde : ils ne gardent un symbole de guilde que s'ils ont une réduction de guilde
 for (const c of CARDS) { if (!c.gd) delete c.g; delete c.d; }
@@ -279,8 +279,8 @@ function num(G, pi, v) {
     x = v.c === 'adjDiff' ? Math.min(4, TAGS.filter(k => a[k] > 0).length + a.J) : Math.min(5, Math.max(...TAGS.map(k => a[k])) + a.J);
   }
   else if (v.c === 'maxT') x = Math.min(5, Math.max(...TAGS.map(k => t[k] || 0)) + (t.J || 0)); // tag le plus présent (les Jokers s'y ajoutent)
-  else if (v.c === 'PM') x = t.P + t.M;
-  else x = t[v.c];
+  else if (v.c === 'PM') x = t.P + t.M + t.J; // le Joker compte comme un tag de n'importe quel type
+  else x = (t[v.c] || 0) + (TAGS.includes(v.c) ? t.J : 0);
   return v.max != null ? Math.min(v.max, x) : x;
 }
 const rowOf = i => Math.floor(i / 3), colOf = i => i % 3;
@@ -294,7 +294,7 @@ function discountFor(G, pi, card) {
   let d = 0;
   for (const cell of G.players[pi].grid) if (cell) {
     const pm = BY_ID[cell.id].perm;
-    if (pm && pm.discount && (!pm.tag || (card.t[pm.tag] || 0) > 0) && (!pm.lvl || pm.lvl === card.lvl)) d += pm.discount;
+    if (pm && pm.discount && (!pm.tag || (card.t[pm.tag] || 0) > 0 || (card.t.J || 0) > 0) && (!pm.lvl || pm.lvl === card.lvl)) d += pm.discount;
   }
   if (card.gd && G.opts.guildDiscount !== false && card.g !== 'voy') d += GD_STEP * ((G.players[pi].guilds || {})[card.g]?.length || 0); // pas de plafond
   return d;
@@ -712,7 +712,8 @@ function wonderPointsRaw(G, pi, wi, slotIndex) {
   const W = W_BY_ID[G.wonders[wi].id]; const base = W.vals[Math.min(slotIndex, W.vals.length - 1)] || 0; // toutes les âmes après la 1re marquent la 2e valeur
   if (W.multG) return base * G.players[pi].guilds[W.multG].length;
   if (W.by) return base * wonderCount(G.players[pi], W.by);
-  return W.mult ? base * tagCounts(G.players[pi])[W.mult] : base;
+  if (W.mult) { const t = tagCounts(G.players[pi]); return base * ((t[W.mult] || 0) + t.J); }
+  return base;
 }
 function placeOnWonder(G, pi, wi) {
   const w = G.wonders[wi], W = W_BY_ID[w.id], p = G.players[pi];
@@ -773,7 +774,7 @@ function apply(G, a) {
       if (cover) { G.disc[1].push(p.grid[a.cell].id); }
       // effets permanents « quand vous construisez » des bâtiments déjà en place
       const triggers = [];
-      for (const c of p.grid) if (c) { const pm = BY_ID[c.id].perm; if (pm && pm.on === 'build' && (card.t[pm.tag] || 0) > 0) triggers.push(...pm.ops); }
+      for (const c of p.grid) if (c) { const pm = BY_ID[c.id].perm; if (pm && pm.on === 'build' && ((card.t[pm.tag] || 0) > 0 || (card.t.J || 0) > 0)) triggers.push(...pm.ops); }
       p.grid[a.cell] = { id, occ: false };
       if (kc) p.st.kCard = (p.st.kCard || 0) + kc; if (byp) p.st.kByp = (p.st.kByp || 0) + byp;
       p.st.built++; G.mainDone = true; G._lastCell = a.cell; cs(G, id).b++;
@@ -919,15 +920,15 @@ function endPoints(G, pi) {
     if (e.col || e.row) {
       const tag = e.col || e.row; let n = 0;
       const cross = hasPerm(p, 'cross');
-      for (let j = 0; j < 9; j++) if (p.grid[j] && (cross ? colOf(j) === colOf(i) || rowOf(j) === rowOf(i) : e.col ? colOf(j) === colOf(i) : rowOf(j) === rowOf(i))) n += BY_ID[p.grid[j].id].t[tag] || 0;
+      for (let j = 0; j < 9; j++) if (p.grid[j] && (cross ? colOf(j) === colOf(i) || rowOf(j) === rowOf(i) : e.col ? colOf(j) === colOf(i) : rowOf(j) === rowOf(i))) n += (BY_ID[p.grid[j].id].t[tag] || 0) + (BY_ID[p.grid[j].id].t.J || 0);
       pts += n * e.pts;
-    } else if (e.perTag) pts += e.perTag.reduce((s, k) => s + t[k], 0) * e.pts;
+    } else if (e.perTag) pts += (e.perTag.reduce((s, k) => s + t[k], 0) + t.J) * e.pts;
     else if (e.perWheel) pts += Math.floor(wheelCount(p) * e.perWheel);
     else if (e.adjDiff) { const r = rowOf(i), c = colOf(i), nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]; if (hasPerm(p, 'diag')) nb.push([r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]); const seen = new Set(); for (const [a, b] of nb) if (a >= 0 && a < 3 && b >= 0 && b < 3 && p.grid[a * 3 + b]) for (const k in BY_ID[p.grid[a * 3 + b].id].t) if (BY_ID[p.grid[a * 3 + b].id].t[k] > 0) seen.add(k); pts += seen.size * e.adjDiff; }
     else if (e.adjAny || e.adjTag) {
       const r = rowOf(i), c = colOf(i);
       const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]; if (hasPerm(p, 'diag')) nb.push([r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]);
-      for (const [a, b] of nb) if (a >= 0 && a < 3 && b >= 0 && b < 3 && p.grid[a * 3 + b]) pts += e.adjAny ? e.adjAny : (BY_ID[p.grid[a * 3 + b].id].t[e.adjTag] || 0) * e.pts; // chaque symbole compte : une œuvre à 2 symboles rapporte 2 fois
+      for (const [a, b] of nb) if (a >= 0 && a < 3 && b >= 0 && b < 3 && p.grid[a * 3 + b]) pts += e.adjAny ? e.adjAny : ((BY_ID[p.grid[a * 3 + b].id].t[e.adjTag] || 0) + (BY_ID[p.grid[a * 3 + b].id].t.J || 0)) * e.pts; // chaque symbole compte : une œuvre à 2 symboles rapporte 2 fois
     }
     else if (e.corner) pts += [0, 2, 6, 8].includes(i) ? e.corner : 0;
     else if (e.col3) pts += colOf(i) === 2 ? e.col3 : 0;
