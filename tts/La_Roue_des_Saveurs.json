@@ -53,9 +53,9 @@
    "GUID": "5e7a02",
    "Nickname": "Épices · Spices · Spezie (1)",
    "Transform": {
-    "posX": 11,
+    "posX": -17,
     "posY": 1,
-    "posZ": 2.5,
+    "posZ": 1,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
@@ -108,9 +108,9 @@
    "GUID": "5e7a03",
    "Nickname": "Épices · Spices · Spezie (5)",
    "Transform": {
-    "posX": 11,
+    "posX": -17,
     "posY": 1,
-    "posZ": 6,
+    "posZ": 5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
