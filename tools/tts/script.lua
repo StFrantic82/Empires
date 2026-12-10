@@ -99,12 +99,18 @@ function setup(lang, clicker)
   local players = {}
   for _, c in ipairs(seated) do if #players < 4 then players[#players + 1] = c end end
   local n = NPLAYERS or math.max(#players, 1)
-  for _, c in ipairs({ "White", "Red", "Blue", "Green", "Yellow", "Orange", "Purple", "Pink" }) do
+  for _, c in ipairs({ "Teal", "Yellow", "Red", "Purple", "White", "Blue", "Green", "Orange" }) do
     if #players >= n then break end
     local used = false; for _, p in ipairs(players) do if p == c then used = true end end
     if not used then players[#players + 1] = c end
   end
   while #players > n do table.remove(players) end
+  local PAL = { Teal = { 0.1, 0.72, 0.82 }, Yellow = { 0.85, 0.64, 0.05 }, Red = { 0.8, 0.12, 0.12 }, Purple = { 0.5, 0.2, 0.72 } }
+  local ORDER = { "Teal", "Yellow", "Red", "Purple" }
+  TINT = {}
+  local used = {}
+  for i, c in ipairs(players) do if PAL[c] and not used[c] then TINT[i] = PAL[c]; used[c] = true end end
+  for i = 1, #players do if not TINT[i] then for _, c in ipairs(ORDER) do if not used[c] then TINT[i] = PAL[c]; used[c] = true; break end end end end
   -- règles
   spawnObjectData({ data = { Name = "Custom_PDF", Nickname = TXT[lang].rules,
     Transform = { posX = 25, posY = 1, posZ = 6, rotX = 0, rotY = 180, rotZ = 0, scaleX = 1.4, scaleY = 1, scaleZ = 1.4 },
@@ -138,7 +144,7 @@ function setup(lang, clicker)
     BOARDS[board.getGUID()] = { si = i, lang = lang, color = color }
     addTurnButton(board, lang)
 
-    local tint = Color.fromString(color)
+    local tint = TINT[i]
     Wait.time(function()
       local half = board.getBounds().size.x / 2
       local rad = half * 0.5
@@ -147,7 +153,7 @@ function setup(lang, clicker)
         token("toque.png", vec(seat, math.cos(a) * rad, math.sin(a) * rad), seat.rot, 0.2, tint, TXT[lang].toque)
       end
       for k = 0, 5 do
-        token("toque.png", vec(seat, -half - 1.1, -half + 0.6 + k * 1.05), seat.rot, 0.2, tint, TXT[lang].toque .. " (" .. TXT[lang].reserve .. ")")
+        token("toque.png", { -20 - (i - 1) * 2.6 - (k % 2) * 1.0, 1.3, 0.2 + math.floor(k / 2) * 1.1 }, 180, 0.2, tint, TXT[lang].toque .. " (" .. TXT[lang].reserve .. ")")
       end
       token("spice1.png", vec(seat, -half - 1.2, -half + 7.4), seat.rot, 0.3, nil, TXT[lang].spice)
     end, 1.2)
