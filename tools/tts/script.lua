@@ -5,9 +5,9 @@ NAMES = {fr={w1={"Blanquette de veau","Crêpes","Rillettes","Plateau de charcute
 ROOT = "https://raw.githubusercontent.com/StFrantic82/Empires/main/"
 RULES = { fr = "regles-cuisine.pdf", en = "regles-cuisine-en.pdf", it = "regles-cuisine-it.pdf" }
 TXT = {
-  fr = { setup = "Mise en place terminée. Bonne partie !", w1 = "Recettes niv. 1", w2 = "Recettes niv. 2", sanct = "Restaurants étoilés", off = "Renforts", board = "Plateau", rules = "Règles", reserve = "réserve", spice = "Épice", first = "Premier joueur", toque = "Toque" },
-  en = { setup = "Setup complete. Enjoy the game!", w1 = "Level 1 recipes", w2 = "Level 2 recipes", sanct = "Starred restaurants", off = "Reinforcements", board = "Board", rules = "Rules", reserve = "reserve", spice = "Spice", first = "First player", toque = "Cook" },
-  it = { setup = "Preparazione completata. Buona partita!", w1 = "Ricette liv. 1", w2 = "Ricette liv. 2", sanct = "Ristoranti stellati", off = "Rinforzi", board = "Plancia", rules = "Regole", reserve = "riserva", spice = "Spezia", first = "Primo giocatore", toque = "Cuoco" },
+  fr = { setup = "Mise en place terminée. Bonne partie !", w1 = "Recettes niv. 1", w2 = "Recettes niv. 2", sanct = "Restaurants étoilés", off = "Renforts", board = "Plateau", rules = "Règles", reserve = "réserve", spice = "Épice", first = "Premier joueur", toque = "Toque", turn = "Tourner la roue", star = "décroche l’Étoile : placez-la sur un Restaurant étoilé." },
+  en = { setup = "Setup complete. Enjoy the game!", w1 = "Level 1 recipes", w2 = "Level 2 recipes", sanct = "Starred restaurants", off = "Reinforcements", board = "Board", rules = "Rules", reserve = "reserve", spice = "Spice", first = "First player", toque = "Cook", turn = "Turn the wheel", star = "earns the Star: place it on a Starred restaurant." },
+  it = { setup = "Preparazione completata. Buona partita!", w1 = "Ricette liv. 1", w2 = "Ricette liv. 2", sanct = "Ristoranti stellati", off = "Rinforzi", board = "Plancia", rules = "Regole", reserve = "riserva", spice = "Spezia", first = "Primo giocatore", toque = "Cuoco", turn = "Gira la ruota", star = "conquista la Stella: mettila su un Ristorante stellato." },
 }
 -- k = nom de la planche, n = nb de cartes, w/h = grille de la planche, sx/sz = échelle de la carte
 DECKS = {
@@ -17,21 +17,47 @@ DECKS = {
   { k = "off", id = 4, n = 54, w = 10, h = 6, sx = 1.1, sz = 1.1, pos = { -13, 1, -2.8 }, row = { -7.4, 1, -3.0 } },
 }
 SEATS = {
-  { pos = { -21, 1, -14 }, rot = 180 }, { pos = { 21, 1, -14 }, rot = 180 },
-  { pos = { 21, 1, 14 }, rot = 0 }, { pos = { -21, 1, 14 }, rot = 0 },
+  { pos = { -22, 1, -14 }, rot = 180 }, { pos = { 6, 1, -14 }, rot = 180 },
+  { pos = { 22, 1, 14 }, rot = 0 }, { pos = { -6, 1, 14 }, rot = 0 },
 }
 done = false
+BOARDS = {}
 
-function onLoad()
+function onSave() return JSON.encode({ done = done, boards = BOARDS }) end
+function addTurnButton(board, lang)
+  Wait.time(function()
+    board.createButton({ click_function = "turnWheel", function_owner = Global, label = "", tooltip = TXT[lang].turn, position = { 0, 0.15, 0 }, width = 260, height = 260, color = { 1, 1, 1, 0 }, hover_color = { 1, 0.85, 0.4, 0.35 }, press_color = { 1, 0.85, 0.4, 0.6 } })
+  end, 1)
+end
+function onLoad(state)
+  if state and state ~= "" then
+    local d = JSON.decode(state)
+    if d then done = d.done or false; BOARDS = d.boards or {} end
+    for guid, info in pairs(BOARDS) do local b = getObjectFromGUID(guid); if b then addTurnButton(b, info.lang) end end
+  end
   local t = getObjectFromGUID("5e7a01")
   if t and not done then
-    local b = { function_owner = Global, width = 520, height = 170, font_size = 95, color = { 0.95, 0.9, 0.8 }, font_color = { 0.23, 0.15, 0.1 } }
-    local function add(fn, label, x) local o = {} for k, v in pairs(b) do o[k] = v end o.click_function = fn o.label = label o.position = { x, 0.2, 0.62 } t.createButton(o) end
-    add("setupFR", "Français", -0.6); add("setupEN", "English", 0); add("setupIT", "Italiano", 0.6)
-    t.createButton({ click_function = "noop", function_owner = Global, label = "Langue · Language · Lingua", position = { 0, 0.2, 0.36 }, width = 0, height = 0, font_size = 80, font_color = { 0.95, 0.89, 0.72 } })
+    local b = { function_owner = Global, width = 520, height = 150, font_size = 90, color = { 0.95, 0.9, 0.8 }, font_color = { 0.23, 0.15, 0.1 } }
+    local function add(fn, label, x, z, w) local o = {} for k, v in pairs(b) do o[k] = v end o.click_function = fn o.label = label o.position = { x, 0.2, z } if w then o.width = w end t.createButton(o) end
+    t.createButton({ click_function = "noop", function_owner = Global, label = "Joueurs · Players · Giocatori", position = { 0, 0.2, 0.22 }, width = 0, height = 0, font_size = 75, font_color = { 0.95, 0.89, 0.72 } })
+    add("set2", "2", -0.45, 0.40, 260); add("set3", "3", 0, 0.40, 260); add("set4", "4", 0.45, 0.40, 260)
+    t.createButton({ click_function = "noop", function_owner = Global, label = "Langue · Language · Lingua", position = { 0, 0.2, 0.60 }, width = 0, height = 0, font_size = 75, font_color = { 0.95, 0.89, 0.72 } })
+    add("setupFR", "Français", -0.6, 0.78); add("setupEN", "English", 0, 0.78); add("setupIT", "Italiano", 0.6, 0.78)
+    showCount(t)
   end
 end
 function noop() end
+NPLAYERS = nil
+function showCount(t)
+  for k = 2, 4 do
+    local idx = k + 0 -- boutons 2, 3, 4 = index 1, 2, 3 (l'index 0 est le titre « Joueurs »)
+    t.editButton({ index = k - 1, color = (NPLAYERS == k) and { 0.85, 0.63, 0.23 } or { 0.95, 0.9, 0.8 } })
+  end
+end
+local function setN(n) NPLAYERS = n; local t = getObjectFromGUID("5e7a01"); if t then showCount(t) end end
+function set2() setN(2) end
+function set3() setN(3) end
+function set4() setN(4) end
 function setupFR(o, c) setup("fr", c) end
 function setupEN(o, c) setup("en", c) end
 function setupIT(o, c) setup("it", c) end
@@ -49,7 +75,7 @@ local function deckData(d, lang)
     Transform = { posX = d.pos[1], posY = d.pos[2], posZ = d.pos[3], rotX = 0, rotY = 180, rotZ = 180, scaleX = d.sx, scaleY = 1, scaleZ = d.sz } }
 end
 
-local function vec(seat, up, right)
+function vec(seat, up, right)
   local r = math.rad(seat.rot)
   local ux, uz = -math.sin(r), -math.cos(r)
   local rx, rz = -math.cos(r), math.sin(r)
@@ -65,8 +91,16 @@ function setup(lang, clicker)
   if done then return end
   done = true
   local t = getObjectFromGUID("5e7a01"); if t then t.clearButtons(); t.setPositionSmooth({ 25, 1.2, -6 }) end
-  local players = getSeatedPlayers()
-  if #players == 0 then players = { clicker or "White" } end
+  local seated = getSeatedPlayers()
+  local players = {}
+  for _, c in ipairs(seated) do if #players < 4 then players[#players + 1] = c end end
+  local n = NPLAYERS or math.max(#players, 1)
+  for _, c in ipairs({ "White", "Red", "Blue", "Green", "Yellow", "Orange", "Purple", "Pink" }) do
+    if #players >= n then break end
+    local used = false; for _, p in ipairs(players) do if p == c then used = true end end
+    if not used then players[#players + 1] = c end
+  end
+  while #players > n do table.remove(players) end
   -- règles
   spawnObjectData({ data = { Name = "Custom_PDF", Nickname = TXT[lang].rules,
     Transform = { posX = 25, posY = 1, posZ = 6, rotX = 0, rotY = 180, rotZ = 0, scaleX = 1.4, scaleY = 1, scaleZ = 1.4 },
@@ -92,23 +126,67 @@ function setup(lang, clicker)
     local board = spawnObject({ type = "Custom_Tile", position = { seat.pos[1], 1, seat.pos[3] }, rotation = { 0, seat.rot, 0 }, scale = { 4.2, 1, 4.2 } })
     board.setCustomObject({ image = BASE .. lang .. "/board.jpg", type = 0, thickness = 0.2 })
     board.setName(TXT[lang].board .. " — " .. color); board.setLock(true)
+    BOARDS[board.getGUID()] = { si = i, lang = lang, color = color }
+    addTurnButton(board, lang)
+
     local tint = Color.fromString(color)
     Wait.time(function()
       local half = board.getBounds().size.x / 2
       local rad = half * 0.5
       for lvl = 0, 2 do
         local a = math.rad(60 * lvl)
-        token("toque.png", vec(seat, math.cos(a) * rad, math.sin(a) * rad), seat.rot, 0.32, tint, TXT[lang].toque)
+        token("toque.png", vec(seat, math.cos(a) * rad, math.sin(a) * rad), seat.rot, 0.2, tint, TXT[lang].toque)
       end
       for k = 0, 5 do
-        token("toque.png", vec(seat, half - 1.2 - (k % 3) * 1.4, half + 1.4 + math.floor(k / 3) * 1.4), seat.rot, 0.32, tint, TXT[lang].toque .. " (" .. TXT[lang].reserve .. ")")
+        token("toque.png", vec(seat, half - 1.2 - (k % 3) * 1.2, -half - 1.2 - math.floor(k / 3) * 1.2), seat.rot, 0.2, tint, TXT[lang].toque .. " (" .. TXT[lang].reserve .. ")")
       end
-      token("spice1.png", vec(seat, -half + 1, half + 1.6), seat.rot, 0.45, nil, TXT[lang].spice)
+      token("spice1.png", vec(seat, -half + 1.5, -half - 1.4), seat.rot, 0.3, nil, TXT[lang].spice)
     end, 1.2)
   end
   -- premier joueur au hasard
   local fp = players[math.random(#players)]
   local fi = 1; for i, c in ipairs(players) do if c == fp then fi = i end end
-  token("first.png", vec(SEATS[math.min(fi, 4)], 3, -6), 0, 0.6, nil, TXT[lang].first)
+  token("first.png", vec(SEATS[math.min(fi, 4)], -1, -7), 0, 0.5, nil, TXT[lang].first)
   broadcastToAll(TXT[lang].setup .. "  (" .. TXT[lang].first .. " : " .. fp .. ")", { 1, 0.85, 0.5 })
+end
+
+-- Tourne la roue d'un plateau : chaque toque posée sur la roue gagne un niveau ;
+-- celle qui dépasse le niveau 5 quitte la roue (à placer sur un Restaurant étoilé).
+function turnWheel(board, clicker)
+  local info = BOARDS[board.getGUID()]; if not info then return end
+  local seat, lang = SEATS[info.si], info.lang
+  local c = board.getPosition()
+  local half = board.getBounds().size.x / 2
+  local r = math.rad(seat.rot)
+  local ux, uz, rx, rz = -math.sin(r), -math.cos(r), -math.cos(r), math.sin(r)
+  local bySector, moves = {}, {}
+  for _, o in ipairs(getObjects()) do
+    if o.getName():find(TXT[lang].toque, 1, true) then
+      local p = o.getPosition()
+      local dx, dz = p.x - c.x, p.z - c.z
+      local dist = math.sqrt(dx * dx + dz * dz)
+      if dist < half * 0.8 then
+        local up, rt = dx * ux + dz * uz, dx * rx + dz * rz
+        local deg = math.deg(math.atan2(rt, up)) % 360
+        local lvl = math.floor((deg + 30) / 60) % 6
+        moves[#moves + 1] = { o = o, lvl = lvl + 1 }
+      end
+    end
+  end
+  local stars = 0
+  for _, m in ipairs(moves) do
+    if m.lvl > 5 then
+      stars = stars + 1
+      local q = { c.x + ux * (half + 1) + rx * (-half + stars * 1.2), c.y + 0.5, c.z + uz * (half + 1) + rz * (-half + stars * 1.2) }
+      m.o.setPositionSmooth(q, false, true)
+      broadcastToAll(info.color .. " : " .. TXT[lang].toque .. " " .. TXT[lang].star, { 0.85, 0.7, 1 })
+    else
+      local k = bySector[m.lvl] or 0; bySector[m.lvl] = k + 1
+      local a = math.rad(60 * m.lvl)
+      local rad = half * (0.5 - 0.12 * math.floor(k / 3))
+      local t = ((k % 3) - 1) * 0.75 * half / 4.2
+      local up, rt = math.cos(a) * rad - math.sin(a) * t, math.sin(a) * rad + math.cos(a) * t
+      m.o.setPositionSmooth({ c.x + ux * up + rx * rt, c.y + 0.5 + k * 0.05, c.z + uz * up + rz * rt }, false, true)
+    end
+  end
 end
