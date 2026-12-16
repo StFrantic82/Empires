@@ -1,5 +1,7 @@
 # La Roue des Vies
 
+> **Fiche de reprise complète : [NOTES-PROJET.md](NOTES-PROJET.md)** (à lire en premier).
+
 Prototype du jeu de société **La Roue des Vies** (anciennement « Empires »), de Matthieu Verdier et Régis Crosnier.
 
 Chaque joueur guide des âmes sur la roue du Samsara (niveaux 0 à 5). Leurs œuvres forment un mandala de 3 × 3 cartes ; les âmes consacrées à une œuvre renaissent au niveau 0, et celles qui dépassent le niveau 5 atteignent l'Éveil et posent des marqueurs sur les sanctuaires.
