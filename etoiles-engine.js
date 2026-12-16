@@ -42,41 +42,41 @@
      Un « * » multiplie : aP/aM/aS/aC tags adjacents, tP/tM/tS/tC tags du menu, d types différents adjacents, w cuisiniers sur la roue, g patchs sur la roue, v secteurs avec au moins 1 patch, f secteurs complets (2 patchs), n recettes de niveau 2 du menu, o cuisiniers sortis avec le patch, z 1 si aucun cuisinier ne sort avec le patch. */
   // Niveaux 1 et 2 : tags et prérequis repris tels quels de engine.js (données des auteurs). NE PAS LES MODIFIER. « 1 étoile » remplace « une toque sur un Restaurant étoilé ».
   const RAW1 = `
-a29|Soupe au pistou|P|1.3|0|0||i:H1
-a5|Rillettes|P|1.5 1.2|0|0||i:U1;1:U1
+a29|Soupe au pistou|P|1.3|1|0||i:H1
+a5|Rillettes|P|1.5 1.2|1|0||i:U1;1:U1
 a56|Quiche lorraine|P|1.4|0|0||s:n2:U1
 a27|Œufs mimosa|P|1.3 1.4|0|0||i:U1
 a28|Salade niçoise|P|1.3 1.3|0|1||
 a7|Soupe à l’oignon|P|1.6 1.3|0|0||p:accueil
 a11|Poireaux vinaigrette|P|1.3|0|0||i:H1*aP
-a6|Plateau de charcuterie|PP|1.4 1.3|0|0||
+a6|Plateau de charcuterie|PP|1.4 1.3|1|0||
 a55|Steak-frites|M|1.4 1.2|0|0||i:R1*aM
-a9|Cassoulet|M|1.5 1.4|0|1||i:;1:R1
-a57|Couscous|M|1.6 1.4 1.2|0|0||s:n2:R1
-a38|Hachis parmentier|M|1.4|0|1||
-a60|Blanquette de veau|M|2.5 1.4|0|2||
+a9|Cassoulet|M|1.5 1.4|1|1||i:;1:R1
+a57|Couscous|M|1.6 1.4 1.2|2|1||s:n2:R1
+a38|Hachis parmentier|M|1.4|1|1||
+a60|Blanquette de veau|M|2.5 1.4|1|2||
 a10|Tartiflette|M|1.5 1.3|1|1||i:R1*f
-a35|Rougail saucisse|M|1.3 1.4|0|1||
-a12|Potée auvergnate|MM|2.6 1.4 1.2|0|1||
+a35|Rougail saucisse|M|1.3 1.4|2|2||
+a12|Potée auvergnate|MM|2.6 1.4 1.2|1|1||
 a61|Clafoutis aux cerises|S|1.4|0|0||i:A1;1:A2
 a53|Profiteroles|S|1.4 1.2|1|0||i:W1;1:W1
 a42|Crème brûlée|S|1.3|1|0||p:colonne
 a1|Crêpes|S|1.3|0|0||i:A1
 a34|Mousse au chocolat|S|1.5 1.2|0|0||s:n0:A2
-a44|Riz au lait|S|1.4 1.3|0|0||i:A1*aS
-a40|Tarte Tatin|S|1.5 1.2|0|0||i:A1*w
-a43|Millefeuille|SS|2.4 1.3|0|0||i:W1
+a44|Riz au lait|S|1.4 1.3|1|0||i:A1*aS
+a40|Tarte Tatin|S|1.5 1.2|1|0||i:A1*w
+a43|Millefeuille|SS|2.4 1.3|1|0||i:W1
 a51|Café gourmand|C|1.4 1.2|0|0||i:S1*d
 a16|Chocolat chaud|C|1.3|0|0||i:S2;1:S2
 a46|Citronnade maison|C|1.4 1.2|0|0||i:T1
 a20|Diabolo menthe|C|1.3|0|0||i:S1*aC
 a15|Ti-punch|C|1.4 1.2|0|0||p:pose1
 a52|Panaché|C|1.3 1.2|0|0||
-a14|Thé à la menthe|C|1.5|0|0||p:tour
-a49|Vin chaud|CC|2.5 1.4|1|0||i:S2+S1*f
+a14|Thé à la menthe|C|1.5|1|0||p:tour
+a49|Vin chaud|CC|2.5 1.4|2|0||i:S2+S1*f
 a50|Casse-croûte|J|1.4 1.2|0|0||
 a45|Croque-monsieur|J|1.4 1.3|0|0||i:A1
-a25|Ratatouille||1.4|0|1||p:troc
+a25|Ratatouille||1.4|1|1||p:troc
 a62|Pain de campagne||1.2|0|1||`;
   const RAW2 = `
 b5|Saint-Jacques à la bretonne|P|2.5 1.4 1.3|1|1|P|i:U1;1:H2
@@ -84,10 +84,10 @@ b38|Caviar d’Aquitaine|P|2.3 1.4|4|1|PC|i:H3+U2
 b8|Plateau de fruits de mer|P|2.5 1.4 1.3 1.2|1|1|P|i:U2
 b12|Trilogie d’amuse-bouches|PPP|2.5 1.4 1.3|1|2|1|
 b56|Œuf parfait à la truffe||3.4 1.3|2|1|P|i:H3
-b33|Bœuf bourguignon|M|2.5 1.3 1.4|1|3|M|
-b44|Méchoui|M|2.5 1.3 1.4 1.3|2|2|1|i:R1*aM
+b33|Bœuf bourguignon|M|2.5 1.3 1.4|2|3|M|
+b44|Méchoui|M|2.5 1.3 1.4 1.3|3|2|1|i:R1*aM
 b6|Aligot géant|M|2.4 1.3 1.3|1|1|M|p:ligne
-b16|Bouillabaisse|MMM|2.4 1.4 1.3|2|1|1|s:g2:R1
+b16|Bouillabaisse|MMM|2.4 1.4 1.3|3|1|1|s:g2:R1
 b13|Coq au vin|MC|2.5 1.3 1.3|2|1|1|i:T3
 b14|Baba au rhum|S|2.4 1.4 1.2|2|1|SC|i:W1
 b28|Saint-Honoré|S|2.5 1.3 1.2|1|1|S|i:A1*tS
@@ -97,16 +97,16 @@ b4|Cocktail moléculaire|C|3.4 1.3|2|0|C|i:T2
 b60|Kir royal|C|2.4 1.3 1.2|1|1|MC|i:S1*tC
 b51|Hypocras|C|2.5 1.3|3|1|C|i:S1*v
 b18|Café brûlot flambé|CCC|2.4 2.4 1.4|3|2|1|i:T3
-b26|Pot-au-feu|PM|2.6 1.5 1.4|1|1|PM|i:H2;1:H3
+b26|Pot-au-feu|PM|2.6 1.5 1.4|2|1|PM|i:H2;1:H3
 b10|Foie gras au pain d’épices|PS|2.5 1.4 1.3|4|2|MS|i:A1*w
 b11|Huîtres au champagne|PC|2.3 1.4 1.2|2|1|PC|i:H1*aP+S1*aC
 b31|Canard à l’orange|MS|3.5 1.5 1.3|2|2|1|i:A4
 b7|Café liégeois|SC|2.4 1.4 1.3|2|1|C|i:A1*d
-b23|Carbonade flamande|PMSC|2.5 1.4 1.3|1|1|C|
+b23|Carbonade flamande|PMSC|2.5 1.4 1.3|2|1|C|
 b62|Plateau de fromages|J|2.3 1.3 1.2|2|1|P|p:gala
 b21|Tajine aux épices|J|2.6 1.3|4|1|P|i:S1*n
 b63|Brunch|J|2.5 1.4 1.3|2|1|M|i:R1*f
-b61|Choucroute royale||2.4 1.4 1.3|1|3|SC|
+b61|Choucroute royale||2.4 1.4 1.3|2|3|SC|
 b19|Fondue||2.4 1.5 1.3|2|1|PMSC|p:gradeM
 b32|Pâté en croûte||3.5 1.3|2|1|M|p:plus`;
   // Niveau 3 : l'étoile attend sur la carte jusqu'à ce que la condition soit remplie (option later)
@@ -120,7 +120,7 @@ c6|Accord mets et vins|C|3.5 2.5 1.3|5|0|count.C.4
 c7|Homard en Bellevue|P|3.5 2.6 1.4|4|0|count.P.4
 c8|Banquet de Carême|J|3.6 2.6 1.4 1.3|4|0|corners.4
 c9|Tournedos Rossini|M|3.5 2.5 1.4|4|0|full.2
-c10|Omelette norvégienne|S|3.6 2.5 1.3 1.3|3|0|sectors.5
+c10|Omelette norvégienne|S|3.6 2.5 1.3 1.3|3|0|sectors.6
 c11|Consommé Célestine|P|3.6 2.4 1.3|3|0|sets.2
 c12|Fontaine de champagne|C|3.4 2.6 1.4|4|0|cover.4`;
 
@@ -207,14 +207,14 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     const T = { P: 'Entrées', M: 'Plats', S: 'Desserts', C: 'Boissons' }[c.tag];
     return {
       line: `${c.n} ${T} sur une même ligne ou colonne, cette recette comprise.`,
-      count: `${c.n} ${T} dans votre menu, cette recette comprise.`,
-      around: `Entourée d’au moins ${c.n} tags de types différents.`,
+      count: `Avoir au moins ${c.n} ${T} dans votre menu. Cette recette compte.`,
+      around: `Les recettes adjacentes ont au moins ${c.n} tags différents.`,
       empty: 'Aucun cuisinier sur votre roue.',
-      few: `Au plus ${c.n} ${pl(c.n, 'cuisinier', 'cuisiniers')} sur votre roue.`,
-      adj2: `Adjacente à ${c.n} recettes de niveau 2 ou 3.`,
-      corners: 'Les 4 coins de votre menu sont occupés, cette recette comprise.',
+      few: `Avoir ${c.n} ${pl(c.n, 'cuisinier', 'cuisiniers')} ou moins sur votre roue.`,
+      adj2: `Avoir au moins ${c.n} recettes adjacentes de niveau 2 ou 3.`,
+      corners: 'Avoir une recette dans chaque coin de votre menu.',
       gold: 'Avoir au moins 1 patch Or sur votre roue.',
-      sectors: `Au moins ${c.n} secteurs de votre roue occupés, cette recette comprise.`,
+      sectors: c.n >= SECT ? 'Avoir au moins 1 cuisinier sur chaque secteur de votre roue.' : `Avoir des cuisiniers sur au moins ${c.n} secteurs différents de votre roue.`,
       sets: `Avoir au moins ${c.n} commis, ${c.n} sous-chefs et ${c.n} chefs dans votre brigade.`,
       full: `Avoir au moins ${c.n} secteurs complets (2 patchs) sur votre roue.`,
       cover: `Avoir un patch sur au moins ${c.n} secteurs différents de votre roue.`,
@@ -273,7 +273,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   const GOALS = [ // un par poste (Technique, Embauche, Épices), un pour la roue, un pour le menu ; jamais la même condition qu'une recette de niveau 3
     { id: 'or', name: 'Maître des techniques', n: 2, step: 1, txt: k => `Avoir ${k} patchs Or sur votre roue` },
     { id: 'chefs', name: 'Brigade d’élite', n: 4, step: 1, txt: k => `Avoir ${k} chefs dans votre brigade` },
-    { id: 'epices', name: 'Cuisine épicée', n: 8, step: 1, txt: k => `Avoir ${k} épices au total dans le coût des recettes de votre menu` },
+    { id: 'epices', name: 'Cuisine épicée', n: 10, step: 1, txt: k => `Avoir ${k} épices au total dans le coût des recettes de votre menu` },
     { id: 'service', name: 'Grand service', n: 5, step: 1, txt: k => `Faire sortir ${k} cuisiniers ensemble, en une seule rotation` },
     { id: 'signature', name: 'Cuisine d’auteur', n: 3, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent ou Sortie dans votre menu` },
   ], GOAL = Object.fromEntries(GOALS.map(g => [g.id, g]));

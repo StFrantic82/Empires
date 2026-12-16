@@ -1,0 +1,7 @@
+/* Économie des épices : node epices.js nbJoueurs [moteur] [nbParties] */
+const E=require(process.argv[3]||require('path').join(__dirname, '../../etoiles-engine.js')),n=+process.argv[2]||3,N=+process.argv[4]||700;
+const by=[0,0,0,0],cnt=[0,0,0,0],paid=[0,0,0,0],seat=Array(n).fill(0),left=[],first=[0,0,0],posts={emb:[0,0],epi:[0,0],tec:[0,0]};let spent=0,turns=0,pl=0,turned=0,cook=0,byp=0,first1=0,early=0;
+for(let s=0;s<N;s++){const G=E.newGame(Array.from({length:n},(_,i)=>'J'+i),{},4000+s);let g=0;while(!G.over&&g++<4000){const p=G.players[G.cur],m=p.menu.slice(),k=p.st.cook,t=G.turn;E.botStep(G);if(p.st.cook>k){const id=p.menu.find((x,i)=>x&&x!==m[i]);if(id){const c=E.CARD[id];by[c.lvl]+=c.sp;cnt[c.lvl]++;if(c.sp)paid[c.lvl]++}}if(t<=2&&p.st.turn&&0)early++}
+ turns+=G.turn;seat[(G.winner-G.start+n)%n]++;for(const p of G.players){pl++;left.push(p.spice);turned+=p.st.turn;cook+=p.st.cook;byp+=p.st.bypass;const w=G.players[G.winner]===p?0:1;for(const k in posts)posts[k][w]+=p.posts[k]}}
+const f=x=>x.toFixed(2);left.sort((a,b)=>a-b);
+console.log(n+'j manches',f(turns/N),'| ordre',seat.map(x=>Math.round(100*x/N)).join('/'),'| recettes',f(cook/pl),'rotations',f(turned/pl),'| dépensé/joueur',f((by[1]+by[2]+by[3])/pl),'(niv1',f(by[1]/pl),'niv2',f(by[2]/pl),'niv3',f(by[3]/pl)+') compens.',f(byp/pl),'| restant moy',f(left.reduce((a,b)=>a+b)/pl),'| niv1 payantes',Math.round(100*paid[1]/cnt[1])+'%','| postes gagnant/perdant',Object.entries(posts).map(([k,v])=>k+' '+f(v[0]/N)+'/'+f(v[1]/N/(n-1))).join(' '));
