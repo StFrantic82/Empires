@@ -284,3 +284,4 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 **Propositions de Claude, à valider par les auteurs** : distinctions, renouvellement de la carte quand le menu est complet.
 
 **Pas encore fait** : traductions EN/IT, Google Sheet, TTS, jeu à distance.
+- **Difficulté des recettes de niveau 3** (étoile obtenue quand la recette est cuisinée, bots à 3 joueurs) : viser 55 à 80 %. Réglé le 16/12/2026 : Consommé 97 % → 68 % (un cuisinier de chaque niveau), Omelette 95 % → 70 % (5 secteurs occupés), Soufflé 33 % → 71 % (au plus 2 cuisiniers sur la roue).

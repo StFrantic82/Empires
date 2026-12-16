@@ -27,7 +27,12 @@
   const tag = (k, w = 20) => k === 'J' ? `<span class="et-j" style="width:${w}px;height:${w}px" title="Joker : compte comme n’importe quel type">?</span>` : `<img src="img/cuisine/${TI[k]}.svg" width="${w}" height="${w}" alt="${X.TAGS[k]}" title="${X.TAGS[k]}">`;
   const tags = (t, w) => Object.keys(t).flatMap(k => Array(t[k]).fill(tag(k, w))).join('');
   const WORDS = [[/Entrées?/g, 'P'], [/Plats?(?![a-zà-ÿ])/g, 'M'], [/Desserts?/g, 'S'], [/Boissons?/g, 'C']];
-  const rich = s => { let h = esc(s); for (const [re, k] of WORDS) h = h.replace(re, m => `${tag(k, 15)} <b>${m}</b>`); return h; };
+  // métal d'un patch : hexagone à plat, 1 à 3 chevrons (lisible sans la couleur) ; c'est aussi le dos des jetons
+  const hexP = R => `M${[0, 60, 120, 180, 240, 300].map(a => `${+(R * Math.cos(a * Math.PI / 180)).toFixed(2)} ${+(R * Math.sin(a * Math.PI / 180)).toFixed(2)}`).join('L')}Z`;
+  const ML = ['', '#e0a26a', '#d3dae0', '#f6d768'], MD = ['', '#6b3a14', '#454d55', '#7a5600'];
+  const metalG = (t, R = 13.500) => { const k = R / 13.500; return `<path d="${hexP(R)}" fill="${TC[t]}" stroke="#2f2015" stroke-width="${k}"/><path d="${hexP(R * .78)}" fill="${ML[t]}"/><g fill="none" stroke="${MD[t]}" stroke-width="${2.500 * k}" stroke-linecap="round" stroke-linejoin="round">${Array.from({ length: t }, (_, i) => { const y = ((i - (t - 1) / 2) * 4.400 + 1.500) * k; return `<path d="M${-4.500 * k} ${y}L0 ${y - 3.200 * k} ${4.500 * k} ${y}"/>`; }).join('')}</g>`; };
+  const metal = (t, w = 18) => `<svg class="et-metal" width="${w}" height="${+(w * .9).toFixed(1)}" viewBox="-14.200 -12.800 28.400 25.600" role="img" aria-label="Patch ${X.TIERS[t]}">${metalG(t)}</svg>`;
+  const rich = s => { let h = esc(s); for (const [re, k] of WORDS) h = h.replace(re, m => `${tag(k, 15)} <b>${m}</b>`); return h.replace(/(patchs?) (Bronze|Argent|Or)(?![a-zé])/g, (m, a, b) => `${metal(X.TIERS.indexOf(b), 17)} <b>${m}</b>`); };
   // secteur de la roue : un chiffre dans un cercle blanc, collé au bas de la toque
   const clock = n => `<span class="et-t" title="À placer sur le secteur ${n}">${n}</span>`;
   const outIco = (g, w = 22) => `<span class="et-outs" title="Départ : ce cuisinier quitte votre brigade">${toque(g, w)}<svg viewBox="0 0 12 12" width="13" height="13" role="img" aria-label="quitte la brigade"><circle cx="6" cy="6" r="6" fill="#c0201c"/><path d="M3.500 3.500l5 5M8.500 3.500l-5 5" stroke="#fff" stroke-width="1.700" stroke-linecap="round"/></svg></span>`;
@@ -45,7 +50,7 @@
             : o.k === 'B' ? '<rect x="-7.500" y="-6" width="6" height="9" rx="1" fill="#d6457f"/><rect x="-3" y="-4" width="6" height="9" rx="1" fill="#e8822a" stroke="#fffaf0"/><rect x="1.500" y="-2" width="6" height="9" rx="1" fill="#7d7d84" stroke="#fffaf0"/>'
             : o.k === 'Y' ? '<circle cx="-3.500" r="4.500" fill="none" stroke="#2b5aa8" stroke-width="2.200"/><circle cx="3.500" r="4.500" fill="none" stroke="#2b5aa8" stroke-width="2.200"/>'
             : `<path d="M6-4A7 7 0 1 0 7 2" fill="none" stroke="#5e1a12" stroke-width="3" stroke-linecap="round"/><path d="M2-5.500h8V2z" fill="#5e1a12"/>`;
-    return `<title>Patch ${X.TIERS[q.tier]} : ${esc(patchFx(id))}</title><circle r="13.500" fill="${TC[q.tier]}" stroke="#2f2015" stroke-width="1"/><circle r="10.800" fill="#fffaf0"/>${body}${q.ops[1] || o.x && o.k !== 'S' ? '<circle cx="8.500" cy="-8.500" r="5" fill="#3f7a2c" stroke="#fffaf0"/><path d="M8.500-11v5M6-8.500h5" stroke="#fff" stroke-width="1.600"/>' : ''}`;
+    return `<title>Patch ${X.TIERS[q.tier]} : ${esc(patchFx(id))}</title><path d="${hexP(14)}" fill="${TC[q.tier]}" stroke="#2f2015" stroke-width="1"/><path d="${hexP(11.500)}" fill="#fffaf0"/>${body}${q.ops[1] || o.x && o.k !== 'S' ? '<circle cx="8.500" cy="-8.500" r="5" fill="#3f7a2c" stroke="#fffaf0"/><path d="M8.500-11v5M6-8.500h5" stroke="#fff" stroke-width="1.600"/>' : ''}`;
   }
 
   /* ---------- Cartes ---------- */
@@ -57,7 +62,7 @@
     if (c.perm) b.push(`<p><i class="et-k pm">Permanent</i> ${rich(X.PERMS[c.perm])}</p>`); if (c.cond) b.push(`<p><i class="et-k cd">Condition</i> ${rich(X.condTxt(c.cond))}</p>`);
     const req = Object.keys(c.req).flatMap(k => Array(c.req[k]).fill(tag(k, 17))).join('');
     return `<${o.btn ? 'button type="button"' : 'div'} class="et-card l${c.lvl} ${o.cls || ''}" ${o.attr || ''}>
-      <span class="et-top"><span class="et-cost${c.slots.length > 3 || Object.values(c.req).reduce((x, y) => x + y, 0) > 3 ? ' cx' : ''}">${c.slots.map(s => s.out ? outIco(s.g, 18) : `<span class="et-slot">${toque(s.g, 22)}${clock(s.t)}</span>`).join('')}${c.sp ? spice(c.sp, 22) : ''}${req ? `<span class="et-req" title="Prérequis : tags déjà dans votre menu">${req}</span>` : ''}</span></span>
+      <span class="et-top"><span class="et-cost${c.slots.length > 3 || c.slots.length + !!c.sp + Object.values(c.req).reduce((x, y) => x + y, 0) > 5 ? ' cx' : ''}">${c.slots.map(s => s.out ? outIco(s.g, 18) : `<span class="et-slot">${toque(s.g, 22)}${clock(s.t)}</span>`).join('')}${c.sp ? spice(c.sp, 22) : ''}${req ? `<span class="et-req" title="Prérequis : tags déjà dans votre menu">${req}</span>` : ''}</span></span>
       <span class="et-h">${c.star ? `<span class="et-rs" title="Prérequis : avoir déjà ${c.star} étoile">${star(true, 20)}</span>` : ''}<b>${esc(c.name)}</b></span>${o.msg ? `<span class="et-msg ${o.ok ? 'ok' : ''}">${o.msg}</span>` : ''}${art(id)}
       <span class="et-fx">${b.join('')}</span><span class="et-f"><span>${tags(c.t, 20)}</span><span class="et-win">${c.lvl === 3 ? `<span class="et-ws" title="Cette recette vous rapporte une étoile">+${star(true, 20)}</span>` : ''}${c.ren ? ren(c.ren) : ''}</span></span></${o.btn ? 'button' : 'div'}>`;
   }
@@ -70,7 +75,7 @@
       const a = ang(k), [x1, y1] = pt(118, a - d), [x2, y2] = pt(118, a + d), cs = p.cooks.map((c, i) => [c, i]).filter(([c]) => c.pos === k), w = p.wheel[k - 1], can = P && P.t === 'patch' && pick && X.patchSpots(G, p).includes(k - 1);
       const prev = preview(p, pi).filter(t => t.t === k);
       sec += `<g class="${can ? 'et-hot' : ''}" ${can ? `data-et="sector:${k - 1}" tabindex="0" role="button" aria-label="Poser le patch sur le secteur ${k}"` : ''}><path d="M0 0L${x1} ${y1}A118 118 0 0 1 ${x2} ${y2}Z" fill="${k % 2 ? 'var(--et-s1)' : 'var(--et-s2)'}" stroke="var(--et-rim)" stroke-width="2"/>`;
-      for (let j = 0; j < X.MAXPATCH; j++) { const [px, py] = pt(98, a + (j ? .24 : -.24)); sec += w[j] ? `<g transform="translate(${px} ${py})">${patchG(w[j])}</g>` : `<circle cx="${px}" cy="${py}" r="11" fill="none" stroke="var(--et-rim)" stroke-dasharray="3 3" opacity=".6"/>`; }
+      for (let j = 0; j < X.MAXPATCH; j++) { const [px, py] = pt(98, a + (j ? .24 : -.24)); sec += w[j] ? `<g transform="translate(${px} ${py})">${patchG(w[j])}</g>` : `<path transform="translate(${px} ${py})" d="${hexP(11.500)}" fill="none" stroke="var(--et-rim)" stroke-dasharray="3 3" opacity=".6"/>`; }
       const all = cs.map(([c, i]) => ({ c, i })).concat(prev.map(t => ({ c: { g: t.g }, ghost: true }))), n = all.length;
       all.forEach((o, j) => { const row = n > 3 ? (j < 3 ? 0 : 1) : 0, inRow = n > 3 ? (row ? n - 3 : 3) : n, jj = row ? j - 3 : j, [cx, cy] = pt(row ? 42 : 66, a + (jj - (inRow - 1) / 2) * (row ? .5 : .33)), hot = P && !o.ghost && (P.t === 'adv' || P.t === 'eject' );
         sec += `<g transform="translate(${(cx - 11).toFixed(1)} ${(cy - 12).toFixed(1)}) scale(1.100)" class="${hot ? 'et-hot' : ''} ${o.ghost ? 'et-ghost' : ''}" ${hot ? `data-et="chef:${o.i}" tabindex="0" role="button" aria-label="${X.GRADES[o.c.g]}, secteur ${k}"` : ''}><title>${X.GRADES[o.c.g]}</title>${shp(o.c.g)}</g>`; });
@@ -83,7 +88,7 @@
   }
   function preview(p, pi) { if (!sel || pi !== G.cur || !sel.assign) return []; const c = X.CARD[G.river[sel.L][sel.i]]; return c ? c.slots.map((s, i) => ({ g: p.cooks[sel.assign[i]].g, t: X.slotTime(G, p, c, s, p.cooks[sel.assign[i]].g) })) : []; }
   function postsHTML(p) {
-    const lab = { emb: r => toque(r, 20), epi: r => spice(r, 20), tec: r => `<svg width="20" height="20" viewBox="-14 -14 28 28" role="img" aria-label="Patch ${X.TIERS[X.tierAt(r)]}"><circle r="12.500" fill="${TC[X.tierAt(r)]}" stroke="#2f2015"/><circle r="7" fill="#fffaf0"/></svg>` }, m = Math.min(p.posts.emb, p.posts.epi, p.posts.tec);
+    const lab = { emb: r => toque(r, 20), epi: r => spice(r, 20), tec: r => metal(X.tierAt(r), 21) }, m = Math.min(p.posts.emb, p.posts.epi, p.posts.tec);
     return `<div class="et-posts">${['emb', 'epi', 'tec'].map(k => `<b>${X.POSTS[k]}</b>${[1, 2, 3, 4, 5].map(r => `<span class="${p.posts[k] >= r ? 'on' : p.posts[k] === r - 1 ? 'nx' : ''}">${lab[k](r)}</span>`).join('')}`).join('')}<b class="et-col">Colonne</b>${[1, 2, 3, 4, 5].map(r => `<span class="et-col ${m >= r ? 'ok' : ''}" title="Colonne complète : la roue tourne">${m >= r ? '✓' : '⟳'}</span>`).join('')}</div>`;
   }
   // étoile posée sur une recette étoilée : en attente (avec l'avancement de la condition) ou gagnée
@@ -132,19 +137,19 @@
   }
   const SM = { emb: ['Embauche', 'mar'], epi: ['Épices', 'eru'], tec: ['Technique', 'art'], joker: ['Chef invité', 'voy'] };
   // gain d'une petite carte pour ce joueur : en icônes (cuisinier, épices, patch, et rotation si la carte complète une colonne)
-  const medal = (t, w) => `<svg width="${w}" height="${w}" viewBox="-14 -14 28 28" role="img" aria-label="1 patch ${X.TIERS[t]}"><circle r="13" fill="${TC[t]}" stroke="#2f2015"/><circle r="9" fill="#fffaf0"/><path d="M0-5v10M-5 0h10" stroke="#2f2015" stroke-width="2.600"/></svg>`;
+  const medal = (t, w) => metal(t, w + 2);
   const turnIco = w => `<svg width="${w}" height="${w}" viewBox="-14 -14 28 28" role="img" aria-label="votre roue tourne"><title>Colonne complète : votre roue tourne</title><path d="M8-8A11 11 0 1 0 11 3" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/><path d="M3-10h11V1z" fill="currentColor"/></svg>`;
   const postRank = (p, k) => Math.min(X.MAXRANK, p.posts[k] + 1), postCol = (p, k) => p.posts[k] < X.MAXRANK && ['emb', 'epi', 'tec'].every(q => q === k || p.posts[q] > p.posts[k]);
   const rankIco = (p, k, r, w) => r < 1 ? '<b class="et-no" title="Aucun bonus au rang 1">–</b>' : k === 'emb' ? toque(X.hireLevel(p, r), w) : k === 'epi' ? spice(r, w) : medal(X.tierAt(r), w - 2);
   const gainIco = (p, k, jk, w) => rankIco(p, k, postRank(p, k) - (jk ? 1 : 0), w) + (postCol(p, k) ? `<u class="et-gt">${turnIco(w * .7)}</u>` : '');
-  const gainTxt = (p, k) => { const r = postRank(p, k); return (k === 'emb' ? `1 ${X.GRADES[X.hireLevel(p, r)].toLowerCase()}` : k === 'epi' ? `${r} épice${r > 1 ? 's' : ''}` : X.opTxt({ k: 'T', n: X.tierAt(r) })); };
+  const gainTxt = (p, k) => { const r = postRank(p, k); return (k === 'emb' ? `1 ${X.GRADES[X.hireLevel(p, r)].toLowerCase()}` : k === 'epi' ? `${r} épice${r > 1 ? 's' : ''}` : `1 patch ${X.TIERS[X.tierAt(r)]}`); };
   function smallHTML(my) {
     const p = G.players[G.cur], act = my && G.phase === 'small' && !G.pending;
     return `<h3>Petites cartes <small class="mute">pioche ${G.smallDeck.length}</small></h3><div class="et-smalls">${G.small.map((k, i) => `<button type="button" class="et-small ${k} ${joker === i ? 'sel' : ''}" data-et="small:${i}" ${act ? '' : 'disabled'}><img src="img/cuisine/${SM[k][1]}.svg" width="34" height="34" alt=""><b>${SM[k][0]}</b>${k === 'joker' ? `<span class="et-gj">${['emb', 'epi', 'tec'].map(q => `<i>${gainIco(p, q, true, 24)}</i>`).join('<em>ou</em>')}</span><small>Poste au choix, 1 rang de moins</small>` : `<span class="et-gj">${rankIco(p, k, postRank(p, k), 28)}<small>${gainTxt(p, k)}</small>${postCol(p, k) ? `<u class="et-gt">${turnIco(22)}</u>` : ''}</span>`}</button>`).join('')}</div>`;
   }
   function patchesHTML(my) {
     const P = my && G.pending && G.pending.t === 'patch' ? G.pending : null;
-    return `<h3>Patchs</h3><div class="et-patches">${[1, 2, 3].map(t => `<div class="et-pt"><b style="color:${TC[t]}">${['', 'Bronze', 'Argent', 'Or'][t]}</b>${G.patches[t].map((id, i) => `<button type="button" data-et="patch:${t}:${i}" ${P && t <= P.max ? 'class="' + (pick && pick.tier === t && pick.i === i ? 'sel' : 'can') + '"' : 'disabled'}>${patchMark(id, 34)}<span>${esc(patchFx(id))}</span></button>`).join('')}</div>`).join('')}</div>`;
+    return `<h3>Patchs</h3><div class="et-patches">${[1, 2, 3].map(t => `<div class="et-pt"><b class="et-mt">${metal(t, 20)} ${X.TIERS[t]}</b>${G.patches[t].map((id, i) => `<button type="button" data-et="patch:${t}:${i}" ${P && t <= P.max ? 'class="' + (pick && pick.tier === t && pick.i === i ? 'sel' : 'can') + '"' : 'disabled'}>${patchMark(id, 34)}<span>${esc(patchFx(id))}</span></button>`).join('')}</div>`).join('')}</div>`;
   }
   function playersHTML(vi) {
     return `<div class="et-players">${G.players.map((p, i) => `<button type="button" data-et="look:${i}" class="${i === vi ? 'on' : ''}" aria-pressed="${i === vi}"><i style="background:${seats[i].color}"></i><b>${esc(p.name)}</b>${i === G.cur && !G.over ? '<em>joue</em>' : ''}<span class="et-stars" aria-label="${p.stars} étoiles sur ${G.opts.stars}">${Array.from({ length: Math.max(G.opts.stars, p.stars) }, (_, k) => star(k < p.stars, 18)).join('')}</span>${ren(X.renown(p))}${spice(p.spice, 20)}</button>`).join('')}</div>`;
@@ -159,7 +164,7 @@
     const S = G.opts.seuils, pick1 = my && G.pending && G.pending.t === 'perk';
     const perk = (id, i) => { const k = X.PERK[id]; return pick1 ? `<button type="button" class="et-perk can" data-et="perk:${i}"><b>${esc(k.name)}</b><span>${esc(k.txt)}</span></button>` : `<div class="et-perk"><b>${esc(k.name)}</b><span>${esc(k.txt)}</span></div>`; };
     const bonus = t => { const b = G.tbonus[t]; return b ? b.by == null ? `<span>Premier arrivé : ${esc(X.TBONUS[b.id].txt)}</span>` : `<span><u style="background:${seats[b.by].color}"></u> bonus pris</span>` : ''; };
-    return `<section class="panel et-tr"><h3 class="et-ic"><span class="et-ren">${cup(20)}</span>Piste de renommée</h3><div class="et-track">${Array.from({ length: G.opts.track + 1 }, (_, v) => { const t = S.indexOf(v), who = G.players.map((p, k) => p.ren === v ? `<i style="background:${seats[k].color}" title="${esc(p.name)} : ${v}"></i>` : '').join(''); return t < 0 ? `<div><em>${v}</em>${who}</div>` : `<div class="st" title="Étoile pour chaque joueur qui atteint cette case"><em>${v}</em>${star(true, 20)}${bonus(t)}${who}</div>`; }).join('')}</div>
+    return `<section class="panel et-tr"><h3 class="et-ic"><span class="et-ren">${cup(20)}</span>Renommée</h3><div class="et-track">${Array.from({ length: G.opts.track + 1 }, (_, v) => { const t = S.indexOf(v), who = G.players.map((p, k) => p.ren === v ? `<i style="background:${seats[k].color}" title="${esc(p.name)} : ${v}"></i>` : '').join(''); return t < 0 ? `<div><em>${v}</em>${who}</div>` : `<div class="st" title="Étoile pour chaque joueur qui atteint cette case"><em>${v}</em>${star(true, 20)}${bonus(t)}${who}</div>`; }).join('')}</div>
       ${goalHTML()}
       <details class="et-perks" ${pick1 || perksOpen ? 'open' : ''}><summary>Distinctions disponibles : une à choisir à votre 1<sup>re</sup> et à votre 2<sup>e</sup> étoile</summary><div class="et-pgrid">${G.perks.map(perk).join('') || '<span class="mute small">Toutes prises.</span>'}</div></details></section>`;
   }
@@ -184,7 +189,7 @@
     const F = [['all', 'Toutes'], ['1', 'Niveau 1'], ['2', 'Niveau 2'], ['3', 'Étoilées'], ['p', 'Patchs']];
     return `<section class="panel"><h2 class="et-ic">${star(true, 22)}Cartes de La Course aux Étoiles</h2><div class="row" role="group" aria-label="Filtrer">${F.map(([k, l]) => `<button type="button" data-et="filter:${k}" class="${filter === k ? 'pri' : ''}" aria-pressed="${filter === k}">${l}${k !== 'all' ? ` (${k === 'p' ? X.PATCHES.length : X.CARDS.filter(c => String(c.lvl) === k).length})` : ''}</button>`).join('')}</div>
       ${filter !== 'p' ? `<div class="et-row wrap">${X.CARDS.filter(c => filter === 'all' || String(c.lvl) === filter).map(c => cardHTML(c.id)).join('')}</div>` : ''}
-      ${filter === 'all' || filter === 'p' ? `<h3 style="margin-top:18px">Patchs</h3><div class="et-patches all">${X.PATCHES.map(q => `<div class="et-pl">${patchMark(q.id, 40)}<span><b style="color:${TC[q.tier]}">Patch ${X.TIERS[q.tier]}</b> · ${esc(patchFx(q.id))} <small class="mute">× ${q.nb}</small></span></div>`).join('')}</div><h3 style="margin-top:18px">Objectifs communs</h3><div class="et-pgrid">${X.GOALS.map(g => `<div class="et-perk"><b>${esc(g.name)}</b><span>${esc(g.txt([0, 1, 2, 3].map(k => g.n + k * g.step).join(' / ')))}</span></div>`).join('')}</div>` : ''}</section>`;
+      ${filter === 'all' || filter === 'p' ? `<h3 style="margin-top:18px">Patchs</h3><div class="et-patches all">${X.PATCHES.map(q => `<div class="et-pl">${patchMark(q.id, 40)}<span>${metal(q.tier, 17)} <b>Patch ${X.TIERS[q.tier]}</b> : ${esc(patchFx(q.id))} <small class="mute">× ${q.nb}</small></span></div>`).join('')}</div><h3 style="margin-top:18px">Objectifs communs</h3><div class="et-pgrid">${X.GOALS.map(g => `<div class="et-perk"><b>${esc(g.name)}</b><span>${esc(g.txt([0, 1, 2, 3].map(k => g.n + k * g.step).join(' / ')))}</span></div>`).join('')}</div>` : ''}</section>`;
   }
 
   /* ---------- Tutoriel ---------- */
@@ -300,7 +305,7 @@
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-et]')) { e.preventDefault(); onClick(e); } });
 
   const ETUI = window.ETUI = {
-    kit: { esc, toque, spice, star, ren, tag, tags, clock, outIco, patchG, patchMark, patchFx, shp, cardHTML, rich, TC },
+    kit: { esc, toque, spice, star, ren, tag, tags, clock, outIco, patchG, patchMark, patchFx, shp, hexP, metal, metalG, cardHTML, rich, TC },
     on: () => version === 'etoiles', playing: () => version === 'etoiles' && !!G, refresh() { },
     start(list) { start(list); bots(); },
     leave() { clearTimeout(timer); save(); if (tuto >= 0) tutoEnd0(); G = null; },

@@ -140,3 +140,5 @@ button.pri .et-gj{margin-left:6px;padding:1px 5px;border-radius:7px;background:#
 .et-small .et-gj small{grid-column:auto;font-size:14px;color:inherit;line-height:1.2}
 .et-gj svg{flex:none}
 .panel>.et-ic:first-child::before{display:none}.et-ic{display:flex;align-items:center;gap:8px}.et-ic svg{flex:none}
+.et-metal{vertical-align:-3px;flex:none}.et-mt{display:inline-flex;align-items:center;gap:6px}
+.et-hex{display:grid;grid-template-columns:repeat(8,24mm);justify-content:center}.et-prt .tk-h{width:24mm;height:22mm;outline:0}.et-prt .tk-h svg{width:23mm;height:23mm}

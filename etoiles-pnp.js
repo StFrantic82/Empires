@@ -2,7 +2,7 @@
    Utilise les petits dessins de etoiles.js (ETUI.kit). Appelé par ETUI.render pour les vues « regles » et « imprimer ». */
 (function () {
   'use strict';
-  const X = window.Etoiles, D = X.DEF, K = window.ETUI.kit, { esc, toque, spice, star, ren, tag, tags, clock, outIco, patchG, patchMark, patchFx, shp, cardHTML, rich } = K;
+  const X = window.Etoiles, D = X.DEF, K = window.ETUI.kit, { esc, toque, spice, star, ren, tag, tags, clock, outIco, patchG, patchMark, patchFx, shp, hexP, metal, metalG, cardHTML, rich } = K;
   const TC = K.TC, r5 = [1, 2, 3, 4, 5], pl = (n, s) => n > 1 ? s + 's' : s, cap = s => s[0].toUpperCase() + s.slice(1);
   const ang = k => (-60 + (6 - k) * 60) * Math.PI / 180, pt = (r, a) => [r * Math.cos(a), r * Math.sin(a)].map(v => +v.toFixed(2));
   const PDF = 'https://stfrantic82.github.io/Empires/';
@@ -14,7 +14,7 @@
     for (let k = 1; k <= 6; k++) {
       const a = ang(k), d = Math.PI / 6, [x1, y1] = pt(R, a - d), [x2, y2] = pt(R, a + d), P = (o.patches || {})[k] || [], C = (o.cooks || []).filter(c => c[1] === k);
       s += `<path d="M0 0L${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}Z" fill="${k % 2 ? '#fbf4e4' : '#f1e3c6'}" stroke="#c9ad7c" stroke-width="${R / 90}"/>`;
-      for (let j = 0; j < 2; j++) { const [x, y] = pt(pr, a + (j ? pa : -pa)); s += P[j] ? `<g transform="translate(${x} ${y}) scale(${R / 100})">${patchG(P[j])}</g>` : `<circle cx="${x}" cy="${y}" r="${R * .147}" fill="none" stroke="#b79a68" stroke-width="${R / 180}" stroke-dasharray="${R / 40} ${R / 50}"/>`; }
+      for (let j = 0; j < 2; j++) { const [x, y] = pt(pr, a + (j ? pa : -pa)); s += P[j] ? `<g transform="translate(${x} ${y}) scale(${R / 100})">${patchG(P[j])}</g>` : `<path transform="translate(${x} ${y})" d="${hexP(R * .15)}" fill="none" stroke="#b79a68" stroke-width="${R / 180}" stroke-dasharray="${R / 40} ${R / 50}"/>`; }
       C.forEach((c, j) => { const z = R / 75, [x, y] = pt(R * .46, a + (j - (C.length - 1) / 2) * .5); s += `<g transform="translate(${x - 10 * z * .85} ${y - 11 * z * .85}) scale(${z * .85})">${shp(c[0])}</g>`; });
     }
     return s + `<circle r="${R}" fill="none" stroke="#7a5a34" stroke-width="${R / 37}"/><circle r="${R * .16}" fill="#f4e8cf" stroke="#7a5a34" stroke-width="${R / 75}"/>`;
@@ -29,7 +29,7 @@
   function ranks() {
     return `<div class="et-scroll"><table class="et-rk"><thead><tr><th>Rang de la carte</th>${r5.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody><tr><td>Embauche</td>${r5.map(g => `<td>${toque(g, 24)}</td>`).join('')}</tr><tr><td>Épices</td>${r5.map(g => `<td>${spice(g, 24)}</td>`).join('')}</tr><tr><td>Technique</td>${r5.map(g => `<td>${medal(X.tierAt(g), 22)}</td>`).join('')}</tr></tbody></table></div>`;
   }
-  const medal = (t, w) => `<svg width="${w}" height="${w}" viewBox="-14 -14 28 28" role="img" aria-label="Patch ${X.TIERS[t]}"><circle r="13" fill="${TC[t]}" stroke="#2f2015"/><circle r="8" fill="#fffaf0"/></svg>`;
+  const medal = (t, w) => metal(t, w + 2);
   const mini = (ids, gain, t) => `<div class="et-line"><div>${ids.map(id => { const c = X.CARD[id]; return `<span><b>${esc(c.name)}</b><i>${tags(c.t, 18) || '<small>sans tag</small>'}</i></span>`; }).join('')}</div><p><b>${gain}</b> ${t}</p></div>`;
   const GLO = () => [
     [spice(1, 22), 'Épices', 'Prenez ce nombre d’épices dans la réserve.'],
@@ -79,7 +79,7 @@
   const small = k => `<div class="et-sm ${k}">${k === 'joker' ? `<img src="img/cuisine/voy.svg" alt=""><b>Chef invité</b><p>Poste au choix.<br>Bonus du rang inférieur.</p>` : `<img src="img/cuisine/${SM[k][1]}.svg" alt=""><b>${SM[k][0]}</b><div>${r5.map(r => `<span><small>${r}</small>${k === 'emb' ? toque(r, 24) : k === 'epi' ? spice(r, 24) : medal(X.tierAt(r), 22)}</span>`).join('')}</div>`}</div>`;
   const perk = k => `<div class="et-sm perk">${star(true, 30)}<b>${esc(k.name)}</b><p>${esc(k.txt)}</p></div>`;
   function board() { // plateau 200 × 200 mm : le disque de 150 mm se pose au centre
-    const row = (k, i) => `<text x="31" y="${182.500 + i * 7}" font-size="4.200" font-weight="700" fill="#5b3a1e">${X.POSTS[k]}</text>${r5.map((r, j) => `<g transform="translate(${66 + j * 24} ${181 + i * 7})">${k === 'emb' ? `<g transform="scale(.29) translate(-10 -11)">${shp(r)}</g>` : k === 'epi' ? `<path d="M0-3.200l2.800 1.600v3.200L0 3.200-2.800 1.600v-3.200z" fill="#c4512d"/><text y="1.400" text-anchor="middle" font-size="3.800" font-weight="700" fill="#fff">${r}</text>` : `<circle r="3" fill="${TC[X.tierAt(r)]}" stroke="#2f2015" stroke-width=".2"/><circle r="1.700" fill="#fffaf0"/>`}</g>`).join('')}`;
+    const row = (k, i) => `<text x="31" y="${182.500 + i * 7}" font-size="4.200" font-weight="700" fill="#5b3a1e">${X.POSTS[k]}</text>${r5.map((r, j) => `<g transform="translate(${66 + j * 24} ${181 + i * 7})">${k === 'emb' ? `<g transform="scale(.29) translate(-10 -11)">${shp(r)}</g>` : k === 'epi' ? `<path d="M0-3.200l2.800 1.600v3.200L0 3.200-2.800 1.600v-3.200z" fill="#c4512d"/><text y="1.400" text-anchor="middle" font-size="3.800" font-weight="700" fill="#fff">${r}</text>` : `${metalG(X.tierAt(r), 3.500)}`}</g>`).join('')}`;
     return `<div class="pnp-board2"><div class="pb2-notch pb2-l">${['mar', 'eru', 'art'].map(g => `<div><img src="img/cuisine/${g}.svg" alt=""></div>`).join('')}</div><svg class="et-bsvg" viewBox="10 0 180 200">
       <g transform="translate(100 88)"><circle r="75" fill="#f4ecd8" stroke="#c9ad7c" stroke-width=".5" stroke-dasharray="2 1.500"/><text y="-8" text-anchor="middle" font-size="5" fill="#8a7350">Posez ici votre roue</text><text y="0" text-anchor="middle" font-size="4" fill="#8a7350">et faites-la tourner dans le sens des aiguilles</text><text y="6" text-anchor="middle" font-size="4" fill="#8a7350">d’une montre, d’un secteur à la fois</text><circle cy="14" r="1.200" fill="#8a7350"/>${nums(81, 7)}</g>
       <path d="M100 12.500V4" stroke="#8e2a1e" stroke-width="2"/><path d="M96.500 5.500L100 0.500l3.500 5z" fill="#8e2a1e"/><text x="105" y="7" font-size="5" font-weight="700" fill="#8e2a1e">Sortie</text>
@@ -101,10 +101,11 @@
     if (!nodos) out.push(sheet(`Chefs invités et distinctions : dos (verso de la page ${no})`, grid(chunk(mix.map((_, i) => off(i < 6 ? back('Petite carte', '', 'bs') : back('Distinction', '', 'bp'))), 4).flatMap(r => r.reverse()), 16, 'pnp-ogrid')));
     return out.join('');
   }
-  function tokens() {
-    const P = X.PATCHES.flatMap(q => Array(q.nb).fill(q.id));
-    return sheet('Patchs à découper, et aide', `<p class="et-hint">${P.length} patchs de 22 mm. Triez-les par métal : le bord indique Bronze, Argent ou Or.</p><div class="pnp-tok">${P.map(id => tok(`<svg viewBox="-14.200 -14.200 28.400 28.400">${patchG(id)}</svg>`, 'tk-p')).join('')}</div>
+  function tokens(nodos) {
+    const P = X.PATCHES.flatMap(q => Array(q.nb).fill(q.id)), rows = chunk(P.concat(Array(-P.length & 7).fill(null)), 8), hx = g => tok(g ? `<svg viewBox="-14.600 -14.600 29.200 29.200">${g}</svg>` : '', 'tk-h');
+    return sheet('Patchs à découper, et aide', `<p class="et-hint">${P.length} patchs hexagonaux de 22 mm. Triez-les par métal : bord et dos Bronze, Argent ou Or.</p><div class="et-hex">${rows.flat().map(id => hx(id && patchG(id))).join('')}</div>
       <h3>Aide : les bonus des patchs</h3><div class="et-paid">${X.PATCHES.map(q => `<div>${patchMark(q.id, 30)}<span>${esc(patchFx(q.id))}</span></div>`).join('')}</div>`)
+      + (nodos ? '' : sheet('Patchs : dos (verso de la page précédente)', `<p class="et-hint">Imprimez en recto verso, retournement sur le bord long. De 1 à 3 chevrons : Bronze, Argent, Or.</p><div class="et-hex">${rows.flatMap(r => r.slice().reverse()).map(id => hx(id && metalG(X.PATCH[id].tier, 14))).join('')}</div>`))
       + sheet('Pions à découper', `<h3>Cuisiniers</h3><div class="pnp-tok">${r5.map(g => rep(COOKN[g], () => tok(`<svg viewBox="-1 -1 22 24">${shp(g)}</svg>`, 'tk-c'))).join('')}</div>
       <h3>Épices (40 jetons de 1, 14 de 5)</h3><div class="pnp-tok">${rep(40, () => tok(spice(1, 48), 'tk-s'))}${rep(14, () => tok(spice(5, 48), 'tk-s'))}</div>
       <h3>Étoiles, pions de renommée, premier joueur</h3><div class="pnp-tok">${rep(16, () => tok(star(true, 60), 'tk-c'))}${SEATC.map(([n, c]) => tok(`<svg viewBox="-12 -12 24 24" role="img" aria-label="${n}"><circle r="10.500" fill="${c}" stroke="#2f2015"/></svg>`, 'tk-c')).join('')}${tok('<img src="img/cuisine/samsara.svg" alt="Premier joueur">', 'tk-p')}</div>
@@ -117,7 +118,7 @@
     return `<section class="panel no-print"><h2 class="et-ic">${star(true, 22)}Print &amp; Play : La Course aux Étoiles</h2><p>Tout le matériel, construit à partir des données du jeu. Imprimez en A4, à 100 %, avec les graphiques d’arrière-plan.</p>
       <p class="row"><a class="cta" href="${PDF}pnp-etoiles.pdf" target="_blank" rel="noopener">PDF complet, avec les dos</a><a class="cta" href="${PDF}pnp-etoiles-sans-dos.pdf" target="_blank" rel="noopener">PDF sans les dos</a><a class="cta" href="${PDF}regles-etoiles.pdf" target="_blank" rel="noopener">Règles seules</a></p>
       <p class="small mute">Recettes : 63 × 63 mm. Petites cartes et distinctions : 41 × 63 mm. Plateau : 20 × 20 cm, avec une roue de 15 cm à découper.</p></section>
-      <div class="pnp">${sheet('Règles', `<div class="pnp-rules et-rules">${body()}</div>`, 'pnp-flow')}${sheet('Piste de renommée', track(), 'et-tsheet')}${rep(4, i => sheet(`Plateau ${i + 1}/4`, board(), 'pnp-bsheet'))}${discs()}${pages(nodos)}${tokens()}</div>`;
+      <div class="pnp">${sheet('Règles', `<div class="pnp-rules et-rules">${body()}</div>`, 'pnp-flow')}${sheet('Renommée', track(), 'et-tsheet')}${rep(4, i => sheet(`Plateau ${i + 1}/4`, board(), 'pnp-bsheet'))}${discs()}${pages(nodos)}${tokens(nodos)}</div>`;
   }
   // Cartes à taille fixe : on réduit l'image, puis le texte, si l'effet déborde
   function fit() {
