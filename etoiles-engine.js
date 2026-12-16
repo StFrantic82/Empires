@@ -9,12 +9,13 @@
   const POSTS = { emb: 'Embauche', epi: 'Épices', tec: 'Technique' };
   const TIERS = ['', 'Bronze', 'Argent', 'Or'];
   const DEF = {
-    // Une étoile se gagne de trois façons : piste de renommée, recette de niveau 3, menu complet (9 recettes)
-    seuils: [7, 15],          // cases étoile de la piste commune, les mêmes pour tous
+    // Une étoile se gagne de trois façons : piste de renommée (3 au maximum), recettes de niveau 3, objectif commun (1 par joueur)
+    seuils: [7, 14, 20],      // cases étoile de la piste commune, les mêmes pour tous (3 étoiles : on peut gagner par la renommée seule)
     bonus: true,              // un bonus tiré au sort sur chaque case étoile, pour le premier joueur qui l'atteint
-    track: 15,                // dernière case de la piste (elle finit sur la 2e étoile)
-    third: 'roue',            // 3e façon : 'roue' (wheelStar secteurs complets) ou 'menu' (9 recettes)
+    track: 20,                // dernière case de la piste (elle finit sur la 3e étoile)
+    third: 'objectif',        // 3e façon : 'objectif' (GOALS, un objectif commun tiré au sort), 'roue' (wheelStar secteurs complets) ou 'menu' (9 recettes)
     wheelStar: 4,             // secteurs complets (2 patchs) qui donnent l'étoile de la roue, une seule fois par joueur
+    later: true,              // true : une recette étoilée se cuisine sans sa condition ; l'étoile attend sur la carte et se gagne dès que la condition est remplie
     menuBonus: 2,             // renommée d'un menu complet (hors 3e façon 'menu')
     stars: 3,                 // étoiles qui donnent la victoire (arrêt net)
     patchFrom: 1,             // un patch se pose sur un secteur de ce numéro à 6 (1 = n'importe lequel, 6 = le plus éloigné de la sortie) ; s'ils sont pleins, sur le plus éloigné qui reste
@@ -109,7 +110,7 @@ b63|Déjeuner du dimanche|J|3.5 2.4 1.3|2|0|M|i:R1*f
 b61|Choucroute royale||3.4 2.x 2.3|1|3|SC|
 b19|Fondue||2.4 2.5 1.3|2|1|PMSC|p:gradeM
 b32|Pâté en croûte||4.5 1.3|2|1|M|p:plus`;
-  // Niveau 3 : la condition doit être remplie au moment de cuisiner
+  // Niveau 3 : l'étoile attend sur la carte jusqu'à ce que la condition soit remplie (option later)
   const RAW3 = `
 c1|Lièvre à la royale|M|5.6 4.6 2.4|3|0|line.M.3
 c2|Vol-au-vent financière|P|4.6 3.5 2.4 1.3|3|0|around.3
@@ -222,7 +223,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
       line: `${c.n} ${T} sur une même ligne ou colonne, cette recette comprise.`,
       count: `${c.n} ${T} dans votre menu, cette recette comprise.`,
       around: `Entourée d’au moins ${c.n} tags de types différents.`,
-      empty: 'Aucun cuisinier sur votre roue avant de la cuisiner.',
+      empty: 'Aucun cuisinier sur votre roue.',
       adj2: `Adjacente à ${c.n} recettes de niveau 2 ou 3.`,
       corners: 'Les 4 coins de votre menu sont occupés, cette recette comprise.',
       gold: 'Avoir au moins 1 patch Or sur votre roue.',
@@ -240,18 +241,19 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
 
   /* ---------- Mise en place ---------- */
   function newGame(names, opts, seed) {
-    const G = { v: 23, opts: { ...DEF, ...(opts || {}) }, rng: (seed ?? Date.now()) | 0, seed, players: [], cur: 0, turn: 1, phase: 'small', q: [], pending: null, over: false, last: false, winner: null, log: [], swapped: false };
+    const G = { v: 24, opts: { ...DEF, ...(opts || {}) }, rng: (seed ?? Date.now()) | 0, seed, players: [], cur: 0, turn: 1, phase: 'small', q: [], pending: null, over: false, last: false, winner: null, log: [], swapped: false };
     G.deck = [null, 1, 2, 3].map(l => l ? shuffle(G, CARDS.filter(c => c.lvl === l).map(c => c.id)) : null);
     G.river = [null, [], [], []]; for (const l of [1, 2, 3]) while (G.river[l].length < G.opts.river[l]) G.river[l].push(G.deck[l].pop());
     const sm = []; for (const [k, n] of [['emb', 16], ['epi', 16], ['tec', 16], ['joker', 6]]) for (let i = 0; i < n; i++) sm.push(k);
     G.smallDeck = shuffle(G, sm); G.smallDiscard = []; G.small = []; fillSmall(G);
     G.pdeck = [null, 1, 2, 3].map(t => { if (!t) return null; const a = []; for (const q of PATCHES) if (q.tier === t) for (let i = 0; i < q.nb; i++) a.push(q.id); return shuffle(G, a); });
     G.patches = [null, [], [], []]; for (const t of [1, 2, 3]) fillPatch(G, t);
-    G.tbonus = G.opts.bonus ? shuffle(G, Object.keys(TBONUS)).slice(0, G.opts.seuils.length).map(id => ({ id, by: null })) : [];
+    G.goal = G.opts.third === 'objectif' ? { id: G.opts.goal || GOALS[Math.floor(rnd(G) * GOALS.length)].id, done: 0 } : null;
+    G.tbonus = G.opts.bonus ? shuffle(G, Object.keys(TBONUS)).slice(0, 2).map(id => ({ id, by: null })) : [];
     G.perkDeck = shuffle(G, PERKS.map(k => k.id)); G.perks = G.perkDeck.splice(0, names.length + 1);
     G.start = Math.floor(rnd(G) * names.length); G.cur = G.start;
     const seat = i => { const s = G.opts.seats, o = Array.isArray(s) ? s : s[names.length]; const k = (i - G.start + names.length) % names.length; return o[k]; };
-    G.players = names.map((n, i) => ({ name: n, cooks: seat(i).g.map(g => ({ g, pos: 0 })), spice: seat(i).s, ren: seat(i).r, posts: { emb: 0, epi: 0, tec: 0 }, wheel: Array.from({ length: SECT }, () => []), menu: Array(9).fill(null), stars: 0, ts: 0, wstar: false, perks: [], st: { turn: 0, col: 0, fx: 0, cook: 0, trig: 0, patch: 0, rel: 0, exit: 0, gone: 0, full: 0, lines: 0, bypass: 0, def: 0, starAt: [], how: [], idle: 0 } }));
+    G.players = names.map((n, i) => ({ name: n, cooks: seat(i).g.map(g => ({ g, pos: 0 })), spice: seat(i).s, ren: seat(i).r, posts: { emb: 0, epi: 0, tec: 0 }, wheel: Array.from({ length: SECT }, () => []), menu: Array(9).fill(null), stars: 0, ts: 0, wstar: false, gstar: false, wait: [], perks: [], st: { turn: 0, col: 0, fx: 0, cook: 0, trig: 0, patch: 0, rel: 0, exit: 0, gone: 0, full: 0, lines: 0, bypass: 0, def: 0, starAt: [], how: [], idle: 0 } }));
     return G;
   }
   function fillSmall(G) {
@@ -281,6 +283,14 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   function lineGain(G, p, id, cell) { const m = p.menu.slice(); m[cell] = id; const plus = m.some(x => x && CARD[x].perm === 'ligne') ? 1 : 0; let v = 0; for (const l of LINES) if (l.includes(cell)) { const k = lineKind(l.map(i => m[i])); const g = k ? (k.same ? G.opts.lineSame : 0) + (k.diff ? G.opts.lineDiff : 0) : 0; if (g) v += g + plus; } return v; }
   const renown = p => p.ren; // position sur la piste commune : elle ne recule jamais
   const fxOps = (p, c, ops) => c.bonus && p.stars >= c.bonus.s ? ops.concat(c.bonus.ops) : ops; // effet, avec le bonus d'étoile s'il est acquis
+  // Objectif commun, tiré au sort : 1 étoile par joueur au maximum. n = seuil du premier joueur, step = hausse à chaque réussite
+  const GOALS = [ // seuils réglés en simulation. Écartés : cuisiniers sur la roue (tous les vainqueurs l'avaient), épices (avantage au dernier joueur)
+    { id: 'equipe', name: 'Cuisine équipée', n: 3, step: 1, txt: k => `Avoir ${k} secteurs complets (2 patchs) sur votre roue` },
+    { id: 'patchs', name: 'Maître des techniques', n: 7, step: 1, txt: k => `Avoir ${k} patchs sur votre roue` },
+    { id: 'chefs', name: 'Brigade d’élite', n: 3, step: 1, txt: k => `Avoir ${k} chefs (cuisiniers de niveau 5) dans votre brigade` },
+    { id: 'service', name: 'Grand service', n: 5, step: 1, txt: k => `Faire sortir ${k} cuisiniers ensemble, en une seule rotation` },
+    { id: 'specialite', name: 'Spécialité de la maison', n: 6, step: 1, txt: k => `Avoir ${k} fois le même tag dans votre menu` },
+  ], GOAL = Object.fromEntries(GOALS.map(g => [g.id, g]));
   const hasPerk = (p, k) => p.perks.includes(k);
   const hasPerm = (p, k) => p.menu.some(id => id && CARD[id].perm === k);
   const maxCooks = (G, p) => G.opts.maxCooks;
@@ -326,7 +336,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     const c = card.cond, m = p.menu.slice(); if (cell != null) m[cell] = card.id;
     const adj = cell == null ? [] : NB[cell].map(n => p.menu[n]);
     let h = 0;
-    if (c.t === 'line') h = Math.max(...LINES.map(l => sumTag(l.map(i => m[i]), c.tag)));
+    if (c.t === 'line') h = Math.max(...LINES.filter(l => cell == null || l.includes(cell)).map(l => sumTag(l.map(i => m[i]), c.tag)));
     else if (c.t === 'count') h = sumTag(m, c.tag) + (cell == null ? tagN(card.id, c.tag) : 0);
     else if (c.t === 'around') h = diffTags(adj);
     else if (c.t === 'empty') h = onWheel(p) ? 0 : 1;
@@ -345,7 +355,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     const card = CARD[id], as = assign || autoAssign(p, card) || (G.opts.gradeUp ? autoAssign(p, card, false, true) : null), sp = spiceCost(G, p, card, as);
     const r = { ok: false, why: '', assign: as, cells: [], spice: sp, miss: missing(p, card), def: deficit(p, card, as) };
     if (card.star && p.stars < card.star) { r.why = card.star + pl(card.star, ' étoile requise', ' étoiles requises'); return r; }
-    r.cells = legalCells(p); if (card.lvl === 3) { let top = null; r.cells = r.cells.filter(c => { const v = condVal(G, p, card, c, as); if (!top || v.have > top.have) top = v; return v.have >= v.need; }); if (!r.cells.length) { r.why = top && top.need > 1 ? `Condition ${top.have}/${top.need}` : 'Condition non remplie'; return r; } }
+    r.cells = legalCells(p); if (card.lvl === 3 && !G.opts.later) { let top = null; r.cells = r.cells.filter(c => { const v = condVal(G, p, card, c, as); if (!top || v.have > top.have) top = v; return v.have >= v.need; }); if (!r.cells.length) { r.why = top && top.need > 1 ? `Condition ${top.have}/${top.need}` : 'Condition non remplie'; return r; } }
     if (!as || (!G.opts.gradeUp && r.def)) { r.why = p.cooks.length < card.slots.length ? 'Brigade trop petite' : autoAssign({ ...p, cooks: p.cooks.map(c => ({ ...c, pos: 0 })) }, card) ? 'Cuisiniers occupés' : 'Niveaux insuffisants'; return r; }
     if (r.miss > G.opts.bypassMax && !hasPerm(p, 'troc')) { r.why = `${r.miss} tags manquants`; return r; }
     if (p.spice < sp) { r.why = p.spice < card.sp ? 'Épices insuffisantes' : r.def ? 'Niveaux insuffisants' : 'Prérequis non rempli'; return r; }
@@ -354,7 +364,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
 
   /* ---------- Étoiles ---------- */
   function addStar(G, p, how) {
-    p.stars++; p.st.starAt.push(G.turn); p.st.how.push(how); log(G, `gagne une étoile (${{ piste: 'piste de renommée', recette: 'recette étoilée', menu: 'menu complet', roue: 'roue équipée' }[how]}) : ${p.stars}/${G.opts.stars}`);
+    p.stars++; p.st.starAt.push(G.turn); p.st.how.push(how); log(G, `gagne une étoile (${{ piste: 'piste de renommée', recette: 'recette étoilée', menu: 'menu complet', roue: 'roue équipée', objectif: 'objectif commun' }[how]}) : ${p.stars}/${G.opts.stars}`);
     if (p.stars >= G.opts.stars) { G.q = []; G.pending = null; finish(G); } else G.q.push({ k: 'P', n: 1 });
   }
   function addRen(G, p, n) { p.ren = Math.min(G.opts.track, p.ren + n); while (!G.over && seuil(G, p) != null && p.ren >= seuil(G, p)) { const t = p.ts++; addStar(G, p, 'piste'); const b = G.tbonus[t]; if (!G.over && b && b.by == null) { G.tbonus = G.tbonus.slice(); G.tbonus[t] = { ...b, by: G.players.findIndex(q => q.name === p.name) }; log(G, `premier sur la case étoile ${G.opts.seuils[t]} : ${TBONUS[b.id].txt}`); G.q.push(...TBONUS[b.id].ops.map(o => ({ ...o, src: 'case étoile' }))); } } }
@@ -368,6 +378,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     const s = p.wheel.shift(), nOut = onWheel(p); p.wheel.push(s);
     for (const c of p.cooks) if (c.pos) c.pos--;
     log(G, `la roue tourne${out.length ? ` : ${out.length} ${pl(out.length, 'cuisinier sort', 'cuisiniers sortent')}` : ''}`);
+    goalCheck(G, p, out.length); if (G.over) return;
     const ops = [], fire = (list, gone, echo) => { for (const q of list) for (const o of PATCH[q].ops) { const src = 'Patch ' + TIERS[PATCH[q].tier];
       if (o.k === 'Y') { if (!echo) fire(p.wheel[0], 0, true); continue; } // écho : les patchs du secteur suivant, sans leur faire quitter la roue
       p.st.trig++; ops.push(o.x ? { ...o, x: null, n: o.n * (o.x === 'o' ? gone : o.x === 'z' ? +!gone : nOut), src } : { ...o, src }); } };
@@ -375,8 +386,17 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     for (const id of p.menu) if (id && CARD[id].exit) { const c = CARD[id], w = c.exit.w, k = w[0] === 'g' ? out.filter(x => x.g === +w[1]).length : w === 'n2' ? +(out.length >= 2) : +!out.length; if (k) { p.st.exit++; ops.push(...c.exit.ops.map(o => ({ ...o, n: o.n * k, src: c.name }))); } }
     G.q.unshift(...ops);
   }
+  // recettes étoilées en attente : l'étoile posée sur la carte est gagnée dès que la condition est remplie
+  const goalNeed = G => GOAL[G.goal.id].n + G.goal.done * GOAL[G.goal.id].step; // le seuil monte à chaque joueur qui réussit l'objectif
+  function goalVal(p, id, out) {
+    if (id === 'equipe') return nFull(p); if (id === 'patchs') return nPatch(p); if (id === 'chefs') return p.cooks.filter(c => c.g === 5).length; if (id === 'service') return out || 0;
+    return Math.max(...['P', 'M', 'S', 'C'].map(k => sumTag(p.menu, k))); // specialite
+  }
+  function goalCheck(G, p, out) { if (!G.goal || p.gstar || G.over || goalVal(p, G.goal.id, out) < goalNeed(G)) return; p.gstar = true; G.goal = { ...G.goal, done: G.goal.done + 1 }; addStar(G, p, 'objectif'); }
+  function starCheck(G, p) { goalCheck(G, p); for (const id of p.wait.slice()) { if (G.over) return; const v = condVal(G, p, CARD[id], p.menu.indexOf(id), null); if (v.have >= v.need) { p.wait = p.wait.filter(x => x !== id); addStar(G, p, 'recette'); } } }
   function run(G) { // exécute la file d'effets jusqu'au prochain choix
     const p = G.players[G.cur]; let guard = 0;
+    starCheck(G, p);
     while (!G.over && !G.pending && G.q.length && guard++ < 60) {
       const o = G.q.shift(), n = o.x ? o.n * xval(p, o.x, o.cell) : o.n; if (!n) continue;
       if (o.k === 'S') { p.spice += n; log(G, `+${n} ${pl(n, 'épice', 'épices')}${o.src ? ` (${o.src})` : ''}`); }
@@ -390,7 +410,9 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
       else if (o.k === 'L') G.pending = { t: 'line' };
       else if (o.k === 'P') { if (G.perks.length) G.pending = { t: 'perk' }; }
       else if (o.k === 'T') { if (p.wheel.some(w => w.length < MAXPATCH) && [1, 2, 3].some(t => t <= o.n && G.patches[t].length)) G.pending = { t: 'patch', max: o.n, src: o.src }; }
+      starCheck(G, p);
     }
+    if (G.over) return;
     if (!G.pending && G.phase === 'mainq') G.phase = 'end';
     if (!G.pending && G.phase === 'smallq') G.phase = 'main';
   }
@@ -406,7 +428,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
         const id = a.type === 'perk' && G.perks[a.i]; if (!id) return false; G.perks.splice(a.i, 1); if (G.perkDeck.length) G.perks.splice(a.i, 0, G.perkDeck.pop()); p.perks.push(id); log(G, `choisit la distinction ${PERK[id].name}`);
         if (PERK[id].ops) G.q.unshift(...PERK[id].ops.map(o => ({ ...o, src: PERK[id].name }))); G.pending = null; run(G); return true;
       }
-      if (P.t === 'line') { const l = a.type === 'line' && LINES[a.l]; if (!l) return false; log(G, `renouvelle sa carte : retire ${l.map(i => CARD[p.menu[i]].name).join(', ')}`); for (const i of l) p.menu[i] = null; G.pending = null; run(G); return true; }
+      if (P.t === 'line') { const l = a.type === 'line' && LINES[a.l]; if (!l) return false; log(G, `renouvelle sa carte : retire ${l.map(i => CARD[p.menu[i]].name).join(', ')}`); for (const i of l) p.menu[i] = null; p.wait = p.wait.filter(id => p.menu.includes(id)); G.pending = null; run(G); return true; }
       if (a.type === 'skip') { G.pending = null; run(G); return true; }
       if (P.t === 'patch' && a.type === 'patch') {
         const id = G.patches[a.tier] && G.patches[a.tier][a.i]; if (!id || a.tier > P.max || !patchSpots(G, p).includes(a.s)) return false;
@@ -446,7 +468,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
       as.forEach((ci, i) => { p.cooks[ci].pos = times[i]; });
       const lg = lineGain(G, p, id, a.cell); p.menu[a.cell] = id; p.st.lines += lg; p.st.cook++; G.river[a.L].splice(a.i, 1); if (G.deck[a.L].length) G.river[a.L].splice(a.i, 0, G.deck[a.L].pop());
       log(G, `cuisine ${card.name}${card.ren ? ` (+${card.ren} renommée)` : ''}`); if (lg) log(G, `complète une ligne de son menu : +${lg} renommée`); const gone = as.filter((ci, i) => card.slots[i].out); if (gone.length) { p.cooks = p.cooks.filter((c, i) => !gone.includes(i)); p.st.gone += gone.length; if (hasPerm(p, 'adieu')) G.q.push({ k: 'S', n: 2 * gone.length, src: 'Soupe à l’oignon' }); log(G, `${gone.length} ${pl(gone.length, 'cuisinier quitte', 'cuisiniers quittent')} la brigade`); }
-      if (card.lvl === 3) addStar(G, p, 'recette'); if (G.over) return true;
+      if (card.lvl === 3) { if (G.opts.later) { p.wait = p.wait.concat(id); starCheck(G, p); } else addStar(G, p, 'recette'); } if (G.over) return true;
       addRen(G, p, card.ren + lg); if (G.over) return true;
       if (card.imm) G.q.push(...fxOps(p, card, card.imm).map(o => ({ ...o, cell: a.cell, src: card.name })));
       if (p.menu.every(Boolean)) { p.st.full++; if (G.opts.third === 'menu') addStar(G, p, 'menu'); else addRen(G, p, G.opts.menuBonus); if (G.over) return true; G.q.push({ k: 'L', n: 1 }); }
@@ -464,13 +486,13 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   /* ---------- Bots ---------- */
   const CV = [0, 5, 7, 9, 11, 13];
   function cloneFor(G) { // copie légère : seul le joueur courant est modifié
-    const p = G.players[G.cur], q = { ...p, cooks: p.cooks.map(c => ({ ...c })), posts: { ...p.posts }, wheel: p.wheel.map(w => w.slice()), menu: p.menu.slice(), perks: p.perks.slice(), st: { ...p.st, starAt: [...p.st.starAt], how: [...p.st.how] } };
+    const p = G.players[G.cur], q = { ...p, cooks: p.cooks.map(c => ({ ...c })), posts: { ...p.posts }, wheel: p.wheel.map(w => w.slice()), menu: p.menu.slice(), perks: p.perks.slice(), wait: p.wait.slice(), st: { ...p.st, starAt: [...p.st.starAt], how: [...p.st.how] } };
     return { ...G, quiet: true, log: [], q: G.q.slice(), pending: G.pending ? { ...G.pending } : null, players: G.players.map((x, i) => i === G.cur ? q : x), river: G.river.map(a => a && a.slice()), deck: G.deck.map(a => a && a.slice(-3)), perks: G.perks.slice(), perkDeck: G.perkDeck.slice(), small: G.small.slice(), smallDeck: G.smallDeck.slice(-8), smallDiscard: [], patches: G.patches.map(a => a && a.slice()), pdeck: G.pdeck.map(a => a && a.slice(-2)) };
   }
   function starProg(G, p, card) {
     const as = autoAssign({ ...p, cooks: p.cooks.map(c => ({ ...c, pos: 0 })) }, card); let best = 0;
     for (const c of legalCells(p)) { const v = condVal(G, p, card, c, null); best = Math.max(best, v.have / v.need); }
-    if (card.cond.t === 'empty') best = 1 - onWheel(p) / p.cooks.length * .7; if (card.cond.t === 'sectors') best = .75;
+    if (G.opts.later) best = .55 + .45 * best; else if (card.cond.t === 'empty') best = 1 - onWheel(p) / p.cooks.length * .7; if (card.cond.t === 'sectors') best = .75;
     const gr = card.slots.map(s => s.g).sort((a, b) => b - a), own = p.cooks.map(c => c.g).sort((a, b) => b - a), gd = as ? 1 : gr.reduce((s, g, i) => s + Math.min(1, (own[i] || 0) / g), 0) / gr.length * .85;
     const free = as && autoAssign(p, card) ? 1 : .85, sp = Math.min(1, (p.spice + 2) / (card.sp + 2));
     return best * gd * free * (.7 + .3 * sp) * (card.star && p.stars < card.star ? .45 : 1);
@@ -484,14 +506,16 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     p.wheel.forEach((w, i) => { for (const q of w) v += patchVal(G, p, q) - i * .25; });
     const th = seuil(G, p); if (th != null) { const from = p.ts ? G.opts.seuils[p.ts - 1] : 0, x = Math.max(0, p.ren - from) / (th - from); v += 22 * x + 34 * x * x; } // piste de renommée
     const sp = G.river[3].map(id => starProg(G, p, CARD[id])).sort((a, b) => b - a); v += (sp[0] || 0) ** 2 * 45 + (sp[1] || 0) ** 2 * 18;
+    for (const id of p.wait) if (p.menu.includes(id)) { const c = CARD[id], q = condVal(G, p, c, p.menu.indexOf(id), null), x = c.cond.t === 'empty' ? 1 - onWheel(p) / p.cooks.length : q.have / q.need; v += 35 + 55 * x * x; }
+    if (G.goal && !p.gstar) { let h = goalVal(p, G.goal.id); if (G.goal.id === 'service') { const k = [0, 0, 0, 0, 0, 0, 0]; for (const c of p.cooks) if (c.pos) k[c.pos]++; h = Math.max(...k); } const x = Math.min(1, h / goalNeed(G)); v += 14 * x + 40 * x ** 3; }
     let n = 0; for (const id of p.menu) if (id) { n++; const c = CARD[id]; v += c.perm ? 5 : c.exit ? 5 : 0; for (const k in c.t) v += c.t[k] * (k === 'J' ? 2.2 : 1.4); }
     for (const l of LINES) { const f = l.map(i => p.menu[i]).filter(Boolean); if (f.length === 2) { const n = { P: 0, M: 0, S: 0, C: 0, J: 0 }; for (const id of f) for (const k in CARD[id].t) n[k] += CARD[id].t[k]; const a = [n.P, n.M, n.S, n.C]; v += [0, .2, 1.4, 2.6][Math.min(3, Math.max(...a) + n.J)] + (a.filter(Boolean).length + n.J >= 4 ? 2.6 : a.filter(Boolean).length + n.J === 3 ? 1.4 : 0); } } // lignes en cours
-    if (G.opts.third === 'menu') v += n * 1.5 + 45 * (n / 9) ** 3; else { v += Math.min(n, 8) * 1.5; if (!p.wstar) { const x = p.wheel.reduce((a, w) => a.concat(w.length), []).sort((a, b) => b - a).slice(0, G.opts.wheelStar).reduce((a, b) => a + b, 0) / (2 * G.opts.wheelStar); v += 14 * x + 40 * x ** 3; } } const m = Math.min(p.posts.emb, p.posts.epi, p.posts.tec); v += (['emb', 'epi', 'tec'].filter(k => p.posts[k] > m).length) * 1.2;
+    if (G.opts.third === 'menu') v += n * 1.5 + 45 * (n / 9) ** 3; else { v += Math.min(n, 8) * 1.5; if (G.opts.third === 'roue' && !p.wstar) { const x = p.wheel.reduce((a, w) => a.concat(w.length), []).sort((a, b) => b - a).slice(0, G.opts.wheelStar).reduce((a, b) => a + b, 0) / (2 * G.opts.wheelStar); v += 14 * x + 40 * x ** 3; } } const m = Math.min(p.posts.emb, p.posts.epi, p.posts.tec); v += (['emb', 'epi', 'tec'].filter(k => p.posts[k] > m).length) * 1.2;
     return v + (noise ? noise() : 0);
   }
   function botSpot(G, p) { // près de la sortie, sauf si ses recettes ou une étoile visible demandent d'empiler ou d'étaler
     const want = { f: 0, v: 0 }; if (hasPerk(p, 'plein')) want.f += 3; for (const id of G.river[3]) { const t = CARD[id].cond.t; if (t === 'full') want.f += 2; if (t === 'cover') want.v += 2; }
-    if (G.opts.third === 'roue' && !p.wstar) want.f += 2;
+    if (G.opts.third === 'roue' && !p.wstar || G.goal && G.goal.id === 'equipe' && !p.gstar) want.f += 2;
     let b = -1, bv = -1e9; for (const i of patchSpots(G, p)) { const v = -i * .5 + (p.wheel[i].length ? want.f : want.v); if (v > bv) { bv = v; b = i; } } return b;
   }
   const PERKV = { brig: 2.5, service: 2.5, rapide: 2, pose: 3, plein: 1.5, double: 2.5, econome: 2.5, atelier: 3, presse: 3.5, critique: 3 }; // préférences des bots
@@ -536,6 +560,6 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   }
   function playout(names, opts, seed) { const G = newGame(names, opts, seed); G.botRandomPerk = !!(opts && opts.randomPerk); let g = 0; while (!G.over && g++ < 2000) botStep(G); return G; }
 
-  const API = { SECT, MAXPATCH, MAXRANK, GRADES, TAGS, POSTS, TIERS, DEF, CARDS, CARD, PATCHES, PATCH, PERMS, NB, opsTxt, exitTxt, opTxt, condTxt, newGame, act, canCook, autoAssign, slotTime, spiceCost, missing, deficit, condVal, legalCells, LINES, lineKind, lineGain, renown, seuil, nPatch, nFull, nCover, patchSpots, TBONUS, PERKS, PERK, hasPerk, maxCooks, slotDef, onWheel, xval, tagN, tierAt, postOps, hireLevel, ranking, botStep, resolveBot, playout, hasPerm };
+  const API = { SECT, MAXPATCH, MAXRANK, GRADES, TAGS, POSTS, TIERS, DEF, CARDS, CARD, PATCHES, PATCH, PERMS, NB, opsTxt, exitTxt, opTxt, condTxt, newGame, act, canCook, autoAssign, slotTime, spiceCost, missing, deficit, condVal, legalCells, LINES, lineKind, lineGain, renown, seuil, nPatch, nFull, nCover, patchSpots, TBONUS, PERKS, PERK, hasPerk, maxCooks, slotDef, onWheel, xval, tagN, tierAt, postOps, hireLevel, GOALS, GOAL, goalVal, goalNeed, ranking, botStep, resolveBot, playout, hasPerm };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else window.Etoiles = API;
 })();
