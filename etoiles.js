@@ -305,7 +305,7 @@
         <div class="home-box">${ETUI.picker()}<p class="small mute" style="margin:0">Joueurs autour de cet écran</p>${seatsHTML}
         <div class="play-row"><button type="button" class="big" id="startLocal">Nouvelle partie</button>${s ? `<button type="button" class="big alt" data-et="resume">Reprendre (manche ${s.G.turn})</button>` : ''}</div>
         <button type="button" class="tutoBtn" data-et="tuto">🎓 Tutoriel : apprendre à jouer</button>
-        <div class="home-links"><a href="#regles">Règles</a><a href="#cartes">Cartes</a><a href="#imprimer">Print &amp; Play</a></div></div></section>`;
+        <div class="home-links"><a href="#regles">Règles en ligne</a><a href="https://stfrantic82.github.io/Empires/regles-etoiles.pdf" target="_blank" rel="noopener">Règles (PDF)</a><a href="#cartes">Cartes</a><a href="https://stfrantic82.github.io/Empires/pnp-etoiles.pdf" target="_blank" rel="noopener">Print &amp; Play complet (PDF)</a><a href="https://stfrantic82.github.io/Empires/pnp-etoiles-sans-dos.pdf" target="_blank" rel="noopener">Print &amp; Play sans les dos (PDF)</a></div></div></section>`;
     },
     render(app, view, seatsHTML) { root = app; put(app, view === 'imprimer' ? window.ETDOC.pnp() : view === 'cartes' ? cardsHTML() : view === 'regles' ? rulesHTML() : G ? gameHTML() : ETUI.homeHTML(seatsHTML)); if (view === 'imprimer') { const f = () => window.ETDOC.fit(); f(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(f); }
       if (view !== 'jouer') { root = null; const b = document.getElementById('tutoBubble'); if (b && tuto >= 0) b.hidden = true; } else if (G) tutoSync(); },

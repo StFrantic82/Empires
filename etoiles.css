@@ -132,3 +132,4 @@ button.et-card:hover:not(:disabled){background:var(--card)}
 button.pri .et-gj{margin-left:6px;padding:1px 5px;border-radius:7px;background:#fffaf0;vertical-align:middle;min-height:24px}button.pri .et-gj u{color:#8e2a1e}
 .et-cost.cx{zoom:.85;gap:2px 3px;min-height:40px}
 .et-rs{display:inline-flex;flex:none}.et-win{display:inline-flex;align-items:center;gap:8px}.et-ws{display:inline-flex;align-items:center;gap:1px;font-weight:700;font-size:15px;color:#7a5200}
+@media screen{.pnp:has(.et-prt){overflow-x:auto}}
