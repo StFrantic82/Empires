@@ -272,12 +272,12 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 - Cuisinier qui quitte la brigade : poste noté `grade.x` dans les données, entouré de rouge avec une croix.
 - Menu complet (9 recettes) : +2 renommées, puis retirer une rangée ou une colonne entière.
 - Départ : 3 cuisiniers de niveau 1, 2 et 3. 1er joueur 1 épice ; suivants 1 renommée et 2 / 4 / 6 épices.
-- **Peu de pions** : brigade de 4 cuisiniers au maximum. Les montées de niveau (recettes, patchs) ne concernent que les cuisiniers disponibles, pas ceux de la roue.
+- **Peu de pions** : brigade de 5 cuisiniers au maximum (à 4, un joueur ne peut rien cuisiner 9 % des tours, à 5 : 5 % ; `tools/sim-etoiles/blocage.js`). Piste matériel : un dé par cuisinier, la face indique le niveau. Les montées de niveau (recettes, patchs) ne concernent que les cuisiniers disponibles, pas ceux de la roue.
 - Patchs : 2 visibles de chaque métal, 2 maximum par secteur, pose libre (`patchFrom: 1` ; limite testée puis retirée). Bonus quand le secteur passe la sortie ; le patch reste sur la roue. **Aucun patch ne doit faire tourner la roue** : avec le patch or « secteur suivant », cela crée une boucle infinie (trouvée en simulation).
 - **Rien ne doit obliger à retenir quel pion a fait quelle recette** : pas d'effet « quand la recette est finie ». Les effets « Sortie » ne lisent que les pions du secteur qui sort (grade, nombre, secteur vide).
 
 - Combos de patchs : secteurs complets (`f`, 2 patchs) ou secteurs avec au moins 1 patch (`v`), en bonus, en conditions d'étoile (Tournedos Rossini, Fontaine de champagne) et en gain de renommée au moment de cuisiner.
 
-**Propositions de Claude, à valider par les auteurs** : remplacement d'une recette visible pour 1 épice, compensation d'un grade par une épice, brigade limitée à 4 (une embauche de trop améliore un cuisinier), distinctions, renouvellement de la carte quand le menu est complet.
+**Propositions de Claude, à valider par les auteurs** : remplacement d'une recette visible pour 1 épice, compensation d'un grade par une épice, brigade limitée à 5 (une embauche de trop améliore un cuisinier), distinctions, renouvellement de la carte quand le menu est complet.
 
 **Pas encore fait** : traductions EN/IT, PDF, Google Sheet, TTS, jeu à distance.

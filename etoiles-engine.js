@@ -25,7 +25,7 @@
     river: [0, 4, 3, 2],      // recettes visibles par niveau
     lineSame: 2,              // renommée d'une rangée ou colonne complétée dont les 3 recettes partagent un tag
     lineDiff: 1,              // … ou dont les 3 recettes ont des tags différents
-    maxCooks: 4,              // taille maximale d'une brigade
+    maxCooks: 5,              // taille maximale d'une brigade
     excess: 1,                // secteurs gagnés par grade en trop sur un poste
     slow: 0,                  // secteurs ajoutés à toutes les recettes (réglage de rythme)
     gradeUp: 1,               // épices à payer par grade manquant sur un poste (0 = interdit)
@@ -162,7 +162,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
 
   // Distinctions : pouvoir choisi à la 1re et à la 2e étoile, chacun en un seul exemplaire
   const PERKS = [
-    { id: 'brig', name: 'Grande brigade', txt: 'Votre brigade peut compter 5 cuisiniers. Embauchez 1 chef de partie.', ops: 'H3' },
+    { id: 'brig', name: 'Grande brigade', txt: 'Votre brigade peut compter 6 cuisiniers. Embauchez 1 chef de partie.', ops: 'H3' },
     { id: 'service', name: 'Service rodé', txt: 'Quand vous choisissez de tourner la roue, gagnez 3 épices.' },
     { id: 'rapide', name: 'Mise en place', txt: 'Vos cuisiniers passent 1 secteur de moins sur les recettes de niveau 2 et 3.' },
     { id: 'pose', name: 'Tour de main', txt: 'Les patchs que vous posez donnent aussi leur bonus à la pose.' },
@@ -237,7 +237,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
 
   /* ---------- Mise en place ---------- */
   function newGame(names, opts, seed) {
-    const G = { v: 14, opts: { ...DEF, ...(opts || {}) }, rng: (seed ?? Date.now()) | 0, seed, players: [], cur: 0, turn: 1, phase: 'small', q: [], pending: null, over: false, last: false, winner: null, log: [], swapped: false };
+    const G = { v: 15, opts: { ...DEF, ...(opts || {}) }, rng: (seed ?? Date.now()) | 0, seed, players: [], cur: 0, turn: 1, phase: 'small', q: [], pending: null, over: false, last: false, winner: null, log: [], swapped: false };
     G.deck = [null, 1, 2, 3].map(l => l ? shuffle(G, CARDS.filter(c => c.lvl === l).map(c => c.id)) : null);
     G.river = [null, [], [], []]; for (const l of [1, 2, 3]) while (G.river[l].length < G.opts.river[l]) G.river[l].push(G.deck[l].pop());
     const sm = []; for (const [k, n] of [['emb', 16], ['epi', 16], ['tec', 16], ['joker', 6]]) for (let i = 0; i < n; i++) sm.push(k);
