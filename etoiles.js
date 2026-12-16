@@ -99,7 +99,7 @@
     if (G.over) { const w = G.players[G.winner]; return [`${esc(w.name)} remporte la partie`, w.stars >= G.opts.stars ? 'Trois étoiles : la partie s’arrête immédiatement.' : `${w.stars} étoiles, renommée ${X.renown(w)}.`, `<button type="button" class="pri" data-et="replay">Rejouer</button>`]; }
     if (!mine()) return [`Au tour de ${esc(p.name)}`, 'Le bot joue…', ''];
     const u = undo.length ? '<button type="button" data-et="undo">Annuler</button>' : '', sk = '<button type="button" data-et="skip">Passer l’effet</button>';
-    if (P && P.t === 'patch') return [pick ? 'Choisissez un secteur de votre roue' : `Choisissez un patch${P.max > 1 ? ` (${X.TIERS[P.max]} ou moins)` : ' de bronze'}`, 'Au choix, deux patchs maximum par secteur. Son bonus se déclenche quand le secteur passe la sortie.', u + sk];
+    if (P && P.t === 'patch') return [pick ? 'Choisissez un secteur de votre roue' : `Choisissez un patch${P.max > 1 ? ` (${X.TIERS[P.max]} ou moins)` : ' Bronze'}`, 'Au choix, deux patchs maximum par secteur. Son bonus se déclenche quand le secteur passe la sortie.', u + sk];
     if (P && P.t === 'adv') return [`Avancez un cuisinier de ${P.n} secteur${P.n > 1 ? 's' : ''}`, `Cliquez sur lui, sur la roue.${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
     if (P && P.t === 'perk') return ['Nouvelle étoile ! Choisissez une distinction', 'Ce pouvoir est à vous pour toute la partie, et les autres ne pourront plus le prendre.', u];
     if (P && P.t === 'line') return ['Menu complet : renouvelez votre carte', `Retirez maintenant une rangée ou une colonne entière de votre menu.`, u + ['Rangée 1', 'Rangée 2', 'Rangée 3', 'Colonne 1', 'Colonne 2', 'Colonne 3'].map((l, i) => `<button type="button" data-et="line:${i}">${l}</button>`).join('')];
@@ -128,7 +128,7 @@
   }
   const SM = { emb: ['Candidature', 'mar'], epi: ['Livraison d’épices', 'eru'], tec: ['Technique', 'art'], joker: ['Chef invité', 'voy'] };
   // gain d'une petite carte pour ce joueur : en icônes (cuisinier, épices, patch, et rotation si la carte complète une colonne)
-  const medal = (t, w) => `<svg width="${w}" height="${w}" viewBox="-14 -14 28 28" role="img" aria-label="1 patch ${t === 1 ? 'de bronze' : t === 2 ? 'd’argent' : 'd’or'}"><circle r="13" fill="${TC[t]}" stroke="#2f2015"/><circle r="9" fill="#fffaf0"/><path d="M0-5v10M-5 0h10" stroke="#2f2015" stroke-width="2.600"/></svg>`;
+  const medal = (t, w) => `<svg width="${w}" height="${w}" viewBox="-14 -14 28 28" role="img" aria-label="1 patch ${X.TIERS[t]}"><circle r="13" fill="${TC[t]}" stroke="#2f2015"/><circle r="9" fill="#fffaf0"/><path d="M0-5v10M-5 0h10" stroke="#2f2015" stroke-width="2.600"/></svg>`;
   const turnIco = w => `<svg width="${w}" height="${w}" viewBox="-14 -14 28 28" role="img" aria-label="votre roue tourne"><title>Colonne complète : votre roue tourne</title><path d="M8-8A11 11 0 1 0 11 3" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/><path d="M3-10h11V1z" fill="currentColor"/></svg>`;
   const postRank = (p, k) => Math.min(X.MAXRANK, p.posts[k] + 1), postCol = (p, k) => p.posts[k] < X.MAXRANK && ['emb', 'epi', 'tec'].every(q => q === k || p.posts[q] > p.posts[k]);
   const rankIco = (p, k, r, w) => r < 1 ? '<b class="et-no" title="Aucun bonus au rang 1">–</b>' : k === 'emb' ? toque(X.hireLevel(p, r), w) : k === 'epi' ? spice(r, w) : medal(X.tierAt(r), w - 2);
@@ -173,7 +173,7 @@
     const F = [['all', 'Toutes'], ['1', 'Niveau 1'], ['2', 'Niveau 2'], ['3', 'Étoilées'], ['p', 'Patchs']];
     return `<section class="panel"><h2>Cartes de La Course aux Étoiles</h2><div class="row" role="group" aria-label="Filtrer">${F.map(([k, l]) => `<button type="button" data-et="filter:${k}" class="${filter === k ? 'pri' : ''}" aria-pressed="${filter === k}">${l}${k !== 'all' ? ` (${k === 'p' ? X.PATCHES.length : X.CARDS.filter(c => String(c.lvl) === k).length})` : ''}</button>`).join('')}</div>
       ${filter !== 'p' ? `<div class="et-row wrap">${X.CARDS.filter(c => filter === 'all' || String(c.lvl) === filter).map(c => cardHTML(c.id)).join('')}</div>` : ''}
-      ${filter === 'all' || filter === 'p' ? `<h3 style="margin-top:18px">Patchs</h3><div class="et-patches all">${X.PATCHES.map(q => `<div class="et-pl">${patchMark(q.id, 40)}<span><b style="color:${TC[q.tier]}">${X.TIERS[q.tier]}</b> · ${esc(patchFx(q.id))} <small class="mute">× ${q.nb}</small></span></div>`).join('')}</div>` : ''}</section>`;
+      ${filter === 'all' || filter === 'p' ? `<h3 style="margin-top:18px">Patchs</h3><div class="et-patches all">${X.PATCHES.map(q => `<div class="et-pl">${patchMark(q.id, 40)}<span><b style="color:${TC[q.tier]}">Patch ${X.TIERS[q.tier]}</b> · ${esc(patchFx(q.id))} <small class="mute">× ${q.nb}</small></span></div>`).join('')}</div>` : ''}</section>`;
   }
 
   /* ---------- Tutoriel ---------- */
@@ -190,7 +190,7 @@
     { t: 'Au travail !', x: () => 'Vos deux commis sont bloqués sur le secteur 3. La recette, elle, est déjà dans votre menu : son tag et sa renommée comptent tout de suite.', h: '.et-wheel' },
     { t: 'Terminez votre tour', x: () => 'Cliquez sur <b>Fin du tour</b>. Le bot jouera ensuite le sien.', h: '.et-bar', ok: is('end'), done: () => G.turn > 1 && G.cur === 0 },
     { t: 'Prenez une carte Technique', x: () => 'Elle donne un <b>patch</b> pour améliorer votre roue : bronze aux rangs 1 et 2, argent aux rangs 3 et 4, or au rang 5.', h: '.et-small.tec', ok: isSmall('tec'), done: () => me().posts.tec > 0 },
-    { t: 'Choisissez un patch', x: () => 'Prenez l’un des deux patchs de bronze visibles.', h: '.et-patches', ok: is('patch'), done: () => !!pick || X.nPatch(me()) > 0 },
+    { t: 'Choisissez un patch', x: () => 'Prenez l’un des deux patchs Bronze visibles.', h: '.et-patches', ok: is('patch'), done: () => !!pick || X.nPatch(me()) > 0 },
     { t: 'Posez-le sur la roue', x: () => 'Posez-le où vous voulez : il donnera son bonus chaque fois que son secteur passera la sortie. Sur le <b>secteur 1</b>, il se déclenche dès la prochaine rotation.', h: '.et-wheel', ok: is('sector'), done: () => X.nPatch(me()) > 0 },
     { t: 'Tournez la roue', x: () => 'Au lieu de cuisiner, vous pouvez tourner la roue. Cliquez sur son centre, ou sur le bouton <b>Tourner la roue</b>.', h: '.et-bar', ok: is('turn'), done: () => me().st.turn > 0 },
     { t: 'Tout a avancé', x: () => G.pending ? 'Votre patch vient de se déclencher. Suivez le bandeau pour appliquer son bonus.' : 'Vos commis sont maintenant sur le secteur 2. Un patch qui passe la sortie donne son bonus, puis repart en position 6 : il reste sur votre roue toute la partie.', h: '.et-wheel', ok: d => !!G.pending && ['chef', 'sector', 'patch', 'skip'].includes(d[0]), wait: () => !!G.pending },

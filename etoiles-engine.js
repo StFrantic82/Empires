@@ -7,7 +7,7 @@
   const GRADES = ['', 'Commis', 'Demi-chef', 'Chef de partie', 'Sous-chef', 'Chef'];
   const TAGS = { P: 'Entrée', M: 'Plat', S: 'Dessert', C: 'Boisson', J: 'Joker' };
   const POSTS = { emb: 'Embauche', epi: 'Épices', tec: 'Technique' };
-  const TIERS = ['', 'bronze', 'argent', 'or'];
+  const TIERS = ['', 'Bronze', 'Argent', 'Or'];
   const DEF = {
     // Une étoile se gagne de trois façons : piste de renommée, recette de niveau 3, menu complet (9 recettes)
     seuils: [7, 15],          // cases étoile de la piste commune, les mêmes pour tous
@@ -171,7 +171,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     { id: 'plein', name: 'Cuisine équipée', txt: 'Gagnez 1 renommée chaque fois que vous complétez un secteur de votre roue.' },
     { id: 'double', name: 'Coup de feu', txt: 'Quand vous choisissez de tourner la roue, elle tourne 2 fois.' },
     { id: 'econome', name: 'Bons fournisseurs', txt: 'Vos recettes coûtent 1 épice de moins.' },
-    { id: 'atelier', name: 'Atelier du chef', txt: 'Gagnez 1 patch d’or, puis 1 patch d’argent.', ops: 'T3+T2' },
+    { id: 'atelier', name: 'Atelier du chef', txt: 'Gagnez 1 patch Or, puis 1 patch Argent.', ops: 'T3+T2' },
     { id: 'presse', name: 'Presse élogieuse', txt: 'Gagnez 3 renommées.', ops: 'R3' },
     { id: 'critique', name: 'Critique conquis', txt: 'Les conditions chiffrées des recettes étoilées sont réduites de 1 pour vous.' },
   ];
@@ -193,7 +193,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     if (o.k === 'H') return `embauchez 1 ${GRADES[o.n].toLowerCase()}`;
     if (o.k === 'A') return o.x && XN[o.x] && o.n === 1 ? `avancez un cuisinier de X secteurs, X = ${XN[o.x]}` : `avancez un cuisinier de ${o.n} ${pl(o.n, 'secteur', 'secteurs')}${x}`;
     if (o.k === 'U') return o.x ? `augmentez un cuisinier disponible de X niveaux, X = ${XN[o.x]}` : `augmentez un cuisinier disponible de ${o.n} ${pl(o.n, 'niveau', 'niveaux')}`;
-    if (o.k === 'T') return `1 patch ${o.n === 2 ? 'd’argent' : o.n === 3 ? 'd’or' : 'de bronze'}`;
+    if (o.k === 'T') return `1 patch ${TIERS[o.n]}`;
     if (o.k === 'R') return `+${o.n} renommée${x}`;
     if (o.k === 'E') return `éjectez ${o.n} ${pl(o.n, 'cuisinier', 'cuisiniers')} de votre roue`;
     if (o.k === 'B') return 'déclenchez le bonus d’un de vos postes';
@@ -225,7 +225,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
       empty: 'Aucun cuisinier sur votre roue avant de la cuisiner.',
       adj2: `Adjacente à ${c.n} recettes de niveau 2 ou 3.`,
       corners: 'Les 4 coins de votre menu sont occupés, cette recette comprise.',
-      gold: 'Avoir au moins 1 patch d’or sur votre roue.',
+      gold: 'Avoir au moins 1 patch Or sur votre roue.',
       sectors: `Au moins ${c.n} secteurs de votre roue occupés, cette recette comprise.`,
       grades: `Avoir des cuisiniers de ${c.n} niveaux différents dans votre brigade.`,
       full: `Avoir au moins ${c.n} secteurs complets (2 patchs) sur votre roue.`,
