@@ -130,7 +130,7 @@ c12|Fontaine de champagne|C|4.4 4.6 2.4|4|0|cover.5|1`;
   function parse(raw, lvl) {
     return raw.trim().split('\n').map(l => {
       const [id, name, tags, slots, sp, ren, req, fx] = l.split('|');
-      const c = { id, name, lvl, t: {}, slots: slots.split(' ').map(s => { const [g, t] = s.split('.'); return t === 'x' ? { g: +g, t: 0, out: true } : { g: +g, t: +t }; }), sp: +sp, ren: +ren, req: {} };
+      const c = { id, name, lvl, t: {}, slots: slots.split(' ').map(s => { const [g, t] = s.split('.'); return t === 'x' ? { g: +g, t: 0, out: true } : { g: +g, t: +t }; }).sort((a, b) => a.g - b.g || !!a.out - !!b.out || a.t - b.t), sp: +sp, ren: +ren, req: {} };
       for (const k of tags) c.t[k] = (c.t[k] || 0) + 1;
       if (lvl === 3) { if (fx) c.star = +fx; const [t, a, b] = req.split('.'); c.cond = b ? { t, tag: a, n: +b } : { t, n: +a }; }
       else { for (const k of req) if (+k) c.star = +k; else c.req[k] = (c.req[k] || 0) + 1; if (fx) { const [main, extra] = fx.split(';'), ty = main[0], v = main.slice(2); if (extra) c.bonus = { s: +extra[0], ops: parseOps(extra.slice(2)) }; if (ty === 'p') c.perm = v; else if (ty === 's') { const [w, o] = v.split(':'); c.exit = { w, ops: parseOps(o) }; } else c.imm = v ? parseOps(v) : []; } }

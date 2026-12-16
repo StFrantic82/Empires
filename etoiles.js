@@ -56,9 +56,9 @@
     if (c.perm) b.push(`<p><i class="et-k pm">Permanent</i> ${rich(X.PERMS[c.perm])}</p>`); if (c.cond) b.push(`<p><i class="et-k cd">Condition</i> ${rich(X.condTxt(c.cond))}</p>`);
     const req = Object.keys(c.req).flatMap(k => Array(c.req[k]).fill(tag(k, 17))).join('');
     return `<${o.btn ? 'button type="button"' : 'div'} class="et-card l${c.lvl} ${o.cls || ''}" ${o.attr || ''}>
-      <span class="et-top"><span class="et-cost${c.slots.length > 3 || Object.values(c.req).reduce((x, y) => x + y, 0) > 3 ? ' cx' : ''}">${c.slots.map(s => s.out ? outIco(s.g, 18) : `<span class="et-slot">${toque(s.g, 22)}${clock(s.t)}</span>`).join('')}${c.sp ? spice(c.sp, 22) : ''}${c.star ? `<span class="et-req" title="Prérequis : avoir déjà ${c.star} étoile">${star(true, 20)}</span>` : ''}${req ? `<span class="et-req" title="Prérequis : tags déjà dans votre menu">${req}</span>` : ''}</span></span>
-      <span class="et-h">${c.lvl === 3 ? star(true, 18) : ''}<b>${esc(c.name)}</b></span>${o.msg ? `<span class="et-msg ${o.ok ? 'ok' : ''}">${o.msg}</span>` : ''}${art(id)}
-      <span class="et-fx">${b.join('')}</span><span class="et-f"><span>${tags(c.t, 20)}</span>${c.ren ? ren(c.ren) : ''}</span></${o.btn ? 'button' : 'div'}>`;
+      <span class="et-top"><span class="et-cost${c.slots.length > 3 || Object.values(c.req).reduce((x, y) => x + y, 0) > 3 ? ' cx' : ''}">${c.slots.map(s => s.out ? outIco(s.g, 18) : `<span class="et-slot">${toque(s.g, 22)}${clock(s.t)}</span>`).join('')}${c.sp ? spice(c.sp, 22) : ''}${req ? `<span class="et-req" title="Prérequis : tags déjà dans votre menu">${req}</span>` : ''}</span></span>
+      <span class="et-h">${c.star ? `<span class="et-rs" title="Prérequis : avoir déjà ${c.star} étoile">${star(true, 20)}</span>` : ''}<b>${esc(c.name)}</b></span>${o.msg ? `<span class="et-msg ${o.ok ? 'ok' : ''}">${o.msg}</span>` : ''}${art(id)}
+      <span class="et-fx">${b.join('')}</span><span class="et-f"><span>${tags(c.t, 20)}</span><span class="et-win">${c.lvl === 3 ? `<span class="et-ws" title="Cette recette vous rapporte une étoile">+${star(true, 20)}</span>` : ''}${c.ren ? ren(c.ren) : ''}</span></span></${o.btn ? 'button' : 'div'}>`;
   }
 
   /* ---------- Roue ---------- */
