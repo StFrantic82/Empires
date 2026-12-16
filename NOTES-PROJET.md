@@ -255,6 +255,7 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 |---|---|
 | `etoiles-engine.js` | Moteur indépendant (`window.Etoiles` / Node) : cartes en texte compact (`RAW1`, `RAW2`, `RAW3`, `PATCHES`), réglages dans `DEF`, bots |
 | `etoiles.js` | Interface (`window.ETUI`) : accueil, partie, règles, cartes, tutoriel (`TUTO`), illustrations des recettes étoilées |
+| `etoiles-pnp.js` | Règles illustrées et Print & Play (`ETDOC`) ; PDF : `python3 tools/make_pdfs.py etoiles` → `regles-etoiles.pdf`, `pnp-etoiles.pdf`, `pnp-etoiles-sans-dos.pdf` |
 | `etoiles.css` | Styles, préfixe `et-` |
 | `tools/sim-etoiles/sim.js` | `node tools/sim-etoiles/sim.js nbJoueurs nbParties '{"renown":false}' cartes` |
 
@@ -274,7 +275,7 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 - Menu complet (9 recettes) : +2 renommées, puis retirer une rangée ou une colonne entière.
 - Départ : 3 cuisiniers de niveau 1, 2 et 3. 1er joueur 1 épice ; suivants 1 renommée et 2 / 4 / 6 épices.
 - **Épices** : seulement deux usages, payer les recettes et remplacer un tag manquant (1 épice, un seul tag par tour ; la Ratatouille lève cette limite). Refusé par l'auteur : utiliser un cuisinier trop faible contre des épices, remplacer une recette visible.
-- **Brigade** : 3 cuisiniers au départ (niveaux 1, 2, 3), chaque carte Embauche ajoute un pion (niveau 1, puis 2… jusqu'à 5), soit 8 pions au maximum. Une montée de niveau donne tous ses niveaux à **un seul** cuisinier disponible (pas sur la roue), pour limiter les manipulations. Les recettes demandent donc plusieurs pions. Matériel : 5 toques de forme, taille et couleur différentes, sans chiffre (petit calot brun, toque basse verte, trois bosses orange, haute plissée violette, grande rouge à bandeau doré ; `shp()` dans `etoiles.js`). Mesure des tours bloqués : `tools/sim-etoiles/blocage.js`.
+- **Brigade** : 3 cuisiniers au départ (niveaux 1, 2, 3), chaque carte Embauche ajoute un pion (niveau 1, puis 2… jusqu'à 5), soit 8 pions au maximum. Une montée de niveau donne tous ses niveaux à **un seul** cuisinier disponible (pas sur la roue), pour limiter les manipulations. Même principe pour « Avancez un cuisinier de X secteurs » : un seul cuisinier, le surplus est perdu. Les recettes demandent donc plusieurs pions. Matériel : 5 toques de forme, taille et couleur différentes, sans chiffre (petit calot brun, toque basse verte, trois bosses orange, haute plissée violette, grande rouge à bandeau doré ; `shp()` dans `etoiles.js`). Mesure des tours bloqués : `tools/sim-etoiles/blocage.js`.
 - Patchs : 2 visibles de chaque métal, 2 maximum par secteur, pose libre (`patchFrom: 1` ; limite testée puis retirée). Bonus quand le secteur passe la sortie ; le patch reste sur la roue. **Aucun patch ne doit faire tourner la roue** : avec le patch or « secteur suivant », cela crée une boucle infinie (trouvée en simulation).
 - **Rien ne doit obliger à retenir quel pion a fait quelle recette** : pas d'effet « quand la recette est finie ». Les effets « Sortie » ne lisent que les pions du secteur qui sort (grade, nombre, secteur vide).
 
@@ -282,4 +283,4 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 
 **Propositions de Claude, à valider par les auteurs** : distinctions, renouvellement de la carte quand le menu est complet.
 
-**Pas encore fait** : traductions EN/IT, PDF, Google Sheet, TTS, jeu à distance.
+**Pas encore fait** : traductions EN/IT, Google Sheet, TTS, jeu à distance.

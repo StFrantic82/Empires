@@ -99,11 +99,11 @@
     if (!mine()) return [`Au tour de ${esc(p.name)}`, 'Le bot joue…', ''];
     const u = undo.length ? '<button type="button" data-et="undo">Annuler</button>' : '', sk = '<button type="button" data-et="skip">Passer l’effet</button>';
     if (P && P.t === 'patch') return [pick ? 'Choisissez un secteur de votre roue' : `Choisissez un patch${P.max > 1 ? ` (${X.TIERS[P.max]} ou moins)` : ' de bronze'}`, 'Au choix, deux patchs maximum par secteur. Son bonus se déclenche quand le secteur passe la sortie.', u + sk];
-    if (P && P.t === 'adv') return [`Avancez vos cuisiniers : ${P.n} secteur${P.n > 1 ? 's' : ''}`, `Cliquez sur un cuisinier de la roue ; chaque clic l’avance d’un secteur.${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
+    if (P && P.t === 'adv') return [`Avancez un cuisinier de ${P.n} secteur${P.n > 1 ? 's' : ''}`, `Cliquez sur lui, sur la roue.${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
     if (P && P.t === 'perk') return ['Nouvelle étoile ! Choisissez une distinction', 'Ce pouvoir est à vous pour toute la partie, et les autres ne pourront plus le prendre.', u];
     if (P && P.t === 'line') return ['Menu complet : renouvelez votre carte', `Retirez maintenant une rangée ou une colonne entière de votre menu.`, u + ['Rangée 1', 'Rangée 2', 'Rangée 3', 'Colonne 1', 'Colonne 2', 'Colonne 3'].map((l, i) => `<button type="button" data-et="line:${i}">${l}</button>`).join('')];
     if (P && P.t === 'eject') return [`Éjectez ${P.n} cuisinier${P.n > 1 ? 's' : ''}`, 'Cliquez sur un cuisinier de la roue : il redevient disponible tout de suite.', u + sk];
-    if (P && P.t === 'post') return ['Refaites le bonus d’un poste', 'Vous gagnez à nouveau le bonus de votre rang actuel sur ce poste.', u + ['emb', 'epi', 'tec'].filter(k => p.posts[k]).map(k => `<button type="button" class="pri" data-et="post:${k}">${X.POSTS[k]} (rang ${p.posts[k]})</button>`).join('')];
+    if (P && P.t === 'post') return ['Déclenchez le bonus d’un de vos postes', 'Vous gagnez le bonus de votre rang actuel sur ce poste, sans prendre de carte.', u + ['emb', 'epi', 'tec'].filter(k => p.posts[k]).map(k => `<button type="button" class="pri" data-et="post:${k}">${X.POSTS[k]} (rang ${p.posts[k]})</button>`).join('')];
     if (P && P.t === 'up') return [`Augmentez un cuisinier disponible de ${P.n} niveau${P.n > 1 ? 'x' : ''}`, `Cliquez sur lui dans la rangée « Disponibles ».${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
     if (G.phase === 'small') return joker != null ? ['Chef invité : sur quel poste ?', 'Il donne le bonus du rang inférieur.', ['emb', 'epi', 'tec'].map(k => `<button type="button" class="pri" data-et="joker:${k}">${X.POSTS[k]}</button>`).join('') + '<button type="button" data-et="nojoker">Retour</button>'] : ['1. Prenez une petite carte', 'Posez-la sur son poste : plus la rangée est longue, plus le bonus est fort.', u];
     if (G.phase === 'main') {
@@ -161,23 +161,7 @@
   }
 
   /* ---------- Règles et catalogue ---------- */
-  function rulesHTML() {
-    const D = X.DEF;
-    return `<article class="panel et-rules"><h2>La Course aux Étoiles</h2><p class="lead">Faites tourner votre cuisine et soyez le premier à décrocher <b>3 étoiles</b>. Chaque recette immobilise des cuisiniers sur votre roue ; ils ne reviennent que lorsque la roue les fait sortir.</p>
-      <h3>Mise en place</h3><p>Chaque joueur reçoit une roue de 6 secteurs vide, et 3 cuisiniers : un commis ${toque(1, 20)}, un demi-chef ${toque(2, 20)} et un chef de partie ${toque(3, 20)}. Les pions évoluent ainsi : ${[1, 2, 3, 4, 5].map(g => `${toque(g, 20)} ${X.GRADES[g].toLowerCase()}`).join(', ')}. Le premier joueur commence avec 1 épice. Les suivants commencent avec 1 renommée et 2, 4 puis 6 épices. Au centre : 4 recettes de niveau 1, 3 de niveau 2, 2 de niveau 3, 4 petites cartes et 2 patchs de chaque métal.</p>
-      <h3>À votre tour</h3><ol><li><b>Prenez une petite carte</b> et posez-la sur son poste. Le bonus dépend du nombre de cartes sur ce poste.
-        <div class="et-scroll"><table><thead><tr><th>Rang</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>Embauche</td>${[1, 2, 3, 4, 5].map(g => `<td>${toque(g, 24)}</td>`).join('')}</tr><tr><td>Épices</td>${[1, 2, 3, 4, 5].map(g => `<td>${spice(g, 24)}</td>`).join('')}</tr><tr><td>Technique</td><td>bronze</td><td>bronze</td><td>argent</td><td>argent</td><td>or</td></tr></tbody></table></div>
-        Quand une colonne est complète (une carte sur chacun des trois postes), votre roue tourne. Chaque embauche ajoute un pion à votre brigade, de plus en plus expérimenté. Le Chef invité se pose sur le poste de votre choix, avec le bonus du rang inférieur. Au-delà de 5 cartes, vous gagnez le bonus du rang 5 et défaussez la carte.</li>
-        <li><b>Cuisinez une recette</b> ou <b>tournez votre roue</b>.</li></ol>
-      <h3>Cuisiner</h3><ul><li>Chaque poste de la recette indique un niveau et un secteur. ${toque(3, 20)}${clock(4)} : un chef de partie, placé sur le secteur 4, sera libre après 4 rotations.</li><li>Un cuisinier plus gradé va plus vite : <b>1 secteur de moins par niveau en trop</b> (secteur 1 au minimum).</li><li>Un cuisinier ne peut pas prendre un poste d’un niveau supérieur au sien.</li><li><b>Montée de niveau :</b> certaines recettes et certains patchs font gagner un ou plusieurs niveaux à <b>un seul</b> de vos cuisiniers disponibles, jamais à ceux qui sont sur la roue. Le niveau 5 est le maximum.</li><li>Les recettes de niveau 2 demandent des tags dans votre menu. Une fois par tour, vous pouvez remplacer <b>un seul</b> tag manquant par <b>1 épice</b>. Certaines recettes de niveau 2 et 3 demandent d’avoir déjà 1 étoile ${star(true, 18)}, ce qui ne se remplace pas.</li><li>La première recette se pose dans la colonne de gauche du menu ; les suivantes touchent une recette par un côté.</li><li>${outIco(1, 20)} Un cuisinier entouré de rouge ne va pas sur la roue : il <b>quitte votre brigade</b> définitivement.</li><li>Recette posée sur la 9<sup>e</sup> case : gagnez ${D.menuBonus} renommées, puis retirez une rangée ou une colonne entière de votre choix. Vous continuez à cuisiner dans les cases libérées. Les effets permanents des recettes retirées sont perdus, pas la renommée ni les étoiles.</li></ul>
-      <h3>Tourner la roue</h3><p>Tout avance d’un secteur : les cuisiniers et les patchs. Les cuisiniers du secteur 1 sortent et redeviennent disponibles, et les patchs de ce secteur donnent leur bonus. Le secteur repart ensuite en position 6 avec ses patchs.</p><p>Les effets <i class="et-k rd">Sortie</i> de votre menu sont permanents. Ils regardent seulement ce qui se trouve sur le secteur que la rotation fait sortir, par exemple « quand un commis sort ». Avancer ou éjecter un cuisinier par un effet ne les déclenche pas.</p>
-      <h3>Les patchs</h3><p>Posez chaque patch sur le secteur de votre choix, deux au maximum par secteur. Un patch ne donne rien à la pose : il donne son bonus chaque fois que son secteur passe la sortie. Certaines recettes comptent vos <b>secteurs complets</b> (2 patchs), d’autres vos secteurs avec <b>au moins 1 patch</b>.</p>
-      <h3>Les lignes du menu</h3><p>Quand vous complétez une rangée ou une colonne de votre menu, comptez <b>tous les tags</b> de ses 3 recettes, puis gagnez aussitôt :</p><ul><li><b>${D.lineSame} renommées</b> si elle contient 3 tags identiques ;</li><li><b>${D.lineDiff} renommées</b> si elle contient les 4 tags différents.</li></ul><p>Les deux gains se cumulent. Une recette qui porte à elle seule 3 tags identiques suffit donc, mais seulement quand sa ligne est complète. Le Joker compte comme le tag de votre choix. Une recette peut compléter deux lignes à la fois.</p>
-      <h3>Les tags</h3><ul><li>${tag('P', 19)} <b>Entrée</b> : fait grandir la brigade (embauches, promotions).</li><li>${tag('M', 19)} <b>Plat</b> : rapporte de la renommée, mais cuit longtemps.</li><li>${tag('S', 19)} <b>Dessert</b> : fait avancer la roue.</li><li>${tag('C', 19)} <b>Boisson</b> : donne des épices et des patchs.</li></ul><p>Ils servent aussi de prérequis aux recettes de niveau 2 et de condition à plusieurs recettes étoilées.</p>
-      <h3>Les trois façons de gagner une étoile ${star(true, 20)}</h3><ol><li><b>La piste de renommée.</b> Tous les pions avancent sur la même piste ${ren('')} et ne reculent jamais. Elle s’arrête à la case ${D.track}. Chaque joueur gagne une étoile en atteignant la case <b>${D.seuils[0]}</b>, puis une autre à la case <b>${D.seuils[1]}</b>. Un bonus est tiré au sort sur chacune en début de partie, pour le premier joueur qui l’atteint. La renommée est rare : elle vient des lignes de menu, des Plats, de la plupart des recettes de niveau 2 et de certains patchs.</li><li><b>Une recette de niveau 3.</b> Chacune rapporte une étoile, si sa condition est remplie au moment de la cuisiner.</li><li><b>Une roue bien équipée.</b> Gagnez une étoile, une seule fois par partie, quand ${D.wheelStar} secteurs de votre roue sont complets (2 patchs).</li></ol><p>Vous pouvez gagner plusieurs étoiles de la même façon, sauf celle de la roue.</p>
-      <h3>Les distinctions</h3><p>À votre première et à votre deuxième étoile, choisissez une distinction parmi celles visibles. Il y en a toujours une de plus que de joueurs : remplacez aussitôt celle qui est prise.</p><ul>${X.PERKS.map(k => `<li><b>${esc(k.name)}</b> : ${esc(k.txt)}</li>`).join('')}</ul><p>Certaines recettes donnent aussi un bonus en plus à qui a déjà 1 étoile.</p>
-      <h3>Fin de partie</h3><p>La partie s’arrête net dès qu’un joueur obtient sa 3<sup>e</sup> étoile. Il l’emporte aussitôt.</p></article>`;
-  }
+  const rulesHTML = () => window.ETDOC.rules(); // règles et Print & Play : etoiles-pnp.js
   function cardsHTML() {
     const F = [['all', 'Toutes'], ['1', 'Niveau 1'], ['2', 'Niveau 2'], ['3', 'Étoilées'], ['p', 'Patchs']];
     return `<section class="panel"><h2>Cartes de La Course aux Étoiles</h2><div class="row" role="group" aria-label="Filtrer">${F.map(([k, l]) => `<button type="button" data-et="filter:${k}" class="${filter === k ? 'pri' : ''}" aria-pressed="${filter === k}">${l}${k !== 'all' ? ` (${k === 'p' ? X.PATCHES.length : X.CARDS.filter(c => String(c.lvl) === k).length})` : ''}</button>`).join('')}</div>
@@ -241,7 +225,7 @@
 
   /* ---------- Cycle de jeu ---------- */
   function save() { if (tuto >= 0) return; try { if (G && !G.over) localStorage.setItem(KEY, JSON.stringify({ G, seats })); else localStorage.removeItem(KEY); } catch (e) { } }
-  function saved() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.G && s.G.v === 22 && s.G.players.every(p => p.menu.every(id => !id || X.CARD[id])) ? s : null; } catch (e) { return null; } }
+  function saved() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.G && s.G.v === 23 && s.G.players.every(p => p.menu.every(id => !id || X.CARD[id])) ? s : null; } catch (e) { return null; } }
   function paint() { if (root && G) { const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.et : null; put(root, gameHTML()); spin = false; if (f) { const n = [...root.querySelectorAll('[data-et]')].find(e => e.dataset.et === f); if (n) n.focus({ preventScroll: true }); } tutoSync(); } }
   function put(el, html) { const r = document.createRange(); r.selectNodeContents(el); el.replaceChildren(r.createContextualFragment(html)); } // sans le filtre de vocabulaire de skins.js
   const rots = () => { const s = G.players[G.cur].st; return s.turn + s.col + s.fx; };
@@ -298,6 +282,7 @@
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-et]')) { e.preventDefault(); onClick(e); } });
 
   const ETUI = window.ETUI = {
+    kit: { esc, toque, spice, star, ren, tag, tags, clock, outIco, patchG, patchMark, patchFx, shp, cardHTML, rich, TC },
     on: () => version === 'etoiles', playing: () => version === 'etoiles' && !!G, refresh() { },
     start(list) { start(list); bots(); },
     leave() { clearTimeout(timer); save(); if (tuto >= 0) tutoEnd0(); G = null; },
@@ -313,9 +298,10 @@
         <div class="home-box">${ETUI.picker()}<p class="small mute" style="margin:0">Joueurs autour de cet écran</p>${seatsHTML}
         <div class="play-row"><button type="button" class="big" id="startLocal">Nouvelle partie</button>${s ? `<button type="button" class="big alt" data-et="resume">Reprendre (manche ${s.G.turn})</button>` : ''}</div>
         <button type="button" class="tutoBtn" data-et="tuto">🎓 Tutoriel : apprendre à jouer</button>
-        <div class="home-links"><a href="#regles">Règles</a><a href="#cartes">Cartes</a></div></div></section>`;
+        <div class="home-links"><a href="#regles">Règles</a><a href="#cartes">Cartes</a><a href="#imprimer">Print &amp; Play</a></div></div></section>`;
     },
-    render(app, view, seatsHTML) { root = app; put(app, view === 'cartes' ? cardsHTML() : view === 'regles' ? rulesHTML() : G ? gameHTML() : ETUI.homeHTML(seatsHTML)); if (view !== 'jouer') { root = null; const b = document.getElementById('tutoBubble'); if (b && tuto >= 0) b.hidden = true; } else if (G) tutoSync(); },
+    render(app, view, seatsHTML) { root = app; put(app, view === 'imprimer' ? window.ETDOC.pnp() : view === 'cartes' ? cardsHTML() : view === 'regles' ? rulesHTML() : G ? gameHTML() : ETUI.homeHTML(seatsHTML)); if (view === 'imprimer') { const f = () => window.ETDOC.fit(); f(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(f); }
+      if (view !== 'jouer') { root = null; const b = document.getElementById('tutoBubble'); if (b && tuto >= 0) b.hidden = true; } else if (G) tutoSync(); },
     _state: () => G, _set: f => { f(G); paint(); },
   };
 

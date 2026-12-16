@@ -784,6 +784,7 @@ aside .city .cell{min-height:84px}
 <script src="i18n.js"></script>
 <script src="etoiles-engine.js"></script>
 <script src="etoiles.js"></script>
+<script src="etoiles-pnp.js"></script>
 <script>
 {
 const E = window.Empires;
@@ -1051,8 +1052,8 @@ function route() {
 // Onglets : « Partie » n'apparaît que pendant une partie ; « Accueil » quitte la partie après confirmation
 function navSync() {
   const et = window.ETUI && ETUI.on();
-  document.querySelectorAll('#nav a[data-v="simulateur"], #nav a[data-v="imprimer"]').forEach(a => { a.hidden = !!et; });
-  if (et && ['simulateur', 'imprimer'].includes(view)) view = 'jouer';
+  document.querySelectorAll('#nav a[data-v="simulateur"]').forEach(a => { a.hidden = !!et; });
+  if (et && view === 'simulateur') view = 'jouer';
   const playing = et ? ETUI.playing() : !!G;
   const ng = $('#navGame'); if (ng) ng.hidden = !playing;
   const on = view === 'jouer' && playing ? 'partie' : view;
