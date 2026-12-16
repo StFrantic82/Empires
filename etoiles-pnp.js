@@ -34,7 +34,7 @@
   const GLO = () => [
     [spice(1, 22), 'Épices', 'Prenez ce nombre d’épices dans la réserve.'],
     [toque(1, 22), 'Embauchez', 'Prenez dans la réserve un cuisinier du niveau indiqué. Il est disponible tout de suite.'],
-    [toque(3, 22), 'Augmentez un cuisinier disponible', `Remplacez un seul de vos cuisiniers disponibles par un cuisinier plus expérimenté, d’autant de niveaux qu’indiqué. Les cuisiniers sur la roue ne peuvent pas être choisis.`],
+    [toque(3, 22), 'Améliorez un cuisinier disponible', `Remplacez un seul de vos cuisiniers disponibles par un cuisinier plus expérimenté, d’autant de niveaux qu’indiqué. Les cuisiniers sur la roue ne peuvent pas être choisis.`],
     [patchMark('q5', 24), 'Avancez un cuisinier de X secteurs', 'Choisissez un seul cuisinier sur votre roue et rapprochez-le de la sortie. S’il dépasse le secteur 1, il redevient disponible, et les secteurs en trop sont perdus. Les patchs ne bougent pas.'],
     [patchMark('r2', 24), 'Éjectez un cuisinier', 'Retirez de la roue un cuisinier de votre choix, sur n’importe quel secteur. Il redevient disponible.'],
     [medal(1, 22), '1 patch', 'Prenez un patch visible de ce métal, ou d’un métal inférieur, et posez-le sur votre roue. Remplacez-le aussitôt au centre.'],

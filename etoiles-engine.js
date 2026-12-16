@@ -193,7 +193,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     if (o.k === 'S') return `${o.n} ${pl(o.n, 'épice', 'épices')}${x}`;
     if (o.k === 'H') return `embauchez 1 ${GRADES[o.n].toLowerCase()}`;
     if (o.k === 'A') return o.x && XN[o.x] && o.n === 1 ? `avancez un cuisinier de X secteurs, X = ${XN[o.x]}` : `avancez un cuisinier de ${o.n} ${pl(o.n, 'secteur', 'secteurs')}${x}`;
-    if (o.k === 'U') return o.x ? `augmentez un cuisinier disponible de X niveaux, X = ${XN[o.x]}` : `augmentez un cuisinier disponible de ${o.n} ${pl(o.n, 'niveau', 'niveaux')}`;
+    if (o.k === 'U') return o.x ? `améliorez un cuisinier disponible de X niveaux, X = ${XN[o.x]}` : `améliorez un cuisinier disponible de ${o.n} ${pl(o.n, 'niveau', 'niveaux')}`;
     if (o.k === 'T') return `1 patch ${TIERS[o.n]}`;
     if (o.k === 'R') return `+${o.n} renommée${x}`;
     if (o.k === 'E') return `éjectez ${o.n} ${pl(o.n, 'cuisinier', 'cuisiniers')} de votre roue`;
