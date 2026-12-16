@@ -262,22 +262,24 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 - Tour : prendre une petite carte, puis cuisiner **ou** tourner la roue. Une colonne complète (3 postes) fait aussi tourner la roue.
 - Petites cartes : Embauche (cuisinier de grade 1 à 5), Épices (1 à 5), Technique (patch bronze aux rangs 1-2, argent 3-4, or 5). Chef invité : poste au choix, un rang de moins.
 - Recettes visibles : 4 de niveau 1, 3 de niveau 2, 2 de niveau 3. Pas de carte en main.
-- Roue : 6 secteurs. Chaque poste d'une recette indique un grade et un secteur. Un grade en trop = 1 secteur de moins ; un grade manquant = 1 épice.
+- Roue : 6 secteurs. Chaque poste d'une recette indique un grade et un secteur. Un grade en trop = 1 secteur de moins.
 - **But : 3 étoiles, toutes identiques, arrêt net.** Trois façons d'en gagner : (1) **piste de renommée commune**, **20 cases au maximum**, étoiles aux cases 10 et 17, les mêmes pour tous, on ne recule jamais ; un bonus tiré au sort (`TBONUS`) sur chacune pour le premier arrivé ; chaque pas doit se mériter, la plupart des recettes ne donnent pas de renommée ; (2) **recettes de niveau 3**, sous condition, sans seuil de renommée ; (3) **roue équipée** : 4 secteurs complets, une fois par joueur (`third`, `wheelStar`). La variante « menu complet = étoile » a été testée : les bots enchaînaient les petites recettes et tournaient moins la roue.
 - Certaines recettes de niveau 2 et 3 demandent d'avoir déjà 1 étoile ; certains effets ont un bonus en plus avec 1 étoile.
 - Distinctions : à la 1re et à la 2e étoile, un pouvoir unique parmi joueurs + 1 visibles (`PERKS`).
-- **Lignes du menu** : rangée ou colonne complétée = +2 si les 3 recettes partagent un tag, +1 si 3 tags différents (Joker = au choix).
+- **Lignes du menu** : à la fin d'une rangée ou colonne, on compte tous les tags de ses 3 recettes : +2 renommées si elle contient 3 tags identiques, +2 si elle contient les 4 tags différents (cumulable, Joker = au choix).
+- **Tags et prérequis des niveaux 1 et 2 : ceux du jeu d'origine (`engine.js`, Google Sheet), à ne jamais modifier.** Seuls les tags des recettes de niveau 3 sont créés pour cette version. « Une toque sur un Restaurant étoilé » devient « avoir déjà 1 étoile ».
 - **Identité des tags** : Entrée = brigade, Plat = renommée (cuisson longue), Dessert = roue, Boisson = épices et patchs. À respecter pour toute nouvelle carte.
 - Garder des recettes **sans effet** (renommée pure, ou plusieurs tags) ; effets permanents : voir `PERMS`.
 - Cuisinier qui quitte la brigade : poste noté `grade.x` dans les données, entouré de rouge avec une croix.
 - Menu complet (9 recettes) : +2 renommées, puis retirer une rangée ou une colonne entière.
 - Départ : 3 cuisiniers de niveau 1, 2 et 3. 1er joueur 1 épice ; suivants 1 renommée et 2 / 4 / 6 épices.
-- **Peu de pions** : brigade de 5 cuisiniers au maximum (à 4, un joueur ne peut rien cuisiner 9 % des tours, à 5 : 5 % ; `tools/sim-etoiles/blocage.js`). Piste matériel : un dé par cuisinier, la face indique le niveau. Les montées de niveau (recettes, patchs) ne concernent que les cuisiniers disponibles, pas ceux de la roue.
+- **Épices** : seulement deux usages, payer les recettes et remplacer un tag manquant (1 épice, un seul tag par tour ; la Ratatouille lève cette limite). Refusé par l'auteur : utiliser un cuisinier trop faible contre des épices, remplacer une recette visible.
+- **Brigade** : 3 cuisiniers au départ (niveaux 1, 2, 3), chaque carte Embauche ajoute un pion (niveau 1, puis 2… jusqu'à 5), soit 8 pions au maximum. Une montée de niveau donne tous ses niveaux à **un seul** cuisinier disponible (pas sur la roue), pour limiter les manipulations. Les recettes demandent donc plusieurs pions. Matériel : 5 toques de forme, taille et couleur différentes, sans chiffre (petit calot brun, toque basse verte, trois bosses orange, haute plissée violette, grande rouge à bandeau doré ; `shp()` dans `etoiles.js`). Mesure des tours bloqués : `tools/sim-etoiles/blocage.js`.
 - Patchs : 2 visibles de chaque métal, 2 maximum par secteur, pose libre (`patchFrom: 1` ; limite testée puis retirée). Bonus quand le secteur passe la sortie ; le patch reste sur la roue. **Aucun patch ne doit faire tourner la roue** : avec le patch or « secteur suivant », cela crée une boucle infinie (trouvée en simulation).
 - **Rien ne doit obliger à retenir quel pion a fait quelle recette** : pas d'effet « quand la recette est finie ». Les effets « Sortie » ne lisent que les pions du secteur qui sort (grade, nombre, secteur vide).
 
 - Combos de patchs : secteurs complets (`f`, 2 patchs) ou secteurs avec au moins 1 patch (`v`), en bonus, en conditions d'étoile (Tournedos Rossini, Fontaine de champagne) et en gain de renommée au moment de cuisiner.
 
-**Propositions de Claude, à valider par les auteurs** : remplacement d'une recette visible pour 1 épice, compensation d'un grade par une épice, brigade limitée à 5 (une embauche de trop améliore un cuisinier), distinctions, renouvellement de la carte quand le menu est complet.
+**Propositions de Claude, à valider par les auteurs** : distinctions, renouvellement de la carte quand le menu est complet.
 
 **Pas encore fait** : traductions EN/IT, PDF, Google Sheet, TTS, jeu à distance.

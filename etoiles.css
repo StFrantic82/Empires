@@ -98,3 +98,4 @@ button.et-card:hover:not(:disabled){background:var(--card)}
 .et-perk{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:6px 10px;margin-bottom:5px;font-size:14px;line-height:1.35;background:var(--panel)}.et-perk b{display:block}.et-perk span{color:var(--mute)}.et-perk.can{border:2px solid var(--et-ok)}
 .et-mine{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13.5px;line-height:1.35}.et-mine svg{vertical-align:-2px}.et-mine span{color:var(--mute)}
 .et-outs{position:relative;display:inline-flex;align-items:center;justify-content:center;border:2.5px solid #c0201c;border-radius:50%;padding:3px;margin-right:5px;background:#fff6f3;vertical-align:middle}.et-outs>svg:last-child{position:absolute;right:-6px;bottom:-5px}
+.et-evo{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);padding:0 10px}.et-evo b{font-weight:400}
