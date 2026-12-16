@@ -20,7 +20,7 @@
     stars: 3,                 // étoiles qui donnent la victoire (arrêt net)
     patchFrom: 1,             // un patch se pose sur un secteur de ce numéro à 6 (1 = n'importe lequel, 6 = le plus éloigné de la sortie) ; s'ils sont pleins, sur le plus éloigné qui reste
     // départ selon l'ordre du tour : g = grades de la brigade, s = épices, r = renommée
-    seats: [{ g: [1, 2, 3], s: 1, r: 0 }, { g: [1, 2, 3], s: 2, r: 1 }, { g: [1, 2, 3], s: 4, r: 1 }, { g: [1, 2, 3], s: 6, r: 1 }],
+    seats: [0, 1, 2, 3].map(r => ({ g: [1, 2, 3], s: 1, r })), // même départ pour tous, sauf la renommée (compense l'ordre du tour sans affaiblir le poste Épices)
     swap: 0,                  // prix en épices pour remplacer une recette visible (0 = interdit, choix des auteurs)
     bypass: 1,                // prix en épices d'un tag manquant dans un prérequis de niveau 2
     bypassMax: 1,             // tags remplaçables par tour (la Ratatouille lève cette limite)
