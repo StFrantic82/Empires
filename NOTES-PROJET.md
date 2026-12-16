@@ -1,6 +1,6 @@
 # La Roue des Saveurs — fiche de reprise
 
-> À lire en premier dans une nouvelle conversation. Dernière mise à jour : 16 décembre 2026.
+> À lire en premier dans une nouvelle conversation. Dernière mise à jour : 16 décembre 2026 (ajout de la 2e version, §10).
 > Jeu de société co-créé par **Matthieu Verdier** (StFrantic) et **Régis Crosnier**. Réponses et travail **en français**.
 
 ## 1. En bref
@@ -246,3 +246,27 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 | M14 | La Pépinière | 2 / 1 | imm |
 | M15 | L’Ascension | 2 / 1 | endfx |
 | M16 | Les Deux Sœurs | 4 / 3 | perm |
+
+## 10. Deuxième version : « La Course aux Étoiles » (prototype, 16/12/2026)
+
+**Pourquoi** : le retour des tests est qu'on n'utilise pas assez la roue. Ici, les cuisiniers sont posés sur la roue et y restent bloqués jusqu'à leur sortie (principe de Barrage). On choisit la version sur l'accueil (`?jeu=etoiles` ouvre directement celle-ci). La version classique n'est pas modifiée.
+
+| Fichier | Rôle |
+|---|---|
+| `etoiles-engine.js` | Moteur indépendant (`window.Etoiles` / Node) : cartes en texte compact (`RAW1`, `RAW2`, `RAW3`, `PATCHES`), réglages dans `DEF`, bots |
+| `etoiles.js` | Interface (`window.ETUI`) : accueil, partie, règles, cartes, tutoriel (`TUTO`), illustrations des recettes étoilées |
+| `etoiles.css` | Styles, préfixe `et-` |
+| `tools/sim-etoiles/sim.js` | `node tools/sim-etoiles/sim.js nbJoueurs nbParties '{"renown":false}' cartes` |
+
+**Règles**
+- Tour : prendre une petite carte, puis cuisiner **ou** tourner la roue. Une colonne complète (3 postes) fait aussi tourner la roue.
+- Petites cartes : Embauche (cuisinier de grade 1 à 5), Épices (1 à 5), Technique (patch bronze aux rangs 1-2, argent 3-4, or 5). Chef invité : poste au choix, un rang de moins.
+- Recettes visibles : 4 de niveau 1, 3 de niveau 2, 2 de niveau 3. Pas de carte en main.
+- Roue : 6 secteurs. Chaque poste d'une recette indique un grade et un secteur. Un grade en trop = 1 secteur de moins ; un grade manquant = 1 épice.
+- Patchs : 2 visibles de chaque métal, 2 maximum par secteur. Bonus quand le secteur passe la sortie ; le patch reste sur la roue.
+- Avancer sur la roue est réservé aux effets de **recettes** (ni petites cartes, ni patchs).
+- But : 3 étoiles. Une recette de niveau 3 = une étoile, sous condition. Puis on termine le tour de table.
+
+**Propositions de Claude, à valider par les auteurs** : la renommée (seuils 5 / 12 / 20, désactivable au lancement), le remplacement d'une recette visible pour 1 épice, la compensation d'un grade par une épice, la brigade limitée à 6, le recouvrement d'une recette quand le menu est plein.
+
+**Pas encore fait** : traductions EN/IT, PDF, Google Sheet, TTS, jeu à distance.

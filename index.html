@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Roue des Vies — prototype</title>
+<meta name="claude:search" content="Prototype jouable d’un jeu de société sur le thème de la cuisine, La Roue des Saveurs, pour 2 à 4 joueurs avec bots. Deux versions au choix sur l’accueil : la version classique à points, et La Course aux Étoiles, un placement d’ouvriers sur une roue à la manière de Barrage. Tutoriels, règles, catalogue de cartes illustrées et simulateur. Plateau crème et bordeaux, cartes de recettes dessinées.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Rozha+One&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -754,6 +755,7 @@ aside .city .cell{min-height:84px}
 @media (min-width: 900px) { .stickyMenu { position: sticky; top: 8px; z-index: 3; box-shadow: 0 6px 18px rgba(60,40,20,.12); } }
 .tbtn { display: inline-block; padding: 1px 10px; border-radius: 999px; background: linear-gradient(180deg,#b3302f,var(--laque) 60%,var(--laque2)); color: #fff3d6; border: 1px solid var(--or); font-weight: 700; font-size: .92em; box-shadow: 0 1px 2px rgba(0,0,0,.25); white-space: nowrap; }
 </style>
+<link rel="stylesheet" href="etoiles.css">
 </head>
 <body>
 <header>
@@ -780,6 +782,8 @@ aside .city .cell{min-height:84px}
 <script src="i18n-it.js"></script>
 <script src="skins.js"></script>
 <script src="i18n.js"></script>
+<script src="etoiles-engine.js"></script>
+<script src="etoiles.js"></script>
 <script>
 {
 const E = window.Empires;
@@ -1046,8 +1050,12 @@ function route() {
 }
 // Onglets : « Partie » n'apparaît que pendant une partie ; « Accueil » quitte la partie après confirmation
 function navSync() {
-  const ng = $('#navGame'); if (ng) ng.hidden = !G;
-  const on = view === 'jouer' && G ? 'partie' : view;
+  const et = window.ETUI && ETUI.on();
+  document.querySelectorAll('#nav a[data-v="simulateur"], #nav a[data-v="imprimer"]').forEach(a => { a.hidden = !!et; });
+  if (et && ['simulateur', 'imprimer'].includes(view)) view = 'jouer';
+  const playing = et ? ETUI.playing() : !!G;
+  const ng = $('#navGame'); if (ng) ng.hidden = !playing;
+  const on = view === 'jouer' && playing ? 'partie' : view;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === on));
 }
 function askLeave(then) {
@@ -1068,12 +1076,15 @@ function askLeave(then) {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-spin]')) { e.preventDefault(); act({ type: 'spin' }); return; } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-peek]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', e => { const pk = e.target.closest('[data-peek]'); if (pk) { e.preventDefault(); const w = $('#tWheel'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
 document.addEventListener('click', e => {
-  const a = e.target.closest('#nav a[data-v="jouer"]'); if (!a || !G) return;
+  const a = e.target.closest('#nav a[data-v="jouer"]');
+  if (a && window.ETUI && ETUI.playing()) { e.preventDefault(); ETUI.leave(); if (location.hash !== '#jouer') history.replaceState(null, '', '#jouer'); view = 'jouer'; render(); window.scrollTo(0, 0); return; } // la partie est enregistrée : bouton « Reprendre »
+  if (!a || !G) return;
   e.preventDefault();
   const go = () => { if (typeof tutoStop === 'function') tutoStop(); leaveGame(); if (location.hash !== '#jouer') history.replaceState(null, '', '#jouer'); view = 'jouer'; render(); window.scrollTo(0, 0); };
   if (G.over) go(); else askLeave(go);
 });
 window.addEventListener('hashchange', route);
+if (window.ETUI) ETUI.refresh = () => render();
 
 // Cartes à taille fixe : si les effets débordent, on réduit leur texte pas à pas
 function fitCards() {
@@ -1100,6 +1111,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { tr
 function render() {
   navSync();
   const app = $('#app');
+  if (window.ETUI && ETUI.on()) { ETUI.render(app, view, seatsHTML('l')); if (tuto.on) tutoStop(); return; } // 2e version : La Course aux Étoiles
   if (view === 'jouer') app.innerHTML = G ? gameHTML() : setupHTML();
   else if (view === 'simulateur') { app.innerHTML = simHTML(); restoreSimForm(); }
   else if (view === 'cartes') app.innerHTML = cardsHTML();
@@ -1152,6 +1164,7 @@ function setupHTML() {
     <p class="lead">Guidez des âmes de vie en vie. Chaque existence les rend plus sages ; leurs œuvres forment votre mandala, et les plus anciennes atteignent l’Éveil dans les grands sanctuaires.</p>
     <p class="credits">Un jeu de <b>Régis Crosnier &amp; Matthieu Verdier</b> · 2 à 4 joueurs · 30 min</p>
     <div class="home-box">
+      ${window.ETUI ? ETUI.picker() : ''}
       <div class="langpick" role="radiogroup" aria-label="Langue">${[['fr', 'Fran&#231;ais'], ['en', 'English'], ['it', 'Italiano']].map(([l, n]) => `<button role="radio" data-lang="${l}" aria-checked="${(window.LANG || 'fr') === l}" class="${(window.LANG || 'fr') === l ? 'on' : ''}">${FLAGS[l]}${n}</button>`).join('')}</div>
       <p class="small mute" style="margin:0 0 6px">Joueurs autour de cet écran</p>
       ${seatsHTML('l')}
@@ -1181,6 +1194,7 @@ function rawTxt(s) { return String(s).replace(/[aeiouâéÉÀ-ÿ]/g, c => '&#' +
 function startLocal() {
   endView = null;
   const s = readSeats('l'); if (s.length < 2) return toast('Il faut au moins 2 sièges.');
+  if (window.ETUI && ETUI.on()) { ETUI.start(s.map(x => ({ bot: x.bot, color: SEATS[x.i].c, label: SEATS[x.i].n }))); render(); window.scrollTo(0, 0); return; }
   seats = s.map(x => ({ bot: x.bot, color: SEATS[x.i].c, label: SEATS[x.i].n }));
   G = E.newGame(seats.map(x => x.label), readOpts('l'));
   mode = 'local'; undo = []; sel = null; render(); scheduleBot();
