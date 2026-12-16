@@ -114,16 +114,16 @@ b32|Pâté en croûte||4.5 1.3|2|1|M|p:plus`;
   const RAW3 = `
 c1|Lièvre à la royale|M|5.6 4.6 2.4|3|0|count.M.4
 c2|Vol-au-vent financière|P|4.6 3.5 2.4 1.3|3|0|around.3
-c3|Soufflé au Grand Marnier|S|4.4 2.3 1.2|4|0|few.2|1
+c3|Soufflé au Grand Marnier|S|4.4 2.3 1.2|4|0|few.2
 c4|Poularde en vessie|M|4.6 3.6 2.x|2|0|adj2.2
 c5|Gâteau Opéra|S|4.6 3.5 2.4|3|0|count.S.4
 c6|Accord mets et vins|C|4.5 3.5 2.x|5|0|count.C.4
 c7|Homard en Bellevue|P|4.5 3.6 2.4|4|0|count.P.4
-c8|Banquet de Carême|J|4.6 3.6 2.x 1.x|4|0|corners.4|1
-c9|Tournedos Rossini|M|5.5 3.5 2.x|4|0|full.3|1
-c10|Omelette norvégienne|S|3.6 3.5 2.3 1.3|3|0|sectors.5|1
-c11|Consommé Célestine|P|5.6 3.4 1.x|3|0|grades.5|1
-c12|Fontaine de champagne|C|4.4 4.6 2.4|4|0|cover.5|1`;
+c8|Banquet de Carême|J|4.6 3.6 2.x 1.x|4|0|corners.4
+c9|Tournedos Rossini|M|5.5 3.5 2.x|4|0|full.3
+c10|Omelette norvégienne|S|3.6 3.5 2.3 1.3|3|0|sectors.5
+c11|Consommé Célestine|P|5.6 3.4 1.x|3|0|grades.5
+c12|Fontaine de champagne|C|4.4 4.6 2.4|4|0|cover.5`;
 
   function parseOps(s) {
     return s.split('+').map(o => { const m = /^([SHAUTWREBY])(\d)(?:\*(\w+))?$/.exec(o); if (!m) throw new Error('effet illisible : ' + o); return { k: m[1], n: +m[2], x: m[3] || null }; });
@@ -133,7 +133,7 @@ c12|Fontaine de champagne|C|4.4 4.6 2.4|4|0|cover.5|1`;
       const [id, name, tags, slots, sp, ren, req, fx] = l.split('|');
       const c = { id, name, lvl, t: {}, slots: slots.split(' ').map(s => { const [g, t] = s.split('.'); return t === 'x' ? { g: +g, t: 0, out: true } : { g: +g, t: +t }; }).sort((a, b) => a.g - b.g || !!a.out - !!b.out || a.t - b.t), sp: +sp, ren: +ren, req: {} };
       for (const k of tags) c.t[k] = (c.t[k] || 0) + 1;
-      if (lvl === 3) { if (fx) c.star = +fx; const [t, a, b] = req.split('.'); c.cond = b ? { t, tag: a, n: +b } : { t, n: +a }; }
+      if (lvl === 3) { const [t, a, b] = req.split('.'); c.cond = b ? { t, tag: a, n: +b } : { t, n: +a }; }
       else { for (const k of req) if (+k) c.star = +k; else c.req[k] = (c.req[k] || 0) + 1; if (fx) { const [main, extra] = fx.split(';'), ty = main[0], v = main.slice(2); if (extra) c.bonus = { s: +extra[0], ops: parseOps(extra.slice(2)) }; if (ty === 'p') c.perm = v; else if (ty === 's') { const [w, o] = v.split(':'); c.exit = { w, ops: parseOps(o) }; } else c.imm = v ? parseOps(v) : []; } }
       return c;
     });
@@ -195,7 +195,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   const exitTxt = e => `${EXITS[e.w]} : ${chain(e.ops)}.`;
   const PERMS = {
     tour: 'Quand vous choisissez de tourner la roue, gagnez 1 épice.',
-    troc: 'Vous pouvez remplacer plusieurs tags manquants par tour, pour 1 épice chacun.',
+    troc: 'Vous pouvez remplacer plusieurs prérequis manquants par tour, pour 1 épice chacun.',
     gradeM: 'Vos cuisiniers passent 1 secteur de moins sur les Plats.',
     plus: 'Vos cuisiniers sont embauchés avec 1 niveau de plus.',
     adieu: 'Chaque fois qu’un cuisinier quitte votre brigade, gagnez 2 épices.',
@@ -313,7 +313,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     }
     return out;
   }
-  function missing(p, card) { let m = 0, j = p.menu.reduce((s, id) => s + (id ? (CARD[id].t.J || 0) : 0), 0); for (const k in card.req) { const have = p.menu.reduce((s, id) => s + (id ? (CARD[id].t[k] || 0) : 0), 0); m += Math.max(0, card.req[k] - have); } return Math.max(0, m - j); }
+  function missing(p, card) { let m = 0, j = p.menu.reduce((s, id) => s + (id ? (CARD[id].t.J || 0) : 0), 0); for (const k in card.req) { const have = p.menu.reduce((s, id) => s + (id ? (CARD[id].t[k] || 0) : 0), 0); m += Math.max(0, card.req[k] - have); } return Math.max(0, m - j) + (card.star && p.stars < card.star ? 1 : 0); } // l'étoile demandée se remplace comme un tag, mais pas par un Joker
   const slotDef = (p, sl, g) => Math.max(0, sl.g - g); // grades à payer sur un poste
   const deficit = (p, card, as) => as ? card.slots.reduce((s, sl, i) => s + slotDef(p, sl, p.cooks[as[i]].g), 0) : 0;
   const spiceCost = (G, p, card, as) => Math.max(0, card.sp - (card.lvl === 3 && hasPerm(p, 'gala') ? 2 : 0)) + missing(p, card) * G.opts.bypass + deficit(p, card, as) * G.opts.gradeUp;
@@ -341,10 +341,9 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   function canCook(G, p, id, assign) {
     const card = CARD[id], as = assign || autoAssign(p, card) || (G.opts.gradeUp ? autoAssign(p, card, false, true) : null), sp = spiceCost(G, p, card, as);
     const r = { ok: false, why: '', assign: as, cells: [], spice: sp, miss: missing(p, card), def: deficit(p, card, as) };
-    if (card.star && p.stars < card.star) { r.why = card.star + pl(card.star, ' étoile requise', ' étoiles requises'); return r; }
     r.cells = legalCells(p); if (card.lvl === 3 && !G.opts.later) { let top = null; r.cells = r.cells.filter(c => { const v = condVal(G, p, card, c, as); if (!top || v.have > top.have) top = v; return v.have >= v.need; }); if (!r.cells.length) { r.why = top && top.need > 1 ? `Condition ${top.have}/${top.need}` : 'Condition non remplie'; return r; } }
     if (!as || (!G.opts.gradeUp && r.def)) { r.why = p.cooks.length < card.slots.length ? 'Brigade trop petite' : autoAssign({ ...p, cooks: p.cooks.map(c => ({ ...c, pos: 0 })) }, card) ? 'Cuisiniers occupés' : 'Niveaux insuffisants'; return r; }
-    if (r.miss > G.opts.bypassMax && !hasPerm(p, 'troc')) { r.why = `${r.miss} tags manquants`; return r; }
+    if (r.miss > G.opts.bypassMax && !hasPerm(p, 'troc')) { r.why = `${r.miss} prérequis manquants`; return r; }
     if (p.spice < sp) { r.why = p.spice < card.sp ? 'Épices insuffisantes' : r.def ? 'Niveaux insuffisants' : 'Prérequis non rempli'; return r; }
     r.ok = true; return r;
   }
@@ -479,7 +478,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     if (G.opts.later) best = .55 + .45 * best; else if (card.cond.t === 'empty') best = 1 - onWheel(p) / p.cooks.length * .7; if (card.cond.t === 'sectors') best = .75;
     const gr = card.slots.map(s => s.g).sort((a, b) => b - a), own = p.cooks.map(c => c.g).sort((a, b) => b - a), gd = as ? 1 : gr.reduce((s, g, i) => s + Math.min(1, (own[i] || 0) / g), 0) / gr.length * .85;
     const free = as && autoAssign(p, card) ? 1 : .85, sp = Math.min(1, (p.spice + 2) / (card.sp + 2));
-    return best * gd * free * (.7 + .3 * sp) * (card.star && p.stars < card.star ? .45 : 1);
+    return best * gd * free * (.7 + .3 * sp);
   }
   function patchVal(G, p, id) { const q = PATCH[id], o = q.ops[0], low = p.ts < G.opts.seuils.length;
     return [0, 4.5, 7.5, 11][q.tier] + (o.k === 'R' ? (low ? 1.5 : -3) : o.k === 'T' ? (nPatch(p) < 8 ? 0 : -4) : o.k === 'H' && p.cooks.length >= maxCooks(G, p) ? -1 : o.k === 'S' ? -1 : 0); }
