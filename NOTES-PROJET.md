@@ -281,7 +281,7 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 - **Améliorer** : un seul cuisinier à la fois, disponible ou sur la roue, de 1 ou 2 niveaux. Jamais d'amélioration multipliée (« par Entrée… ») : on ne peut pas monter de plus de 2 niveaux, le reste serait perdu. **Avancer** : un seul cuisinier aussi, le surplus est perdu.
 - Cartes : le coût et les prérequis sont dans un cartouche en haut à gauche, le secteur est un chiffre dans un cercle blanc collé à la toque ; les petites cartes montrent leur gain en icônes et en texte.
 - Patchs : 2 visibles de chaque métal, 2 maximum par secteur, pose libre (`patchFrom: 1` ; limite testée puis retirée). Bonus quand le secteur passe la sortie ; le patch reste sur la roue. **Aucun patch ne doit faire tourner la roue** : avec le patch or « secteur suivant », cela crée une boucle infinie (trouvée en simulation).
-- **Rien ne doit obliger à retenir quel pion a fait quelle recette** : pas d'effet « quand la recette est finie ». Les effets « Sortie » ne lisent que les pions du secteur qui sort (grade, nombre, secteur vide).
+- **Rien ne doit obliger à retenir quel pion a fait quelle recette** : pas d'effet « quand la recette est finie ». Il n'y a que deux mots-clés, Immédiat et Permanent : les anciens effets « Sortie » sont des Permanents déclenchés par une rotation (`exit` dans les données, « Quand une rotation fait sortir… »), jamais par « avancez » ou « éjectez ». Ils ne lisent que les pions du secteur qui sort (grade, nombre, secteur vide).
 
 - Combos de patchs : secteurs complets (`f`, 2 patchs) ou secteurs avec au moins 1 patch (`v`), en bonus, en conditions d'étoile (Tournedos Rossini, Fontaine de champagne) et en gain de renommée au moment de cuisiner.
 

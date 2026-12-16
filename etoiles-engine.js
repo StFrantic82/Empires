@@ -187,11 +187,12 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     return 'tournez la roue';
   }
   for (const k in TBONUS) { const ops = parseOps(TBONUS[k]); TBONUS[k] = { ops, txt: opTxt(ops[0]) }; }
-  const EXITS = { g1: 'Quand un commis sort', g2: 'Quand un sous-chef sort', g3: 'Quand un chef sort', n2: 'Quand 2 cuisiniers ou plus sortent ensemble', n0: 'Quand le secteur sort sans cuisinier' };
+  // effets permanents déclenchés par une rotation de la roue (jamais par « avancez » ou « éjectez »)
+  const EXITS = { g1: 'Pour chaque commis qu’une rotation fait sortir', g2: 'Pour chaque sous-chef qu’une rotation fait sortir', g3: 'Pour chaque chef qu’une rotation fait sortir', n2: 'Quand une rotation fait sortir 2 cuisiniers ou plus', n0: 'Quand une rotation ne fait sortir aucun cuisinier' };
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const chain = ops => { const t = ops.map(opTxt); return t.map((s, i) => i && s.startsWith('gagnez ') && t[i - 1].startsWith('gagnez ') ? s.slice(7) : s).join(', puis '); }; // « gagnez » une seule fois de suite
   const opsTxt = ops => cap(chain(ops)) + '.';
-  const exitTxt = e => `${EXITS[e.w]} : ${chain(e.ops)}.`;
+  const exitTxt = e => `${EXITS[e.w]}, ${chain(e.ops)}.`;
   const PERMS = {
     tour: 'Quand vous choisissez de tourner la roue, gagnez 1 épice.',
     troc: 'Vous pouvez remplacer plusieurs prérequis manquants par tour, pour 1 épice chacun.',
@@ -275,7 +276,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     { id: 'chefs', name: 'Brigade d’élite', n: 4, step: 1, txt: k => `Avoir ${k} chefs dans votre brigade` },
     { id: 'epices', name: 'Cuisine épicée', n: 10, step: 1, txt: k => `Avoir ${k} épices au total dans le coût des recettes de votre menu` },
     { id: 'service', name: 'Grand service', n: 5, step: 1, txt: k => `Faire sortir ${k} cuisiniers ensemble, en une seule rotation` },
-    { id: 'signature', name: 'Cuisine d’auteur', n: 2, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent ou Sortie dans votre menu` },
+    { id: 'signature', name: 'Cuisine d’auteur', n: 2, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent dans votre menu` },
   ], GOAL = Object.fromEntries(GOALS.map(g => [g.id, g]));
   const hasPerm = (p, k) => p.menu.some(id => id && CARD[id].perm === k);
   const nPatch = p => p.wheel.reduce((s, w) => s + w.length, 0);
