@@ -263,10 +263,12 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 - Petites cartes : Embauche (cuisinier de grade 1 à 5), Épices (1 à 5), Technique (patch bronze aux rangs 1-2, argent 3-4, or 5). Chef invité : poste au choix, un rang de moins.
 - Recettes visibles : 4 de niveau 1, 3 de niveau 2, 2 de niveau 3. Pas de carte en main.
 - Roue : 6 secteurs. Chaque poste d'une recette indique un grade et un secteur. Un grade en trop = 1 secteur de moins ; un grade manquant = 1 épice.
-- Patchs : 2 visibles de chaque métal, 2 maximum par secteur. Bonus quand le secteur passe la sortie ; le patch reste sur la roue.
-- Avancer sur la roue est réservé aux effets de **recettes** (ni petites cartes, ni patchs).
-- But : 3 étoiles. Une recette de niveau 3 = une étoile, sous condition. Puis on termine le tour de table.
+- Étoiles : bronze, puis argent, puis or, avec 5 / 12 / 20 de renommée. Chaque recette de niveau 3 donne la suivante, sous condition. **Arrêt net à l'étoile d'or.**
+- Certaines recettes de niveau 2 exigent l'étoile de bronze ou d'argent ; certains effets ont un bonus en plus avec l'étoile.
+- Départ : 1er joueur 1 épice ; chaque suivant a 1 épice et 1 renommée de plus (équilibré par simulation).
+- Patchs : 2 visibles de chaque métal, 2 maximum par secteur, posés sur les secteurs 4 à 6 (`patchFrom`). Bonus quand le secteur passe la sortie ; le patch reste sur la roue.
+- **Rien ne doit obliger à retenir quel pion a fait quelle recette** : pas d'effet « quand la recette est finie ». Les effets « Sortie » ne lisent que les pions du secteur qui sort (grade, nombre, secteur vide).
 
-**Propositions de Claude, à valider par les auteurs** : la renommée (seuils 5 / 12 / 20, désactivable au lancement), le remplacement d'une recette visible pour 1 épice, la compensation d'un grade par une épice, la brigade limitée à 6, le recouvrement d'une recette quand le menu est plein.
+**Propositions de Claude, à valider par les auteurs** : pose des patchs sur les secteurs 4 à 6, remplacement d'une recette visible pour 1 épice, compensation d'un grade par une épice, brigade limitée à 6, recouvrement d'une recette quand le menu est plein.
 
 **Pas encore fait** : traductions EN/IT, PDF, Google Sheet, TTS, jeu à distance.
