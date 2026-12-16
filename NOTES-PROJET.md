@@ -263,18 +263,20 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 - Petites cartes : Embauche (cuisinier de grade 1 à 5), Épices (1 à 5), Technique (patch bronze aux rangs 1-2, argent 3-4, or 5). Chef invité : poste au choix, un rang de moins.
 - Recettes visibles : 4 de niveau 1, 3 de niveau 2, 2 de niveau 3. Pas de carte en main.
 - Roue : 6 secteurs. Chaque poste d'une recette indique un grade et un secteur. Un grade en trop = 1 secteur de moins ; un grade manquant = 1 épice.
-- Renommée : **piste commune**, on ne recule jamais. Étoiles aux cases 5-6-7-8 (bronze), 12-13-14-15 (argent), 20 (or) : chaque joueur passé repousse la case du suivant de 1.
-- Distinctions : à l'étoile de bronze puis d'argent, choisir un pouvoir unique parmi ceux qui restent (nombre de joueurs + 1 par étoile ; `PERKS`).
-- Départ : poste noté `grade.x` dans les données ; le cuisinier (entouré de rouge, croix) quitte la brigade au lieu d'aller sur la roue.
-- Menu complet (9 recettes) : +2 renommées, puis retirer une rangée ou une colonne entière.
-- Étoiles : bronze, puis argent, puis or. Chaque recette de niveau 3 donne la suivante, sous condition. **Arrêt net à l'étoile d'or.**
-- Certaines recettes de niveau 2 exigent l'étoile de bronze ou d'argent ; certains effets ont un bonus en plus avec l'étoile.
+- **But : 3 étoiles, toutes identiques, arrêt net.** Trois façons d'en gagner : (1) **piste de renommée commune**, étoiles aux cases 28 et 52, repoussées de 1 par joueur déjà passé, on ne recule jamais ; (2) **recettes de niveau 3**, sous condition, sans seuil de renommée ; (3) **roue équipée** : 4 secteurs complets, une fois par joueur (`third`, `wheelStar`). La variante « menu complet = étoile » a été testée : les bots enchaînaient les petites recettes et tournaient moins la roue.
+- Certaines recettes de niveau 2 et 3 demandent d'avoir déjà 1 étoile ; certains effets ont un bonus en plus avec 1 étoile.
+- Distinctions : à la 1re et à la 2e étoile, un pouvoir unique parmi joueurs + 1 visibles (`PERKS`).
+- **Lignes du menu** : rangée ou colonne complétée = +3 si les 3 recettes partagent un tag, +2 si 3 tags différents (Joker = au choix).
+- **Identité des tags** : Entrée = brigade, Plat = renommée (cuisson longue), Dessert = roue, Boisson = épices et patchs. À respecter pour toute nouvelle carte.
+- Garder des recettes **sans effet** (renommée pure, ou plusieurs tags) ; effets permanents : voir `PERMS`.
+- Cuisinier qui quitte la brigade : poste noté `grade.x` dans les données, entouré de rouge avec une croix.
+- Menu complet (9 recettes) : +3 renommées, puis retirer une rangée ou une colonne entière.
 - Départ : 1er joueur 1 épice ; chaque suivant a 1 épice et 1 renommée de plus (équilibré par simulation).
 - Patchs : 2 visibles de chaque métal, 2 maximum par secteur, pose libre (`patchFrom: 1` ; limite testée puis retirée). Bonus quand le secteur passe la sortie ; le patch reste sur la roue. **Aucun patch ne doit faire tourner la roue** : avec le patch or « secteur suivant », cela crée une boucle infinie (trouvée en simulation).
 - **Rien ne doit obliger à retenir quel pion a fait quelle recette** : pas d'effet « quand la recette est finie ». Les effets « Sortie » ne lisent que les pions du secteur qui sort (grade, nombre, secteur vide).
 
 - Combos de patchs : secteurs complets (`f`, 2 patchs) ou secteurs avec au moins 1 patch (`v`), en bonus, en conditions d'étoile (Tournedos Rossini, Fontaine de champagne) et en gain de renommée au moment de cuisiner.
 
-**Propositions de Claude, à valider par les auteurs** : remplacement d'une recette visible pour 1 épice, compensation d'un grade par une épice, brigade limitée à 6, distinctions, renouvellement de la carte quand le menu est complet.
+**Propositions de Claude, à valider par les auteurs** : remplacement d'une recette visible pour 1 épice, compensation d'un grade par une épice, brigade limitée à 5 (une embauche de trop améliore un cuisinier), distinctions, renouvellement de la carte quand le menu est complet.
 
 **Pas encore fait** : traductions EN/IT, PDF, Google Sheet, TTS, jeu à distance.
