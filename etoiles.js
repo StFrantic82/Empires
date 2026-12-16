@@ -4,22 +4,20 @@
   'use strict';
   const X = window.Etoiles, KEY = 'rds-etoiles-partie', VKEY = 'rds-version';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const GC = ['', '#6b5a46', '#3f7a2c', '#c9540f', '#7b3fa0', '#a01c1c'], TC = ['', '#a8622c', '#7d8790', '#c08a00'];
+  const GC = ['', '#b5713a', '#a3aeb8', '#e6b325'], TC = ['', '#a8622c', '#7d8790', '#c08a00'];
   const TI = { P: 'prosperite', M: 'devotion', S: 'connaissance', C: 'arts' };
   let version = 'saveurs'; try { version = localStorage.getItem(VKEY) || 'saveurs'; const q = new URLSearchParams(location.search).get('jeu'); if (q) version = q === 'etoiles' ? 'etoiles' : 'saveurs'; } catch (e) { }
   let G = null, seats = [], undo = [], sel = null, joker = null, pick = null, look = null, timer = null, root = null, filter = 'all', lastRot = {}, spin = false, speed = 650;
 
   /* ---------- Petits éléments ---------- */
-  // Pions : cinq toques de forme, de taille et de couleur différentes, sans chiffre (dessin dans un cadre 20 × 22)
+  // Pions : trois toques (Bronze, Argent, Or) de forme, de taille et de couleur différentes, sans chiffre (dessin dans un cadre 20 × 22)
   const shp = (g, st = '#2f2015') => { const f = `fill="${GC[g]}" stroke="${st}" stroke-linejoin="round"`, band = (x, y, w, c = '#fff', o = .75) => `<path d="M${x} ${y}h${w}" stroke="${c}" stroke-opacity="${o}" stroke-width="1.500"/>`; return [null,
-    `<path d="M3 18v-5.200q7-5.200 14 0V18z" ${f}/>${band(3.6, 15.9, 12.8)}`, // commis : petit calot
-    `<path d="M4.500 18.500v-4.200C-.5 10.500 3.500 6.500 10 6.500s10.500 4 5.500 7.800v4.200z" ${f}/>${band(5.1, 16.2, 9.8)}`, // demi-chef : toque basse et ronde
-    `<path d="M4.800 19.500v-6.800C.2 12 .8 5.800 5.400 6 6.600 2.800 13.400 2.800 14.600 6c4.600-.2 5.200 6 .6 6.700v6.800z" ${f}/>${band(5.4, 16.8, 9.2)}`, // chef de partie : toque à trois bosses
-    `<path d="M4.600 20.500L3.200 5.500Q4 1.800 10 1.800t6.800 3.700L15.400 20.500z" ${f}/><path d="M7.400 5.500l.5 10M10 5v10.500M12.600 5l-.5 10.500" stroke="#fff" stroke-opacity=".55"/>${band(5, 18, 10)}`, // sous-chef : toque haute et plissée
-    `<path d="M4.800 21V12C-1 11.500-.6 3.800 4.600 4 5.600-.4 14.400-.4 15.400 4 20.600 3.800 21 11.500 15.200 12v9z" ${f}/><path d="M7.500 8v6M12.500 8v6" stroke="#fff" stroke-opacity=".5"/>${band(5.2, 17.800, 9.6, '#f2c230', 1)}`, // chef : grande toque bouffante à bandeau doré
+    `<path d="M3 18v-5.200q7-5.200 14 0V18z" ${f}/>${band(3.6, 15.9, 12.8)}`, // Bronze : petit calot
+    `<path d="M4.800 19.500v-6.800C.2 12 .8 5.800 5.400 6 6.600 2.800 13.400 2.800 14.600 6c4.600-.2 5.200 6 .6 6.700v6.800z" ${f}/>${band(5.4, 16.8, 9.2)}`, // Argent : toque à trois bosses
+    `<path d="M4.800 21V12C-1 11.500-.6 3.800 4.600 4 5.600-.4 14.400-.4 15.400 4 20.600 3.800 21 11.500 15.200 12v9z" ${f}/><path d="M7.500 8v6M12.500 8v6" stroke="#fff" stroke-opacity=".5"/>${band(5.2, 17.800, 9.6, '#8e2a1e', 1)}`, // Or : grande toque bouffante à bandeau rouge
   ][g]; };
-  const toque = (g, w = 24, cls = '') => `<svg class="et-toque ${cls}" width="${w}" height="${w * 1.1}" viewBox="-.5 -.5 21 23" role="img" aria-label="${X.GRADES[g]}"><title>${X.GRADES[g]}</title>${shp(g)}</svg>`;
-  const evo = () => `<div class="et-evo" title="Évolution d’un cuisinier, du niveau 1 au niveau 5"><span class="et-lab">Évolution</span>${[1, 2, 3, 4, 5].map(g => `${g > 1 ? '<b aria-hidden="true">›</b>' : ''}${toque(g, 19)}`).join('')}</div>`;
+  const toque = (g, w = 24, cls = '') => `<svg class="et-toque ${cls}" width="${w}" height="${w * 1.1}" viewBox="-.5 -.5 21 23" role="img" aria-label="${X.GRADES[g]}"><title>${X.GRADES[g].replace("t", "T")}</title>${shp(g)}</svg>`;
+  const evo = () => `<div class="et-evo" title="Évolution d’un cuisinier : Bronze, Argent, Or"><span class="et-lab">Évolution</span>${[1, 2, 3].map(g => `${g > 1 ? '<b aria-hidden="true">›</b>' : ''}${toque(g, 19)}`).join('')}</div>`;
   // pot à épices, centré sur 0,0 (hauteur 22) ; l'hexagone est réservé aux patchs
   const jarG = (n, fs = 12) => `<path d="M-5.500-11h11a1.200 1.200 0 0 1 1.200 1.200v3H-6.700v-3A1.200 1.200 0 0 1-5.500-11z" fill="#6b2412"/><path d="M-6.200-6.800H6.200Q9.200-5 9.200-1.800V8.200Q9.200 11 6.400 11H-6.400Q-9.200 11-9.200 8.200V-1.800Q-9.200-5-6.200-6.800z" fill="#c4512d" stroke="#6b2412" stroke-width="1.300"/><g fill="#f3c9a8"><circle cx="-3" cy="-9" r=".8"/><circle cy="-9" r=".8"/><circle cx="3" cy="-9" r=".8"/></g><text y="${(2.300 + fs * .35).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${n}</text>`;
   const spice = (n, w = 24) => `<svg class="et-sp" width="${w}" height="${w}" viewBox="-12 -12 24 24" role="img" aria-label="${n} épice${n > 1 || n === 'X' ? 's' : ''}">${jarG(n)}</svg>`;
@@ -35,10 +33,10 @@
   const metal = (t, w = 18) => `<svg class="et-metal" width="${w}" height="${+(w * .9).toFixed(1)}" viewBox="-14.200 -12.800 28.400 25.600" role="img" aria-label="Patch ${X.TIERS[t]}">${metalG(t)}</svg>`;
   // textes d'effets : chaque notion qui a une icône la montre (épices et renommée : l'icône remplace le mot ; le reste : icône puis mot)
   const TURN = '<svg width="15" height="15" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M6-6.500A8.500 8.500 0 1 0 8.500 1.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/><path d="M1.500-8h9V1z" fill="currentColor"/></svg>';
-  const GRW = { commis: 1, 'demi-chef': 2, 'chef de partie': 3, 'sous-chef': 4, chef: 5 }, TGW = { Entrée: 'P', Plat: 'M', Dessert: 'S', Boisson: 'C' };
+  const TGW = { Entrée: 'P', Plat: 'M', Dessert: 'S', Boisson: 'C' };
   const two = `<svg width="29" height="14" viewBox="-14 -13 54 26" role="img" aria-label="2 patchs"><path d="${hexP(12.500)}" fill="#fffaf0" stroke="#6e5d45" stroke-width="2.400"/><path transform="translate(26.500 0)" d="${hexP(12.500)}" fill="#fffaf0" stroke="#6e5d45" stroke-width="2.400"/></svg>`;
-  const RX = /(\d+|X) épices?|(\d+|X) renommées?|(patchs?) (Bronze|Argent|Or)(?![a-zà-ÿ])|\(2 patchs\)|(commis|demi-chef|chefs? de partie|sous-chef|chef)(s?)(?![a-zà-ÿ-])|(Entrée|Plat|Dessert|Boisson)(s?)(?![a-zà-ÿ])|(tournez(?= la roue))/gi;
-  const rich = s => esc(s).replace(/((?:\d+ \/ )+\d+) épices/g, (m, l) => `${l} ${spice('', 17).replace('aria-label=" épice"', 'aria-label="épices"')}`).replace(RX, (m, sp, re, pa, me, gr, gs, tg, ts, ac) => sp ? spice(sp, 19) : re ? `<b>${re}</b> <span class="et-ren">${cup(14)}</span>` : pa ? `${metal(X.TIERS.indexOf(me), 17)} <b>${m}</b>` : gr ? `${toque(GRW[gr.toLowerCase().replace('chefs', 'chef')], 16)} ${m}` : tg ? `${tag(TGW[tg], 15)} <b>${m}</b>` : ac ? `${TURN} ${m}` : two);
+  const RX = /(\d+|X) épices?|(\d+|X) renommées?|(patchs?) (Bronze|Argent|Or)(?![a-zà-ÿ])|\(2 patchs\)|(toques?) (Bronze|Argent|Or)(?![a-zà-ÿ])|(Entrée|Plat|Dessert|Boisson)(s?)(?![a-zà-ÿ])|(tournez(?= la roue))/gi;
+  const rich = s => esc(s).replace(/((?:\d+ \/ )+\d+) épices/g, (m, l) => `${l} ${spice('', 17).replace('aria-label=" épice"', 'aria-label="épices"')}`).replace(RX, (m, sp, re, pa, me, gr, gs, tg, ts, ac) => sp ? spice(sp, 19) : re ? `<b>${re}</b> <span class="et-ren">${cup(14)}</span>` : pa ? `${metal(X.TIERS.indexOf(me), 17)} <b>${m}</b>` : gr ? `${toque(X.TIERS.indexOf(gs), 17)} <b>${m}</b>` : tg ? `${tag(TGW[tg], 15)} <b>${m}</b>` : ac ? `${TURN} ${m}` : two);
   // secteur de la roue : un chiffre dans un cercle blanc, collé au bas de la toque
   const clock = n => `<span class="et-t" title="À placer sur le secteur ${n}">${n}</span>`;
   const outIco = (g, w = 22) => `<span class="et-outs" title="Départ : ce cuisinier quitte votre brigade">${toque(g, w)}<svg viewBox="0 0 12 12" width="13" height="13" role="img" aria-label="quitte la brigade"><circle cx="6" cy="6" r="6" fill="#c0201c"/><path d="M3.500 3.500l5 5M8.500 3.500l-5 5" stroke="#fff" stroke-width="1.700" stroke-linecap="round"/></svg></span>`;
@@ -94,7 +92,7 @@
   }
   function preview(p, pi) { if (!sel || pi !== G.cur || !sel.assign) return []; const c = X.CARD[G.river[sel.L][sel.i]]; return c ? c.slots.map((s, i) => ({ g: p.cooks[sel.assign[i]].g, t: X.slotTime(G, p, c, s, p.cooks[sel.assign[i]].g) })) : []; }
   function postsHTML(p) {
-    const lab = { emb: r => toque(r, 20), epi: r => spice(r, 20), tec: r => metal(X.tierAt(r), 21) }, m = Math.min(p.posts.emb, p.posts.epi, p.posts.tec);
+    const lab = { emb: r => toque(X.tierAt(r), 20), epi: r => spice(X.tierAt(r), 20), tec: r => metal(X.tierAt(r), 21) }, m = Math.min(p.posts.emb, p.posts.epi, p.posts.tec);
     return `<div class="et-posts">${['emb', 'epi', 'tec'].map(k => `<b>${X.POSTS[k]}</b>${[1, 2, 3, 4, 5].map(r => `<span class="${p.posts[k] >= r ? 'on' : p.posts[k] === r - 1 ? 'nx' : ''}">${lab[k](r)}</span>`).join('')}`).join('')}<b class="et-col">Colonne</b>${[1, 2, 3, 4, 5].map(r => `<span class="et-col ${m >= r ? 'ok' : ''}" title="Colonne complète : la roue tourne">${m >= r ? '✓' : '⟳'}</span>`).join('')}</div>`;
   }
   // étoile posée sur une recette étoilée : en attente (avec l'avancement de la condition) ou gagnée
@@ -122,17 +120,21 @@
     if (P && P.t === 'up') return [`Améliorez un cuisinier disponible de ${P.n} niveau${P.n > 1 ? 'x' : ''}`, `Cliquez sur lui dans la rangée « Disponibles ».${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
     if (G.phase === 'small') return joker != null ? ['Chef invité : sur quel poste ?', 'Il donne le bonus du rang inférieur.', ['emb', 'epi', 'tec'].map(k => `<button type="button" class="pri" data-et="joker:${k}">${X.POSTS[k]} <span class="et-gj">${gainIco(p, k, true, 22)}</span></button>`).join('') + '<button type="button" data-et="nojoker">Retour</button>'] : ['1. Prenez une petite carte', 'Posez-la sur son poste : plus la rangée est longue, plus le bonus est fort.', u];
     if (G.phase === 'main') {
-      if (sel) { const id = G.river[sel.L][sel.i], c = X.CARD[id], r = X.canCook(G, p, id, sel.assign); return [esc(c.name), r.ok ? `Cliquez sur une case du menu pour cuisiner${r.spice ? ` (${r.spice} épice${r.spice > 1 ? 's' : ''}${r.miss || r.def ? ', compensations comprises' : ''})` : ''}. Pour changer de cuisinier, cliquez sur son poste sous la roue.` : `Impossible : ${esc(r.why).toLowerCase()}.`, (G.opts.swap && !G.swapped ? `<button type="button" data-et="swap" ${p.spice < G.opts.swap ? 'disabled' : ''}>Remplacer cette recette (${G.opts.swap} épice)</button>` : '') + '<button type="button" data-et="unsel">Désélectionner</button>']; }
+      if (sel) { const id = G.river[sel.L][sel.i], c = X.CARD[id], r = X.canCook(G, p, id, sel.assign); return [esc(c.name), r.ok ? `Cliquez sur une case du menu pour cuisiner${r.spice ? ` (${r.spice} épice${r.spice > 1 ? 's' : ''}${r.miss || r.def ? ', compensations comprises' : ''})` : ''}. Pour changer de cuisinier, cliquez sur son poste au-dessus du menu.` : `Impossible : ${esc(r.why).toLowerCase()}.`, (G.opts.swap && !G.swapped ? `<button type="button" data-et="swap" ${p.spice < G.opts.swap ? 'disabled' : ''}>Remplacer cette recette (${G.opts.swap} épice)</button>` : '') + '<button type="button" data-et="unsel">Désélectionner</button>']; }
       return ['2. Cuisinez une recette, ou tournez la roue', 'Les recettes réalisables sont entourées de vert.', u + '<button type="button" class="pri" data-et="turn">Tourner la roue</button>'];
     }
     return ['Tour terminé', '', u + '<button type="button" class="pri" data-et="end">Fin du tour</button>'];
   }
-  function cookRow(p, my) {
-    const P = my && G.pending, used = my && sel && sel.assign ? sel.assign : [];
+  // cuisiniers proposés pour la recette choisie, au-dessus du menu
+  function planHTML(p, my) {
     const c = my && sel ? X.CARD[G.river[sel.L][sel.i]] : null;
     const plan = c && sel.assign ? `<div class="et-plan">${c.slots.map((s, i) => { const k = p.cooks[sel.assign[i]]; return `<button type="button" data-et="slot:${i}" title="Changer de cuisinier"><span>${s.out ? 'Quitte la brigade' : `Poste ${i + 1}`} ${toque(s.g, 18)} :</span>${s.out ? outIco(k.g, 26) : toque(k.g, 26) + clock(X.slotTime(G, p, c, s, k.g))}${X.slotDef(p, s, k.g) ? `<span class="et-pay">+${spice(X.slotDef(p, s, k.g) * G.opts.gradeUp, 18)}</span>` : ''}</button>`; }).join('')}</div>` : '';
+    return plan;
+  }
+  function cookRow(p, my) {
+    const P = my && G.pending, used = my && sel && sel.assign ? sel.assign : [];
     const free = p.cooks.map((k, i) => [k, i]).filter(([k]) => !k.pos).sort((a, b) => a[0].g - b[0].g);
-    return `${plan}<div class="et-free"><span class="et-lab">Disponibles</span>${free.map(([k, i]) => P && P.t === 'up' && k.g < 5 ? `<button type="button" class="et-hot" data-et="chef:${i}" aria-label="Promouvoir : ${X.GRADES[k.g]}">${toque(k.g, 28)}</button>` : `<span class="${used.includes(i) ? 'used' : ''}">${toque(k.g, 28)}</span>`).join('') || '<span class="mute small">tous sur la roue</span>'}<span class="et-lab" style="margin-left:auto">Brigade ${p.cooks.length}</span>${spice(p.spice, 30)}</div>${evo()}`;
+    return `<div class="et-free"><span class="et-lab">Disponibles</span>${free.map(([k, i]) => P && P.t === 'up' && k.g < X.MAXG ? `<button type="button" class="et-hot" data-et="chef:${i}" aria-label="Promouvoir : ${X.GRADES[k.g]}">${toque(k.g, 28)}</button>` : `<span class="${used.includes(i) ? 'used' : ''}">${toque(k.g, 28)}</span>`).join('') || '<span class="mute small">tous sur la roue</span>'}<span class="et-lab" style="margin-left:auto">Brigade ${p.cooks.length}</span>${spice(p.spice, 30)}</div>${evo()}`;
   }
   function riverHTML(L, my) {
     const p = G.players[G.cur], T = ['', 'Recettes de niveau 1', 'Recettes de niveau 2', 'Recettes étoilées (niveau 3)'][L];
@@ -145,9 +147,9 @@
   const medal = (t, w) => metal(t, w + 2);
   const turnIco = w => `<svg width="${w}" height="${w}" viewBox="-14 -14 28 28" role="img" aria-label="votre roue tourne"><title>Colonne complète : votre roue tourne</title><path d="M8-8A11 11 0 1 0 11 3" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/><path d="M3-10h11V1z" fill="currentColor"/></svg>`;
   const postRank = (p, k) => Math.min(X.MAXRANK, p.posts[k] + 1), postCol = (p, k) => p.posts[k] < X.MAXRANK && ['emb', 'epi', 'tec'].every(q => q === k || p.posts[q] > p.posts[k]);
-  const rankIco = (p, k, r, w) => r < 1 ? '<b class="et-no" title="Aucun bonus au rang 1">–</b>' : k === 'emb' ? toque(X.hireLevel(p, r), w) : k === 'epi' ? spice(r, w) : medal(X.tierAt(r), w - 2);
+  const rankIco = (p, k, r, w) => r < 1 ? '<b class="et-no" title="Aucun bonus au rang 1">–</b>' : k === 'emb' ? toque(X.hireLevel(p, X.tierAt(r)), w) : k === 'epi' ? spice(X.tierAt(r), w) : medal(X.tierAt(r), w - 2);
   const gainIco = (p, k, jk, w) => rankIco(p, k, postRank(p, k) - (jk ? 1 : 0), w) + (postCol(p, k) ? `<u class="et-gt">${turnIco(w * .7)}</u>` : '');
-  const gainTxt = (p, k) => { const r = postRank(p, k); return (k === 'emb' ? `1 ${X.GRADES[X.hireLevel(p, r)].toLowerCase()}` : k === 'epi' ? `${r} épice${r > 1 ? 's' : ''}` : `1 patch ${X.TIERS[X.tierAt(r)]}`); };
+  const gainTxt = (p, k) => { const r = postRank(p, k); return (k === 'emb' ? `1 ${X.GRADES[X.hireLevel(p, X.tierAt(r))]}` : k === 'epi' ? `${X.tierAt(r)} épice${r > 2 ? 's' : ''}` : `1 patch ${X.TIERS[X.tierAt(r)]}`); };
   function smallHTML(my) {
     const p = G.players[G.cur], act = my && G.phase === 'small' && !G.pending;
     return `<h3>Petites cartes <small class="mute">pioche ${G.smallDeck.length}</small></h3><div class="et-smalls">${G.small.map((k, i) => `<button type="button" class="et-small ${k} ${joker === i ? 'sel' : ''}" data-et="small:${i}" ${act ? '' : 'disabled'}><img src="img/cuisine/${SM[k][1]}.svg" width="34" height="34" alt=""><b>${SM[k][0]}</b>${k === 'joker' ? `<span class="et-gj">${['emb', 'epi', 'tec'].map(q => `<i>${gainIco(p, q, true, 24)}</i>`).join('<em>ou</em>')}</span><small>Poste au choix, 1 rang de moins</small>` : `<span class="et-gj">${rankIco(p, k, postRank(p, k), 28)}<small>${gainTxt(p, k)}</small>${postCol(p, k) ? `<u class="et-gt">${turnIco(22)}</u>` : ''}</span>`}</button>`).join('')}</div>`;
@@ -173,15 +175,30 @@
     return `<section class="panel et-tr"><h3 class="et-ic"><span class="et-ren">${cup(20)}</span>Renommée</h3><div class="et-track">${Array.from({ length: G.opts.track + 1 }, (_, v) => { const t = S.indexOf(v), who = G.players.map((p, k) => p.ren === v ? `<i style="background:${seats[k].color}" title="${esc(p.name)} : ${v}"></i>` : '').join(''); return t < 0 ? `<div><em>${v}</em>${who}</div>` : `<div class="st" title="Étoile pour chaque joueur qui atteint cette case"><em>${v}</em>${star(true, 20)}${bonus(t)}${who}</div>`; }).join('')}</div>
       ${goalHTML()}</section>`;
   }
+  // fiche d'un joueur : étoiles, renommée, brigade, tags, postes, patchs et mini-menu coloré par tag
+  const TAGC = { P: '#2c7a55', M: '#b3282d', S: '#d9a51c', C: '#2b5cad', J: '#6f6f74' };
+  function miniCell(p, id) {
+    if (!id) return '<span></span>'; const c = X.CARD[id], k = Object.keys(c.t), bg = k.length > 1 ? `linear-gradient(100deg, ${k.map((t, i) => `${TAGC[t]} ${i / k.length * 100}% ${(i + 1) / k.length * 100}%`).join(', ')})` : k.length ? TAGC[k[0]] : '#e9dcc0';
+    return `<span class="on" style="background:${bg};color:${!k.length || k.length === 1 && k[0] === 'S' ? '#2a1c0c' : '#fff'}" title="${esc(c.name)}">${p.wait.includes(id) ? star(true, 12) : ''}<i>${esc(c.name)}</i></span>`;
+  }
+  function sheetHTML(p, i, vi) {
+    const cnt = [1, 2, 3].map(g => [g, p.cooks.filter(c => c.g === g).length]), on = p.cooks.filter(c => c.pos).length, pat = [1, 2, 3].map(t => [t, p.wheel.flat().filter(q => X.PATCH[q].tier === t).length]);
+    return `<button type="button" class="et-sheet ${i === vi ? 'on' : ''}" data-et="look:${i}" aria-pressed="${i === vi}"><span class="s1"><i class="dot" style="background:${seats[i].color}"></i><b>${esc(p.name)}</b>${i === G.cur && !G.over ? '<em>joue</em>' : ''}<span class="s1r"><span class="et-stars">${Array.from({ length: Math.max(G.opts.stars, p.stars) }, (_, k) => star(k < p.stars, 20)).join('')}</span><span class="big" title="Renommée">${cup(18)}${X.renown(p)}</span></span></span>
+      <span class="chips">${cnt.map(([g, n]) => `<span class="${n ? '' : 'zero'}">${toque(g, 18)}${n}</span>`).join('')}<small>${p.cooks.length - on} disponible${p.cooks.length - on > 1 ? 's' : ''}, ${on} sur la roue</small>${spice(p.spice, 22)}</span>
+      <span class="chips">${['P', 'M', 'S', 'C', 'J'].filter(k => k !== 'J' || tagCount(p, k)).map(k => `<span class="${tagCount(p, k) ? '' : 'zero'}">${tag(k, 17)}${tagCount(p, k)}</span>`).join('')}</span>
+      <span class="chips">${[['emb', 'mar'], ['epi', 'eru'], ['tec', 'art']].map(([k, im]) => `<span class="${p.posts[k] ? '' : 'zero'}" title="${X.POSTS[k]} : rang ${p.posts[k]}"><img src="img/cuisine/${im}.svg" width="18" height="18" alt="${X.POSTS[k]}">${p.posts[k]}</span>`).join('')}${pat.map(([t, n]) => `<span class="${n ? '' : 'zero'}">${metal(t, 18)}${n}</span>`).join('')}</span>
+      <span class="mini" aria-label="Menu">${p.menu.map(id => miniCell(p, id)).join('')}</span></button>`;
+  }
   function gameHTML() {
     const my = mine(), hum = seats.findIndex(s => !s.bot), vi = look != null ? look : my ? G.cur : G.over ? G.winner : hum >= 0 ? hum : G.cur, p = G.players[vi], self = my && vi === G.cur, [t, d, b] = guide(), th = X.seuil(G, p), rn = X.renown(p);
     return `<div class="et-game"><div class="et-bar" role="status"><div><h2>${t}</h2><p>${d}</p></div><div class="row">${b}</div></div>
       ${playersHTML(vi)}${trackHTML(my)}
-      <div class="et-cols"><section class="panel et-market"><div>${smallHTML(my)}</div><div class="et-two"><div>${riverHTML(3, my)}</div><div>${patchesHTML(my)}</div></div><div>${riverHTML(2, my)}</div><div>${riverHTML(1, my)}</div></section>
-      <section class="panel et-board"><div class="et-bh"><h3>${p.name === 'Vous' ? 'Votre cuisine' : `Cuisine de ${esc(p.name)}`}</h3><span class="mute small">Manche ${G.turn}</span></div>
-        <div class="et-ways"><div title="Prochaine case étoile de la piste"><span>Renommée</span><b>${rn}${th != null ? ` / ${th}` : ''}</b><i style="width:${th != null ? Math.min(100, rn / th * 100) : 100}%"></i></div><div title="${esc(X.GOAL[G.goal.id].name)} : ${esc(X.GOAL[G.goal.id].txt(X.goalNeed(G)))}"><span>Objectif commun</span><b>${p.gstar ? 'étoile prise' : `${goalNow(p)} / ${X.goalNeed(G)}`}</b><i style="width:${p.gstar ? 100 : Math.min(100, goalNow(p) / X.goalNeed(G) * 100)}%"></i></div><div title="Étoiles gagnées avec une recette de niveau 3, et étoiles encore posées sur vos recettes"><span>Recettes étoilées</span><b>${p.st.how.filter(h => h === 'recette').length}${p.wait.length ? ` <small>+ ${p.wait.length} en attente</small>` : ''}</b></div></div>
-        ${wheelHTML(p, vi, self)}${cookRow(p, self)}${menuHTML(p, self)}${postsHTML(p)}
-        <details class="et-log" open><summary>Journal</summary><ol>${G.log.slice(-40).reverse().map(l => `<li><b style="--c:${seats[l.p].color}">${esc(G.players[l.p].name)}</b> ${esc(l.t)}</li>`).join('')}</ol></details></section></div>
+      <div class="et-cols"><section class="panel et-play"><div class="et-take">${smallHTML(my)}${patchesHTML(my)}</div>
+        <div class="et-board"><div class="et-bh"><h3>${p.name === 'Vous' ? 'Votre cuisine' : `Cuisine de ${esc(p.name)}`}</h3><span class="mute small">Manche ${G.turn}</span></div>
+          <div class="et-desk"><div>${wheelHTML(p, vi, self)}</div><div class="et-info"><div class="et-ways"><div title="Prochaine case étoile de la piste"><span>Renommée</span><b>${rn}${th != null ? ` / ${th}` : ''}</b><i style="width:${th != null ? Math.min(100, rn / th * 100) : 100}%"></i></div><div title="${esc(X.GOAL[G.goal.id].name)} : ${esc(X.GOAL[G.goal.id].txt(X.goalNeed(G)))}"><span>Objectif commun</span><b>${p.gstar ? 'étoile prise' : `${goalNow(p)} / ${X.goalNeed(G)}`}</b><i style="width:${p.gstar ? 100 : Math.min(100, goalNow(p) / X.goalNeed(G) * 100)}%"></i></div><div title="Étoiles gagnées avec une recette de niveau 3, et étoiles encore posées sur vos recettes"><span>Recettes étoilées</span><b>${p.st.how.filter(h => h === 'recette').length}${p.wait.length ? ` <small>+ ${p.wait.length} en attente</small>` : ''}</b></div></div>${cookRow(p, self)}${postsHTML(p)}</div></div></div></section>
+      <section class="panel et-market"><div>${riverHTML(1, my)}</div><div>${riverHTML(2, my)}</div><div>${riverHTML(3, my)}</div></section>
+      <aside class="et-side"><section class="panel et-mymenu"><h3 class="et-ic">${p.name === 'Vous' ? 'Votre menu' : `Menu de ${esc(p.name)}`}</h3>${planHTML(p, self)}${menuHTML(p, self)}</section>
+        <section class="panel et-sheets"><h3 class="et-ic">Joueurs</h3>${G.players.map((q, i) => sheetHTML(q, i, vi)).join('')}<details class="et-log" open><summary>Journal</summary><ol>${G.log.slice(-40).reverse().map(l => `<li><b style="--c:${seats[l.p].color}">${esc(G.players[l.p].name)}</b> ${esc(l.t)}</li>`).join('')}</ol></details></section></aside></div>
       ${G.over ? overHTML() : ''}<p class="row"><button type="button" data-et="quit">Quitter la partie</button></p></div>`;
   }
   function overHTML() {
@@ -203,21 +220,21 @@
   const TUTO = [
     { t: 'Bienvenue en cuisine', x: () => 'Votre but : décrocher <b>3 étoiles</b> avant les autres. Pour cela, vous cuisinez des recettes qui occupent vos cuisiniers, et vous faites tourner la roue pour les libérer.' },
     { t: 'La roue', x: () => 'Voici votre roue, avec ses 6 secteurs. Un cuisinier posé sur le secteur 3 sera libre après 3 rotations. Le secteur 1 est le prochain à passer la <b>sortie</b>.', h: '.et-wheel' },
-    { t: 'Votre brigade', x: () => `Vos cuisiniers disponibles attendent ici. Leur toque grandit avec leur expérience : ${[1, 2, 3, 4, 5].map(g => toque(g, 18)).join(' › ')}. Le pot indique vos épices.`, h: '.et-free' },
-    { t: 'Lire une recette', x: () => `${toque(1, 20)}${clock(3)} signifie : un commis, posé sur le secteur 3. En bas, les tags ${tag('P', 18)}${tag('M', 18)}${tag('S', 18)}${tag('C', 18)} et la renommée ${ren(2)} que la recette apporte à votre menu.`, h: '.r1' },
-    { t: 'Prenez une carte Embauche', x: () => 'Chaque tour commence par une petite carte. Prenez la carte <b>Embauche</b> : c’est votre première, elle donne donc un commis. La suivante donnerait un demi-chef, et la cinquième un chef.', h: '.et-small.emb', ok: isSmall('emb'), done: () => me().posts.emb > 0 },
-    { t: 'Choisissez une recette', x: () => 'Cuisinez maintenant. Cliquez sur la <b>Salade niçoise</b> : elle demande deux commis pour trois rotations.', h: '.r1 .et-card:first-child', ok: d => d[0] === 'card' && d[1] === '1' && G.river[1][+d[2]] === 'a28', done: () => !!sel || me().st.cook > 0 },
-    { t: 'Posez-la dans votre menu', x: () => 'Vos deux commis apparaissent en transparence sur la roue. Cliquez sur une case verte : la première recette va dans la colonne de gauche.', h: '.et-menu', ok: is('cell'), done: () => me().st.cook > 0 },
-    { t: 'Au travail !', x: () => 'Vos deux commis sont bloqués sur le secteur 3. La recette, elle, est déjà dans votre menu : son tag et sa renommée comptent tout de suite.', h: '.et-wheel' },
+    { t: 'Votre brigade', x: () => `Vos cuisiniers disponibles attendent ici. Leur toque montre leur expérience : ${[1, 2, 3].map(g => toque(g, 18)).join(' › ')} (Bronze, Argent, Or). Le pot indique vos épices.`, h: '.et-free' },
+    { t: 'Lire une recette', x: () => `${toque(1, 20)}${clock(3)} signifie : une toque Bronze, posée sur le secteur 3. En bas, les tags ${tag('P', 18)}${tag('M', 18)}${tag('S', 18)}${tag('C', 18)} et la renommée ${ren(2)} que la recette apporte à votre menu.`, h: '.r1' },
+    { t: 'Prenez une carte Embauche', x: () => 'Chaque tour commence par une petite carte. Prenez la carte <b>Embauche</b> : c’est votre première, elle donne donc une toque Bronze. Les 3e et 4e donnent une toque Argent, et la 5e une toque Or.', h: '.et-small.emb', ok: isSmall('emb'), done: () => me().posts.emb > 0 },
+    { t: 'Choisissez une recette', x: () => 'Cuisinez maintenant. Cliquez sur la <b>Salade niçoise</b> : elle demande deux toques Bronze pour trois rotations.', h: '.r1 .et-card:first-child', ok: d => d[0] === 'card' && d[1] === '1' && G.river[1][+d[2]] === 'a28', done: () => !!sel || me().st.cook > 0 },
+    { t: 'Posez-la dans votre menu', x: () => 'Vos deux cuisiniers apparaissent en transparence sur la roue. Cliquez sur une case verte : la première recette va dans la colonne de gauche.', h: '.et-menu', ok: is('cell'), done: () => me().st.cook > 0 },
+    { t: 'Au travail !', x: () => 'Vos deux cuisiniers sont bloqués sur le secteur 3. La recette, elle, est déjà dans votre menu : son tag et sa renommée comptent tout de suite.', h: '.et-wheel' },
     { t: 'Terminez votre tour', x: () => 'Cliquez sur <b>Fin du tour</b>. Le bot jouera ensuite le sien.', h: '.et-bar', ok: is('end'), done: () => G.turn > 1 && G.cur === 0 },
     { t: 'Prenez une carte Technique', x: () => 'Elle donne un <b>patch</b> pour améliorer votre roue : bronze aux rangs 1 et 2, argent aux rangs 3 et 4, or au rang 5.', h: '.et-small.tec', ok: isSmall('tec'), done: () => me().posts.tec > 0 },
     { t: 'Choisissez un patch', x: () => 'Prenez l’un des deux patchs Bronze visibles.', h: '.et-patches', ok: is('patch'), done: () => !!pick || X.nPatch(me()) > 0 },
     { t: 'Posez-le sur la roue', x: () => 'Posez-le où vous voulez : il donnera son bonus chaque fois que son secteur passera la sortie. Sur le <b>secteur 1</b>, il se déclenche dès la prochaine rotation.', h: '.et-wheel', ok: is('sector'), done: () => X.nPatch(me()) > 0 },
     { t: 'Tournez la roue', x: () => 'Au lieu de cuisiner, vous pouvez tourner la roue. Cliquez sur son centre, ou sur le bouton <b>Tourner la roue</b>.', h: '.et-bar', ok: is('turn'), done: () => me().st.turn > 0 },
-    { t: 'Tout a avancé', x: () => G.pending ? 'Votre patch vient de se déclencher. Suivez le bandeau pour appliquer son bonus.' : 'Vos commis sont maintenant sur le secteur 2. Un patch qui passe la sortie donne son bonus, puis repart en position 6 : il reste sur votre roue toute la partie.', h: '.et-wheel', ok: d => !!G.pending && ['chef', 'sector', 'patch', 'skip'].includes(d[0]), wait: () => !!G.pending },
+    { t: 'Tout a avancé', x: () => G.pending ? 'Votre patch vient de se déclencher. Suivez le bandeau pour appliquer son bonus.' : 'Vos cuisiniers sont maintenant sur le secteur 2. Un patch qui passe la sortie donne son bonus, puis repart en position 6 : il reste sur votre roue toute la partie.', h: '.et-wheel', ok: d => !!G.pending && ['chef', 'sector', 'patch', 'skip'].includes(d[0]), wait: () => !!G.pending },
     { t: 'Terminez votre tour', x: () => 'Au prochain tour, vous complétez votre première colonne.', h: '.et-bar', ok: is('end'), done: () => G.turn > 2 && G.cur === 0 },
     { t: 'Complétez la colonne', x: () => 'Vous avez une carte Embauche et une carte Technique. Prenez une carte <b>Épices</b> : avec une carte sur chacun des trois postes, votre roue tourne gratuitement.', h: '.et-small.epi', ok: isSmall('epi'), done: () => me().st.col > 0 },
-    { t: 'Plus qu’une rotation', x: () => 'La roue a tourné gratuitement. Vos deux commis sont sur le secteur 1 : ils seront de nouveau disponibles à la prochaine rotation. Certaines recettes ont un effet <i class="et-k rd">Sortie</i>, qui se déclenche à ces moments-là : par exemple quand un commis sort, ou quand deux cuisiniers sortent ensemble.', h: '.et-wheel' },
+    { t: 'Plus qu’une rotation', x: () => 'La roue a tourné gratuitement. Vos deux cuisiniers sont sur le secteur 1 : ils seront de nouveau disponibles à la prochaine rotation. Certaines recettes ont un effet <i class="et-k rd">Sortie</i>, qui se déclenche à ces moments-là : par exemple quand une toque Argent sort, ou quand deux cuisiniers sortent ensemble.', h: '.et-wheel' },
     { t: 'Soigner son menu', x: () => `Complétez une rangée ou une colonne et comptez ses tags : <b>+${X.DEF.lineSame} renommées</b> pour 3 tags identiques, <b>+${X.DEF.lineDiff}</b> pour les 4 tags différents. Chaque tag a son style : ${tag('P', 17)} brigade, ${tag('M', 17)} renommée, ${tag('S', 17)} roue, ${tag('C', 17)} épices et patchs.`, h: '.et-menu' },
     { t: 'Étoile n° 1 : la piste', x: () => `Il y a trois façons de gagner une étoile. La première : avancer sur la piste commune. Elle porte une étoile aux cases <b>${X.DEF.seuils.join('</b>, <b>')}</b> : on peut même gagner par la renommée seule. Le premier joueur sur les deux premières gagne aussi le bonus affiché.`, h: '.et-tr' },
     { t: 'Étoile n° 2 : les recettes', x: () => 'Quand vous cuisinez une recette de niveau 3, une étoile est posée dessus. Vous la gagnez dès que sa <b>condition</b> est remplie, tout de suite ou plus tard.', h: '.r3' },
@@ -244,7 +261,7 @@
     const el = s.h && root ? root.querySelector(s.h) : null, idle = G.cur !== 0;
     put(b, `<div class="tb-roll"></div><div class="tb-body"><div class="tb-head">${window.SKIN && SKIN.guide || ''}<div><span class="tb-who" style="margin:0">La cheffe · ${tuto + 1} / ${TUTO.length}</span><b>${s.t}</b></div></div><p>${idle && s.done ? 'Le bot joue son tour…' : s.x()}</p>
       <div class="tb-btns"><button type="button" class="ghost" data-et="tutoquit">${s.last ? '' : 'Quitter le tutoriel'}</button>${s.done || s.wait && s.wait() ? '' : `<button type="button" class="pri" data-et="tutonext">${s.last ? 'Continuer la partie' : 'Suivant'}</button>`}</div></div><div class="tb-roll"></div>`);
-    b.hidden = false; const right = el && el.closest('.et-board') && innerWidth > 1060; b.style.left = right ? '18px' : 'auto'; b.style.right = right ? 'auto' : '18px';
+    b.hidden = false; const right = el && el.closest('.et-side') && innerWidth > 1060; b.style.left = right ? '18px' : 'auto'; b.style.right = right ? 'auto' : '18px';
     if (el) { el.classList.add('tuto-hl'); if (from !== tuto || tutoSync.seen !== tuto) { const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - (innerWidth < 1061 ? 250 : 20)) scrollTo({ top: Math.max(0, r.top + scrollY - 110), behavior: 'smooth' }); } }
     tutoSync.seen = tuto;
   }
@@ -264,7 +281,7 @@
 
   /* ---------- Cycle de jeu ---------- */
   function save() { if (tuto >= 0) return; try { if (G && !G.over) localStorage.setItem(KEY, JSON.stringify({ G, seats })); else localStorage.removeItem(KEY); } catch (e) { } }
-  function saved() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.G && s.G.v === 25 && s.G.players.every(p => p.menu.every(id => !id || X.CARD[id])) ? s : null; } catch (e) { return null; } }
+  function saved() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.G && s.G.v === 26 && s.G.players.every(p => p.menu.every(id => !id || X.CARD[id])) ? s : null; } catch (e) { return null; } }
   function paint() { hideTip(); if (root && G) { const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.et : null; put(root, gameHTML()); spin = false; if (f) { const n = [...root.querySelectorAll('[data-et]')].find(e => e.dataset.et === f); if (n) n.focus({ preventScroll: true }); } tutoSync(); } }
   function put(el, html) { const r = document.createRange(); r.selectNodeContents(el); el.replaceChildren(r.createContextualFragment(html)); } // sans le filtre de vocabulaire de skins.js
   const rots = () => { const s = G.players[G.cur].st; return s.turn + s.col + s.fx; };
