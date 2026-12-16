@@ -106,13 +106,13 @@ b7|Café liégeois|SC|2.4 2.4 1.x|2|1|C|i:A1*d
 b23|Carbonade flamande|PMSC|3.5 2.4 1.3|1|1|C|
 b62|Plateau de fromages|J|3.3 1.3 1.2|2|1|P|p:gala
 b21|Tajine aux épices|J|3.6 1.3|4|1|P|i:S1*n
-b63|Déjeuner du dimanche|J|3.5 2.4 1.3|2|0|M|i:R1*f
+b63|Brunch|J|3.5 2.4 1.3|2|0|M|i:R1*f
 b61|Choucroute royale||3.4 2.x 2.3|1|3|SC|
 b19|Fondue||2.4 2.5 1.3|2|1|PMSC|p:gradeM
 b32|Pâté en croûte||4.5 1.3|2|1|M|p:plus`;
   // Niveau 3 : l'étoile attend sur la carte jusqu'à ce que la condition soit remplie (option later)
   const RAW3 = `
-c1|Lièvre à la royale|M|5.6 4.6 2.4|3|0|line.M.3
+c1|Lièvre à la royale|M|5.6 4.6 2.4|3|0|count.M.4
 c2|Vol-au-vent financière|P|4.6 3.5 2.4 1.3|3|0|around.3
 c3|Soufflé au Grand Marnier|S|4.4 2.3 1.2|4|0|few.2|1
 c4|Poularde en vessie|M|4.6 3.6 2.x|2|0|adj2.2
