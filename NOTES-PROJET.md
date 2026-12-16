@@ -266,7 +266,7 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 - Étoiles : bronze, puis argent, puis or, avec 5 / 12 / 20 de renommée. Chaque recette de niveau 3 donne la suivante, sous condition. **Arrêt net à l'étoile d'or.**
 - Certaines recettes de niveau 2 exigent l'étoile de bronze ou d'argent ; certains effets ont un bonus en plus avec l'étoile.
 - Départ : 1er joueur 1 épice ; chaque suivant a 1 épice et 1 renommée de plus (équilibré par simulation).
-- Patchs : 2 visibles de chaque métal, 2 maximum par secteur, posés sur les secteurs 4 à 6 (`patchFrom`). Bonus quand le secteur passe la sortie ; le patch reste sur la roue.
+- Patchs : 2 visibles de chaque métal, 2 maximum par secteur, posés sur les secteurs 4 à 6 (`patchFrom`). Bonus quand le secteur passe la sortie ; le patch reste sur la roue. **Aucun patch ne doit faire tourner la roue** : avec le patch or « secteur suivant », cela crée une boucle infinie (trouvée en simulation).
 - **Rien ne doit obliger à retenir quel pion a fait quelle recette** : pas d'effet « quand la recette est finie ». Les effets « Sortie » ne lisent que les pions du secteur qui sort (grade, nombre, secteur vide).
 
 **Propositions de Claude, à valider par les auteurs** : pose des patchs sur les secteurs 4 à 6, remplacement d'une recette visible pour 1 épice, compensation d'un grade par une épice, brigade limitée à 6, recouvrement d'une recette quand le menu est plein.

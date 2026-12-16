@@ -149,7 +149,7 @@ r5|2|S1*w|2
 r6|2|T1|2
 s1|3|R2|3
 s2|3|E2|2
-s3|3|W1|2
+s3|3|A3*o|2
 s4|3|B1|3
 s5|3|Y1|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|'); return { id, tier: +tier, ops: parseOps(fx), nb: +nb }; });
   const PATCH = {}; for (const q of PATCHES) PATCH[q.id] = q;
