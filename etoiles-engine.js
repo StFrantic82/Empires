@@ -287,7 +287,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   const GOALS = [ // un par poste (Technique, Embauche, Épices), un pour la roue, un pour le menu ; jamais la même condition qu'une recette de niveau 3
     { id: 'or', name: 'Maître des techniques', n: 2, step: 1, txt: k => `Avoir ${k} patchs Or sur votre roue` },
     { id: 'chefs', name: 'Brigade d’élite', n: 3, step: 1, txt: k => `Avoir ${k} chefs (cuisiniers de niveau 5) dans votre brigade` },
-    { id: 'epices', name: 'Garde-manger', n: 14, step: 2, txt: k => `Avoir ${k} épices en réserve` },
+    { id: 'epices', name: 'Cuisine épicée', n: 8, step: 1, txt: k => `Avoir ${k} épices au total dans le coût des recettes de votre menu` },
     { id: 'service', name: 'Grand service', n: 5, step: 1, txt: k => `Faire sortir ${k} cuisiniers ensemble, en une seule rotation` },
     { id: 'signature', name: 'Cuisine d’auteur', n: 3, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent ou Sortie dans votre menu` },
   ], GOAL = Object.fromEntries(GOALS.map(g => [g.id, g]));
@@ -390,7 +390,8 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   const goalNeed = G => GOAL[G.goal.id].n + G.goal.done * GOAL[G.goal.id].step; // le seuil monte à chaque joueur qui réussit l'objectif
   function goalVal(p, id, out) {
     if (id === 'or') return p.wheel.reduce((n, w) => n + w.filter(q => PATCH[q].tier === 3).length, 0); // un objectif par poste, un pour la roue, un pour le menu
-    if (id === 'chefs') return p.cooks.filter(c => c.g === 5).length; if (id === 'epices') return p.spice; if (id === 'service') return out || 0;
+    if (id === 'chefs') return p.cooks.filter(c => c.g === 5).length; if (id === 'epices') return p.menu.reduce((n, x) => n + (x ? CARD[x].sp : 0), 0); // coût imprimé sur les cartes, donc vérifiable à tout moment
+    if (id === 'service') return out || 0;
     return p.menu.filter(x => x && (CARD[x].perm || CARD[x].exit)).length;
   }
   function goalCheck(G, p, out) { if (!G.goal || p.gstar || G.over || goalVal(p, G.goal.id, out) < goalNeed(G)) return; p.gstar = true; G.goal = { ...G.goal, done: G.goal.done + 1 }; addStar(G, p, 'objectif'); }
