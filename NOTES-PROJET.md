@@ -266,7 +266,7 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 - Roue : 6 secteurs. Chaque poste d'une recette indique un grade et un secteur. Un grade en trop = 1 secteur de moins.
 - **But : 3 étoiles, toutes identiques, arrêt net.** Trois voies à mélanger : (1) **piste de renommée commune**, 20 cases, étoiles à 7, 14 et 20 (on peut gagner par la renommée seule), on ne recule jamais, bonus tiré au sort (`TBONUS`) pour le premier arrivé sur les deux premières ; (2) **recettes de niveau 3** : l'étoile est posée sur la carte (`p.wait`) et se gagne dès que la condition est remplie, même plus tard (`later`) ; (3) **objectif commun** tiré au sort (`GOALS`, `G.goal`), 1 étoile par joueur au maximum, seuil +1 à chaque réussite d'un joueur. Historique des réglages : 10/17, puis 7/15 avec « roue équipée » (4 secteurs complets). Sans 3e voie, le poste Technique devient perdant en simulation. Les objectifs récompensent la **spécialisation** (alternative aux 3 postes différents) : un par poste, un pour la roue, un pour le menu. « Cuisine épicée » compte le coût en épices imprimé sur les recettes du menu (et non la réserve) : vérifiable à tout moment. **Aucun ne doit reprendre une condition de recette de niveau 3** (écartés : secteurs complets, nombre de patchs, même tag, recettes de niveau 2 ; et cuisiniers sur la roue, trop facile).
 - Certaines recettes de niveau 2 et 3 demandent d'avoir déjà 1 étoile ; certains effets ont un bonus en plus avec 1 étoile.
-- Distinctions : à la 1re et à la 2e étoile, un pouvoir unique parmi joueurs + 1 visibles (`PERKS`).
+- **Pas de distinctions** (pouvoirs choisis à la 1re et à la 2e étoile) : retirées le 16/12/2026 à la demande des auteurs. Une étoile sert aux prérequis et aux bonus « Si vous avez 1 étoile » ; seul le premier arrivé sur les cases 7 et 14 gagne un bonus.
 - **Lignes du menu** : à la fin d'une rangée ou colonne, on compte tous les tags de ses 3 recettes : +2 renommées si elle contient 3 tags identiques, +2 si elle contient les 4 tags différents (cumulable, Joker = au choix).
 - **Tags et prérequis des niveaux 1 et 2 : ceux du jeu d'origine (`engine.js`, Google Sheet), à ne jamais modifier.** Seuls les tags des recettes de niveau 3 sont créés pour cette version. « Une toque sur un Restaurant étoilé » devient « avoir déjà 1 étoile ».
 - **Identité des tags** : Entrée = brigade, Plat = renommée (cuisson longue), Dessert = roue, Boisson = épices et patchs. À respecter pour toute nouvelle carte.
@@ -281,7 +281,7 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 
 - Combos de patchs : secteurs complets (`f`, 2 patchs) ou secteurs avec au moins 1 patch (`v`), en bonus, en conditions d'étoile (Tournedos Rossini, Fontaine de champagne) et en gain de renommée au moment de cuisiner.
 
-**Propositions de Claude, à valider par les auteurs** : distinctions, renouvellement de la carte quand le menu est complet.
+**Propositions de Claude, à valider par les auteurs** : renouvellement de la carte quand le menu est complet.
 
 **Pas encore fait** : traductions EN/IT, Google Sheet, TTS, jeu à distance.
 - **Difficulté des recettes de niveau 3** (étoile obtenue quand la recette est cuisinée, bots à 3 joueurs) : viser 55 à 80 %. Réglé le 16/12/2026 : Consommé 97 % → 68 % (un cuisinier de chaque niveau), Omelette 95 % → 70 % (5 secteurs occupés), Soufflé 33 % → 71 % (au plus 2 cuisiniers sur la roue).
