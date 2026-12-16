@@ -44,7 +44,7 @@
     [ren(1), 'Renommée', 'Avancez d’autant de cases sur la piste commune.'],
   ];
   function body() {
-    return `<h2>La Course aux Étoiles</h2><p class="lead">Dirigez votre cuisine et soyez le premier à décrocher <b>3 étoiles</b>. Chaque recette envoie des cuisiniers sur votre roue. Ils y restent bloqués jusqu’à ce que la roue les fasse sortir.</p>
+    return `<h2 class="et-ic">${star(true, 22)}La Course aux Étoiles</h2><p class="lead">Dirigez votre cuisine et soyez le premier à décrocher <b>3 étoiles</b>. Chaque recette envoie des cuisiniers sur votre roue. Ils y restent bloqués jusqu’à ce que la roue les fasse sortir.</p>
       <p class="mute small">De Régis Crosnier et Matthieu Verdier · 2 à 4 joueurs · prototype</p>
       <h3>Matériel</h3><ul class="et-mat"><li>${X.CARDS.filter(c => c.lvl === 1).length} recettes de niveau 1, ${X.CARDS.filter(c => c.lvl === 2).length} de niveau 2 et ${X.CARDS.filter(c => c.lvl === 3).length} recettes étoilées (niveau 3)</li><li>54 petites cartes : 16 Embauche, 16 Épices, 16 Technique, 6 Chef invité</li><li>${X.PATCHES.reduce((s, q) => s + q.nb, 0)} patchs : ${[1, 2, 3].map(t => `${X.PATCHES.filter(q => q.tier === t).reduce((s, q) => s + q.nb, 0)} ${X.TIERS[t]}`).join(', ')}</li><li>${X.PERKS.length} distinctions, ${X.GOALS.length} objectifs communs et ${Object.keys(X.TBONUS).length} bonus de case étoile</li><li>4 plateaux avec leur roue, 1 piste de renommée</li><li>Cuisiniers, épices, étoiles, pions de renommée, jeton premier joueur</li></ul>
       <h3>Les cuisiniers</h3><p>Un cuisinier a 5 niveaux. Sa toque change de forme, de taille et de couleur :</p><p class="et-lv">${r5.map(g => `<span>${toque(g, 26)} ${X.GRADES[g].toLowerCase()}</span>`).join('<b>›</b>')}</p>
@@ -114,7 +114,7 @@
   const discs = () => rep(4, i => sheet(`Roue ${i + 1}/4 : à coller sur du carton et à découper (15 cm)`, `<svg class="et-disc" viewBox="-76.500 -76.500 153 153">${disc(75)}<circle r=".9" fill="#7a5a34"/></svg><p class="et-hint">Découpez le disque et posez-le sur votre plateau. Pour qu’il tourne sans glisser, fixez son centre avec une attache parisienne.</p>`));
   function pnp() {
     const nodos = /[?&]nodos\b/.test(location.search);
-    return `<section class="panel no-print"><h2>Print &amp; Play : La Course aux Étoiles</h2><p>Tout le matériel, construit à partir des données du jeu. Imprimez en A4, à 100 %, avec les graphiques d’arrière-plan.</p>
+    return `<section class="panel no-print"><h2 class="et-ic">${star(true, 22)}Print &amp; Play : La Course aux Étoiles</h2><p>Tout le matériel, construit à partir des données du jeu. Imprimez en A4, à 100 %, avec les graphiques d’arrière-plan.</p>
       <p class="row"><a class="cta" href="${PDF}pnp-etoiles.pdf" target="_blank" rel="noopener">PDF complet, avec les dos</a><a class="cta" href="${PDF}pnp-etoiles-sans-dos.pdf" target="_blank" rel="noopener">PDF sans les dos</a><a class="cta" href="${PDF}regles-etoiles.pdf" target="_blank" rel="noopener">Règles seules</a></p>
       <p class="small mute">Recettes : 63 × 63 mm. Petites cartes et distinctions : 41 × 63 mm. Plateau : 20 × 20 cm, avec une roue de 15 cm à découper.</p></section>
       <div class="pnp">${sheet('Règles', `<div class="pnp-rules et-rules">${body()}</div>`, 'pnp-flow')}${sheet('Piste de renommée', track(), 'et-tsheet')}${rep(4, i => sheet(`Plateau ${i + 1}/4`, board(), 'pnp-bsheet'))}${discs()}${pages(nodos)}${tokens()}</div>`;

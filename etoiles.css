@@ -139,3 +139,4 @@ button.pri .et-gj{margin-left:6px;padding:1px 5px;border-radius:7px;background:#
 .et-gt2{display:grid;grid-template-columns:repeat(5,1fr)}.et-gt2>div{height:32mm;box-sizing:border-box;outline:.2mm dashed #aaa;background:#fdf6e0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1.5mm;text-align:center;font-size:8pt;line-height:1.2}.et-gt2 b{font-size:9pt}.et-gt2 p{margin:0;display:flex;gap:1mm}.et-gt2 i{display:grid;place-items:center;width:7mm;height:7mm;border:.3mm solid #7a5a34;border-radius:1mm;background:#fff;font:700 11pt/1 "Source Sans 3",system-ui,sans-serif}
 .et-small .et-gj small{grid-column:auto;font-size:14px;color:inherit;line-height:1.2}
 .et-gj svg{flex:none}
+.panel>.et-ic:first-child::before{display:none}.et-ic{display:flex;align-items:center;gap:8px}.et-ic svg{flex:none}
