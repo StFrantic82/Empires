@@ -42,6 +42,8 @@
     [patchMark('s4', 24), 'Déclenchez le bonus d’un de vos postes', 'Choisissez un poste où vous avez au moins une carte. Gagnez le bonus de votre rang actuel, sans prendre de carte.'],
     [patchMark('s5', 24), 'Déclenchez aussi les patchs du secteur suivant', 'Gagnez le bonus des patchs du secteur qui arrive en position 1. Ce secteur et ses cuisiniers ne sortent pas.'],
     [ren(1), 'Renommée', 'Avancez d’autant de cases sur la piste commune.'],
+    [spice(1, 22), 'Dépenser des épices pour gagner de la renommée', 'Remettez des épices dans la réserve, sans dépasser la limite de l’effet : 1 épice rapporte 1 renommée. Vous pouvez n’en dépenser qu’une partie, ou aucune.'],
+    [tag('J', 22), 'Tags de sa rangée ou de sa colonne', 'Regardez les recettes de la même rangée ou de la même colonne de votre menu. La recette que vous venez de poser compte aussi.'],
   ];
   function body() {
     return `<h2 class="et-ic">${star(true, 22)}La Course aux Étoiles</h2><p class="lead">Dirigez votre cuisine et soyez le premier à décrocher <b>3 étoiles</b>. Chaque recette envoie des cuisiniers sur votre roue. Ils y restent bloqués jusqu’à ce que la roue les fasse sortir.</p>

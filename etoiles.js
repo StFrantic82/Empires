@@ -117,6 +117,7 @@
     if (P && P.t === 'adv') return [`Avancez un cuisinier de ${P.n} secteur${P.n > 1 ? 's' : ''}`, `Cliquez sur lui, sur la roue.${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
     if (P && P.t === 'line') return ['Menu complet : renouvelez votre carte', `Retirez maintenant une rangée ou une colonne entière de votre menu.`, u + ['Rangée 1', 'Rangée 2', 'Rangée 3', 'Colonne 1', 'Colonne 2', 'Colonne 3'].map((l, i) => `<button type="button" data-et="line:${i}">${l}</button>`).join('')];
     if (P && P.t === 'eject') return [`Éjectez ${P.n} cuisinier${P.n > 1 ? 's' : ''}`, 'Cliquez sur un cuisinier de la roue : il redevient disponible tout de suite.', u + sk];
+    if (P && P.t === 'spend') return ['Dépensez des épices', `Vous gagnez 1 renommée par épice dépensée.${P.src ? ` (${esc(P.src)})` : ''}`, u + Array.from({ length: P.n }, (_, i) => `<button type="button" class="pri" data-et="spend:${i + 1}">${i + 1} épice${i ? 's' : ''} → ${i + 1} renommée${i ? 's' : ''}</button>`).join('') + sk];
     if (P && P.t === 'post') return ['Déclenchez le bonus d’un de vos postes', 'Vous gagnez le bonus de votre rang actuel sur ce poste, sans prendre de carte.', u + ['emb', 'epi', 'tec'].filter(k => p.posts[k]).map(k => `<button type="button" class="pri" data-et="post:${k}">${X.POSTS[k]} <span class="et-gj">${fullEmb(p, k) ? upIco(22) : rankIco(p, k, p.posts[k], 22)}</span></button>`).join('')];
     if (P && P.t === 'up') return [`Améliorez un cuisinier de ${P.n} niveau${P.n > 1 ? 'x' : ''}`, `Cliquez sur lui, dans la rangée « Disponibles » ou sur la roue.${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
     if (G.phase === 'small') return joker != null ? ['Chef invité : sur quel poste ?', 'Il donne le bonus du rang inférieur.', ['emb', 'epi', 'tec'].map(k => `<button type="button" class="pri" data-et="joker:${k}">${X.POSTS[k]} <span class="et-gj">${gainIco(p, k, true, 22)}</span></button>`).join('') + '<button type="button" data-et="nojoker">Retour</button>'] : ['1. Prenez une petite carte', 'Posez-la sur son poste : plus la rangée est longue, plus le bonus est fort.', u];
@@ -332,6 +333,7 @@
     if (k === 'chef') return human({ type: G.pending.t, c: +a });
     if (k === 'line') return human({ type: 'line', l: +a });
     if (k === 'post') return human({ type: 'post', post: a });
+    if (k === 'spend') return human({ type: 'spend', n: +a });
     if (k === 'turn' || k === 'end' || k === 'skip') return human({ type: k });
   }
   function toast(m) { const t = document.getElementById('toast'); if (!t || !m) return; t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
