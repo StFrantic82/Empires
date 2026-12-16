@@ -85,7 +85,7 @@
       <path d="M28 174.500h144" stroke="#c9ad7c" stroke-width=".3"/>${r5.map((r, j) => `<text x="${66 + j * 24}" y="176" text-anchor="middle" font-size="3.200" fill="#fbf7ee" stroke="#fbf7ee" stroke-width="2">${r}</text><text x="${66 + j * 24}" y="176" text-anchor="middle" font-size="3.400" font-weight="700" fill="#8a7350">${r}</text>`).join('')}${['emb', 'epi', 'tec'].map(row).join('')}</svg>
       <div class="pb2-notch pb2-r">${rep(3, () => '<div></div>')}</div></div>`;
   }
-  const track = () => `<div class="et-ptrack">${rep(D.track + 1, v => { const s = D.seuils.includes(v); return `<div class="${s ? 'st' : ''}"><b>${v}</b>${s ? `${star(true, 40)}${v < D.track ? '<small>bonus du premier arrivé</small>' : ''}` : ''}</div>`; })}</div>`;
+  const track = () => `<div class="et-ptrack">${rep(D.track + 1, v => { const s = D.seuils.includes(v); return `<div class="${s ? 'st' : ''}"><b>${v}</b>${s ? `${star(true, 40)}${v < D.track ? '<small>bonus</small>' : ''}` : ''}</div>`; })}</div>`;
   const tok = (h, cls = '') => `<span class="tk ${cls}">${h}</span>`;
   const COOKN = [0, 16, 12, 12, 10, 10], SEATC = [['Noir', '#2b2b2b'], ['Blanc', '#f4f1ea'], ['Rose', '#d63384'], ['Turquoise', '#0fa3a3']];
   function pages(nodos) {
