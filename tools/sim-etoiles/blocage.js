@@ -1,4 +1,4 @@
-/* Tours bloqués : node blocage.js nbJoueurs nbParties '{"maxCooks":5}' — que peut faire un joueur au moment de choisir entre cuisiner et tourner ? */
+/* Tours bloqués : node blocage.js nbJoueurs nbParties '{"bypass":2}' — que peut faire un joueur au moment de choisir entre cuisiner et tourner ? */
 const E = require('../../etoiles-engine.js'), n = +process.argv[2] || 3, N = +process.argv[3] || 200, opts = JSON.parse(process.argv[4] || '{}');
 let t = 0, none = 0, dispo = Array(10).fill(0), occ = 0, forced2 = 0, ch = 0, turns = 0, rot = 0, cook = 0, fb = 0, win = Array(n).fill(0), str = 0, maxstr = [];
 for (let s = 0; s < N; s++) {
