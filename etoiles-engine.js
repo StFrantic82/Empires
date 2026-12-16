@@ -284,12 +284,12 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   const renown = p => p.ren; // position sur la piste commune : elle ne recule jamais
   const fxOps = (p, c, ops) => c.bonus && p.stars >= c.bonus.s ? ops.concat(c.bonus.ops) : ops; // effet, avec le bonus d'étoile s'il est acquis
   // Objectif commun, tiré au sort : 1 étoile par joueur au maximum. n = seuil du premier joueur, step = hausse à chaque réussite
-  const GOALS = [ // seuils réglés en simulation. Écartés : cuisiniers sur la roue (tous les vainqueurs l'avaient), épices (avantage au dernier joueur)
-    { id: 'equipe', name: 'Cuisine équipée', n: 3, step: 1, txt: k => `Avoir ${k} secteurs complets (2 patchs) sur votre roue` },
-    { id: 'patchs', name: 'Maître des techniques', n: 7, step: 1, txt: k => `Avoir ${k} patchs sur votre roue` },
+  const GOALS = [ // un par poste (Technique, Embauche, Épices), un pour la roue, un pour le menu ; jamais la même condition qu'une recette de niveau 3
+    { id: 'or', name: 'Maître des techniques', n: 2, step: 1, txt: k => `Avoir ${k} patchs Or sur votre roue` },
     { id: 'chefs', name: 'Brigade d’élite', n: 3, step: 1, txt: k => `Avoir ${k} chefs (cuisiniers de niveau 5) dans votre brigade` },
+    { id: 'epices', name: 'Garde-manger', n: 14, step: 2, txt: k => `Avoir ${k} épices en réserve` },
     { id: 'service', name: 'Grand service', n: 5, step: 1, txt: k => `Faire sortir ${k} cuisiniers ensemble, en une seule rotation` },
-    { id: 'specialite', name: 'Spécialité de la maison', n: 6, step: 1, txt: k => `Avoir ${k} fois le même tag dans votre menu` },
+    { id: 'signature', name: 'Cuisine d’auteur', n: 3, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent ou Sortie dans votre menu` },
   ], GOAL = Object.fromEntries(GOALS.map(g => [g.id, g]));
   const hasPerk = (p, k) => p.perks.includes(k);
   const hasPerm = (p, k) => p.menu.some(id => id && CARD[id].perm === k);
@@ -389,8 +389,9 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   // recettes étoilées en attente : l'étoile posée sur la carte est gagnée dès que la condition est remplie
   const goalNeed = G => GOAL[G.goal.id].n + G.goal.done * GOAL[G.goal.id].step; // le seuil monte à chaque joueur qui réussit l'objectif
   function goalVal(p, id, out) {
-    if (id === 'equipe') return nFull(p); if (id === 'patchs') return nPatch(p); if (id === 'chefs') return p.cooks.filter(c => c.g === 5).length; if (id === 'service') return out || 0;
-    return Math.max(...['P', 'M', 'S', 'C'].map(k => sumTag(p.menu, k))); // specialite
+    if (id === 'or') return p.wheel.reduce((n, w) => n + w.filter(q => PATCH[q].tier === 3).length, 0); // un objectif par poste, un pour la roue, un pour le menu
+    if (id === 'chefs') return p.cooks.filter(c => c.g === 5).length; if (id === 'epices') return p.spice; if (id === 'service') return out || 0;
+    return p.menu.filter(x => x && (CARD[x].perm || CARD[x].exit)).length;
   }
   function goalCheck(G, p, out) { if (!G.goal || p.gstar || G.over || goalVal(p, G.goal.id, out) < goalNeed(G)) return; p.gstar = true; G.goal = { ...G.goal, done: G.goal.done + 1 }; addStar(G, p, 'objectif'); }
   function starCheck(G, p) { goalCheck(G, p); for (const id of p.wait.slice()) { if (G.over) return; const v = condVal(G, p, CARD[id], p.menu.indexOf(id), null); if (v.have >= v.need) { p.wait = p.wait.filter(x => x !== id); addStar(G, p, 'recette'); } } }
@@ -515,7 +516,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   }
   function botSpot(G, p) { // près de la sortie, sauf si ses recettes ou une étoile visible demandent d'empiler ou d'étaler
     const want = { f: 0, v: 0 }; if (hasPerk(p, 'plein')) want.f += 3; for (const id of G.river[3]) { const t = CARD[id].cond.t; if (t === 'full') want.f += 2; if (t === 'cover') want.v += 2; }
-    if (G.opts.third === 'roue' && !p.wstar || G.goal && G.goal.id === 'equipe' && !p.gstar) want.f += 2;
+    if (G.opts.third === 'roue' && !p.wstar) want.f += 2;
     let b = -1, bv = -1e9; for (const i of patchSpots(G, p)) { const v = -i * .5 + (p.wheel[i].length ? want.f : want.v); if (v > bv) { bv = v; b = i; } } return b;
   }
   const PERKV = { brig: 2.5, service: 2.5, rapide: 2, pose: 3, plein: 1.5, double: 2.5, econome: 2.5, atelier: 3, presse: 3.5, critique: 3 }; // préférences des bots

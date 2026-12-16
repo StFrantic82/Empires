@@ -75,7 +75,7 @@
   const sheet = (t, inner, cls = '') => `<section class="pnp-sheet et-prt ${cls}"><div class="pnp-title">La Course aux Étoiles — ${t}</div>${inner}</section>`;
   const back = (t, sub, cls) => `<div class="et-back ${cls}"><div><b>La Course aux Étoiles</b><img src="img/cuisine/samsara.svg" alt=""><span>${t}</span>${sub ? `<em>${sub}</em>` : ''}</div></div>`;
   const cell = h => `<div class="pnp-card">${h}</div>`, off = h => `<div class="pnp-card pnp-off">${h}</div>`, blank = '<div class="pnp-card pnp-blank"></div>';
-  const SM = { emb: ['Candidature', 'mar', 'Embauche'], epi: ['Livraison d’épices', 'eru', 'Épices'], tec: ['Technique', 'art', 'Technique'] };
+  const SM = { emb: ['Embauche', 'mar', 'Embauche'], epi: ['Épices', 'eru', 'Épices'], tec: ['Technique', 'art', 'Technique'] };
   const small = k => `<div class="et-sm ${k}">${k === 'joker' ? `<img src="img/cuisine/voy.svg" alt=""><b>Chef invité</b><p>Poste au choix.<br>Bonus du rang inférieur.</p>` : `<img src="img/cuisine/${SM[k][1]}.svg" alt=""><b>${SM[k][0]}</b><div>${r5.map(r => `<span><small>${r}</small>${k === 'emb' ? toque(r, 24) : k === 'epi' ? spice(r, 24) : medal(X.tierAt(r), 22)}</span>`).join('')}</div>`}</div>`;
   const perk = k => `<div class="et-sm perk">${star(true, 30)}<b>${esc(k.name)}</b><p>${esc(k.txt)}</p></div>`;
   function board() { // plateau 200 × 200 mm : le disque de 150 mm se pose au centre
