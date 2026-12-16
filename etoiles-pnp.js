@@ -37,7 +37,7 @@
     [toque(3, 22), 'Améliorez un cuisinier disponible', `Remplacez un seul de vos cuisiniers disponibles par un cuisinier plus expérimenté, d’autant de niveaux qu’indiqué. Les cuisiniers sur la roue ne peuvent pas être choisis.`],
     [patchMark('q5', 24), 'Avancez un cuisinier de X secteurs', 'Choisissez un seul cuisinier sur votre roue et rapprochez-le de la sortie. S’il dépasse le secteur 1, il redevient disponible, et les secteurs en trop sont perdus. Les patchs ne bougent pas.'],
     [patchMark('r2', 24), 'Éjectez un cuisinier', 'Retirez de la roue un cuisinier de votre choix, sur n’importe quel secteur. Il redevient disponible.'],
-    [medal(1, 22), '1 patch', 'Prenez un patch visible de ce métal, ou d’un métal inférieur, et posez-le sur votre roue. Remplacez-le aussitôt au centre.'],
+    [medal(1, 22), '1 patch', 'Prenez un patch visible de ce métal, ou d’un métal inférieur, et posez-le sur votre roue. Remplacez-le aussitôt au centre. S’il n’y a plus de patch à prendre, ou si votre roue est pleine, gagnez 2 épices à la place.'],
     ['<svg width="22" height="22" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M8-8A11 11 0 1 0 11 3" fill="none" stroke="#8e2a1e" stroke-width="3.400" stroke-linecap="round"/><path d="M3-10h11V1z" fill="#8e2a1e"/></svg>', 'Tournez la roue', 'Faites une rotation complète : sorties, patchs, effets Sortie.'],
     [patchMark('s4', 24), 'Déclenchez le bonus d’un de vos postes', 'Choisissez un poste où vous avez au moins une carte. Gagnez le bonus de votre rang actuel, sans prendre de carte.'],
     [patchMark('s5', 24), 'Déclenchez aussi les patchs du secteur suivant', 'Gagnez le bonus des patchs du secteur qui arrive en position 1. Ce secteur et ses cuisiniers ne sortent pas.'],
@@ -102,7 +102,7 @@
     return out.join('');
   }
   function tokens(nodos) {
-    const P = X.PATCHES.flatMap(q => Array(q.nb).fill(q.id)), rows = chunk(P.concat(Array(-P.length & 7).fill(null)), 8), hx = g => tok(g ? `<svg viewBox="-14.600 -14.600 29.200 29.200">${g}</svg>` : '', 'tk-h');
+    const P = X.PATCHES.flatMap(q => Array(q.nb).fill(q.id)), rows = chunk(P.concat(Array((6 - P.length % 6) % 6).fill(null)), 6), hx = g => tok(g ? `<svg viewBox="-14.600 -14.600 29.200 29.200">${g}</svg>` : '', 'tk-h');
     return sheet('Patchs à découper, et aide', `<p class="et-hint">${P.length} patchs hexagonaux de 22 mm. Triez-les par métal : bord et dos Bronze, Argent ou Or.</p><div class="et-hex">${rows.flat().map(id => hx(id && patchG(id))).join('')}</div>
       <h3>Aide : les bonus des patchs</h3><div class="et-paid">${X.PATCHES.map(q => `<div>${patchMark(q.id, 30)}<span>${rich(patchFx(q.id))}</span></div>`).join('')}</div>`)
       + (nodos ? '' : sheet('Patchs : dos (verso de la page précédente)', `<p class="et-hint">Imprimez en recto verso, retournement sur le bord long. De 1 à 3 chevrons : Bronze, Argent, Or.</p><div class="et-hex">${rows.flatMap(r => r.slice().reverse()).map(id => hx(id && metalG(X.PATCH[id].tier, 14))).join('')}</div>`))

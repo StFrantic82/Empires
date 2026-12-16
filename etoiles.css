@@ -141,5 +141,5 @@ button.pri .et-gj{margin-left:6px;padding:1px 5px;border-radius:7px;background:#
 .et-gj svg{flex:none}
 .panel>.et-ic:first-child::before{display:none}.et-ic{display:flex;align-items:center;gap:8px}.et-ic svg{flex:none}
 .et-metal{vertical-align:-3px;flex:none}.et-mt{display:inline-flex;align-items:center;gap:6px}
-.et-hex{display:grid;grid-template-columns:repeat(8,24mm);justify-content:center}.et-prt .tk-h{width:24mm;height:22mm;outline:0}.et-prt .tk-h svg{width:23mm;height:23mm}
+.et-hex{display:grid;grid-template-columns:repeat(6,26mm);justify-content:center}.et-prt .tk-h{width:26mm;height:23mm;outline:0}.et-prt .tk-h svg{width:23mm;height:23mm}
 .et-fx .et-ren,.et-patches .et-ren,.et-perk .et-ren,.et-obj .et-ren,.et-track .et-ren{display:inline}.et-fx svg,.et-patches span svg,.et-perk span svg,.et-obj p svg,.et-track span svg,.et-paid span svg,.et-gt2 span svg,.et-tb span svg,.et-sm p svg{vertical-align:-3px}

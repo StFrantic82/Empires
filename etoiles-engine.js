@@ -68,7 +68,7 @@ a44|Riz au lait|S|1.4 1.3|0|0||i:A1*aS
 a40|Tarte Tatin|S|2.5 1.2|0|0||i:A1*w
 a43|Millefeuille|SS|2.4 1.x|0|0||i:W1
 a51|Café gourmand|C|2.4 1.2|0|0||i:S1*d
-a16|Chocolat chaud|C|1.3|0|0||i:S2;1:T1
+a16|Chocolat chaud|C|1.3|0|0||i:S2;1:S2
 a46|Citronnade maison|C|1.4 1.2|0|0||i:T1
 a20|Diabolo menthe|C|1.3|0|0||i:S1*aC
 a15|Ti-punch|C|1.4 1.2|0|0||p:pose1
@@ -96,7 +96,7 @@ b45|Fraisier|S|2.5 2.4 1.2|2|1|S|i:W1;1:W1
 b3|Croquembouche|SSS|4.5 2.5 1.5|1|1|S|i:W1
 b4|Cocktail moléculaire|C|4.4 1.x|2|0|C|i:T2
 b60|Kir royal|C|2.4 2.3 1.2|1|1|MC|i:S1*tC
-b51|Hypocras|C|2.5 1.3|3|1|C|i:T1+S1*f
+b51|Hypocras|C|2.5 1.3|3|1|C|i:S1*v
 b18|Café brûlot flambé|CCC|3.4 3.4 1.4|3|2|1|i:T3
 b26|Pot-au-feu|PM|3.6 2.5 1.4|1|1|PM|i:H3;1:H4
 b10|Foie gras au pain d’épices|PS|3.5 2.4 1.x|4|2|MS|i:A1*w
@@ -146,19 +146,19 @@ c12|Fontaine de champagne|C|4.4 4.6 2.4|4|0|cover.5|1`;
 q1|1|S3|2
 q2|1|U1|2
 q3|1|H1|2
-q4|1|S2*o|3
-q5|1|A2|3
-q6|1|A3*z|3
-r1|2|R1|3
-r2|2|E1|3
+q4|1|S2*o|2
+q5|1|A2|2
+q6|1|A3*z|2
+r1|2|R1|2
+r2|2|E1|2
 r3|2|H3|2
-r4|2|U1*o|3
-r5|2|U2|3
-r6|2|T1|2
-s1|3|R2|3
+r4|2|U1*o|2
+r5|2|U2|2
+r6|2|A3|2
+s1|3|R2|2
 s2|3|E2|2
 s3|3|A3*o|2
-s4|3|B1|3
+s4|3|B1|2
 s5|3|Y1|2
 s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|'); return { id, tier: +tier, ops: parseOps(fx), nb: +nb }; });
   const PATCH = {}; for (const q of PATCHES) PATCH[q.id] = q;
@@ -414,7 +414,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
       else if (o.k === 'U') { if (p.cooks.some(c => !c.pos && c.g < 5)) G.pending = { t: 'up', n, src: o.src }; } // seulement les cuisiniers disponibles
       else if (o.k === 'L') G.pending = { t: 'line' };
       else if (o.k === 'P') { if (G.perks.length) G.pending = { t: 'perk' }; }
-      else if (o.k === 'T') { if (p.wheel.some(w => w.length < MAXPATCH) && [1, 2, 3].some(t => t <= o.n && G.patches[t].length)) G.pending = { t: 'patch', max: o.n, src: o.src }; }
+      else if (o.k === 'T') { if (p.wheel.some(w => w.length < MAXPATCH) && [1, 2, 3].some(t => t <= o.n && G.patches[t].length)) G.pending = { t: 'patch', max: o.n, src: o.src }; else { p.spice += 2; log(G, 'aucun patch à prendre ou à poser : +2 épices'); } }
       starCheck(G, p);
     }
     if (G.over) return;
