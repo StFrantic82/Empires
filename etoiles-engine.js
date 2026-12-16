@@ -3,7 +3,7 @@
    Indépendant de engine.js. Utilisable dans le navigateur (window.Etoiles) et avec Node (require). */
 (function () {
   'use strict';
-  const SECT = 6, MAXPATCH = 2, MAXRANK = 5; // au-delà de 5 cartes sur un poste : bonus du rang 5 et la carte est défaussée
+  const SECT = 6, MAXPATCH = 2, MAXRANK = 5; // au-delà de 5 cartes sur un poste : bonus du rang 5 et la carte est défaussée ; Embauche complet : on améliore un cuisinier au lieu d'embaucher
   const GRADES = ['', 'commis', 'sous-chef', 'chef'], MAXG = 3; // trois types de cuisiniers : toque bronze, argent, or, comme les patchs
   const TAGS = { P: 'Entrée', M: 'Plat', S: 'Dessert', C: 'Boisson', J: 'Joker' };
   const POSTS = { emb: 'Embauche', epi: 'Épices', tec: 'Technique' };
@@ -144,7 +144,7 @@ c12|Fontaine de champagne|C|3.4 2.6 1.4|4|0|cover.4`;
   const PATCHES = `
 q1|1|S3|2
 q2|1|U1|2
-q3|1|H1|2
+q3|1|S1+A1|2
 q4|1|S2*o|2
 q5|1|A2|2
 q6|1|A3*z|2
@@ -423,7 +423,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
         const c = p.cooks[a.c]; if (!c || !c.pos) return false; c.pos = 0; P.n--; p.st.rel++; log(G, `éjecte un ${GRADES[c.g]} de la roue`);
         if (!P.n || !onWheel(p)) { G.pending = null; run(G); } return true;
       }
-      if (P.t === 'post' && a.type === 'post') { const k = p.posts[a.post]; if (!k) return false; G.q.unshift(...postOps(a.post, k)); G.pending = null; run(G); return true; }
+      if (P.t === 'post' && a.type === 'post') { const k = p.posts[a.post]; if (!k) return false; G.q.unshift(...(a.post === 'emb' && k >= MAXRANK ? [{ k: 'U', n: 2 }] : postOps(a.post, k))); G.pending = null; run(G); return true; }
       if (P.t === 'up' && a.type === 'up') {
         const c = p.cooks[a.c]; if (!c || c.g >= MAXG) return false; c.g = Math.min(MAXG, c.g + P.n); log(G, `un cuisinier passe ${GRADES[c.g]}`); G.pending = null; run(G); return true;
       }
@@ -432,8 +432,8 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     if (a.type === 'small' && G.phase === 'small') {
       const k = G.small[a.i]; if (!k) return false; const post = k === 'joker' ? a.post : k; if (!POSTS[post]) return false;
       G.small.splice(a.i, 1); fillSmall(G);
-      const before = Math.min(p.posts.emb, p.posts.epi, p.posts.tec), r = Math.min(MAXRANK, p.posts[post] + 1); if (p.posts[post] >= MAXRANK) G.smallDiscard.push(k); p.posts[post] = r; log(G, `prend ${k === 'joker' ? 'un Chef invité pour le poste ' : ''}${POSTS[post]} (rang ${r})`);
-      G.q.push(...postOps(post, k === 'joker' ? r - 1 : r)); if (Math.min(p.posts.emb, p.posts.epi, p.posts.tec) > before) { G.q.push({ k: 'W', n: 1, col: true }); if (hasPerm(p, 'colonne')) G.q.push({ k: 'A', n: 2, src: 'Crème brûlée' }); }
+      const full = post === 'emb' && p.posts.emb >= MAXRANK, before = Math.min(p.posts.emb, p.posts.epi, p.posts.tec), r = Math.min(MAXRANK, p.posts[post] + 1); if (p.posts[post] >= MAXRANK) G.smallDiscard.push(k); p.posts[post] = r; log(G, `prend ${k === 'joker' ? 'un Chef invité pour le poste ' : ''}${POSTS[post]} (rang ${r})`);
+      G.q.push(...(full ? [{ k: 'U', n: 2, src: 'poste Embauche plein' }] : postOps(post, k === 'joker' ? r - 1 : r))); if (Math.min(p.posts.emb, p.posts.epi, p.posts.tec) > before) { G.q.push({ k: 'W', n: 1, col: true }); if (hasPerm(p, 'colonne')) G.q.push({ k: 'A', n: 2, src: 'Crème brûlée' }); }
       G.phase = 'smallq'; run(G); return true;
     }
     if (a.type === 'swap' && !G.swapped && G.opts.swap && p.spice >= G.opts.swap && (G.phase === 'small' || G.phase === 'main')) {
