@@ -169,13 +169,12 @@
   const goalNow = p => G.goal.id === 'service' ? Math.max(...[1, 2, 3, 4, 5, 6].map(k => p.cooks.filter(c => c.pos === k).length)) : X.goalVal(p, G.goal.id);
   function goalHTML() {
     const g = X.GOAL[G.goal.id];
-    return `<div class="et-obj"><span class="et-gs">${star(true, 26)}</span><div><b>Objectif commun : ${esc(g.name)}</b><p>${rich(g.txt(X.goalNeed(G)))}.${G.players.length > 1 ? ' Le seuil augmente de ' + g.step + ' chaque fois qu’un joueur réussit.' : ''}</p></div><ul>${G.players.map((p, i) => `<li title="${esc(p.name)}"><i style="background:${seats[i].color}"></i>${p.gstar ? star(true, 18) : `${goalNow(p)}/${X.goalNeed(G)}`}</li>`).join('')}</ul></div>`;
+    return `<div class="et-obj"><span class="et-gs">${star(true, 26)}</span><div><b><small>Objectif commun</small>${esc(g.name)}</b><p>${rich(g.txt(X.goalNeed(G)))}.${G.players.length > 1 ? ' <span class="mute" title="Le seuil augmente de ' + g.step + ' chaque fois qu’un joueur réussit.">Puis ' + (X.goalNeed(G) + g.step) + ' pour le suivant.</span>' : ''}</p></div><ul>${G.players.map((p, i) => `<li title="${esc(p.name)}"><i style="background:${seats[i].color}"></i>${p.gstar ? star(true, 18) : `${goalNow(p)}/${X.goalNeed(G)}`}</li>`).join('')}</ul></div>`;
   }
   function trackHTML(my) {
     const S = G.opts.seuils;
     const bonus = t => { const b = G.tbonus[t]; return b ? b.by == null ? `<span title="Bonus du premier joueur qui atteint cette case">${rich(X.TBONUS[b.id].txt.replace(/^./, m => m.toUpperCase()))}</span>` : `<span><u style="background:${seats[b.by].color}"></u> bonus pris</span>` : ''; };
-    return `<section class="panel et-tr"><h3 class="et-ic"><span class="et-ren">${cup(20)}</span>Renommée</h3><div class="et-track">${Array.from({ length: G.opts.track + 1 }, (_, v) => { const t = S.indexOf(v), who = G.players.map((p, k) => p.ren === v ? `<i style="background:${seats[k].color}" title="${esc(p.name)} : ${v}"></i>` : '').join(''); return t < 0 ? `<div><em>${v}</em>${who}</div>` : `<div class="st" title="Étoile pour chaque joueur qui atteint cette case"><em>${v}</em>${star(true, 20)}${bonus(t)}${who}</div>`; }).join('')}</div>
-      ${goalHTML()}</section>`;
+    return `<section class="panel et-tr"><h3 class="et-ic"><span class="et-ren">${cup(22)}</span>Renommée</h3><div class="et-track">${Array.from({ length: G.opts.track + 1 }, (_, v) => { const t = S.indexOf(v), who = G.players.map((p, k) => p.ren === v ? `<i style="background:${seats[k].color}" title="${esc(p.name)} : ${v}"></i>` : '').join(''); return t < 0 ? `<div><em>${v}</em>${who}</div>` : `<div class="st" title="Étoile pour chaque joueur qui atteint cette case"><em>${v}</em>${star(true, 20)}${bonus(t)}${who}</div>`; }).join('')}</div></section>`;
   }
   // fiche d'un joueur : étoiles, renommée, brigade, tags, postes, patchs et mini-menu coloré par tag
   const TAGC = { P: '#2c7a55', M: '#b3282d', S: '#d9a51c', C: '#2b5cad', J: '#6f6f74' };
@@ -194,7 +193,7 @@
   function gameHTML() {
     const my = mine(), hum = seats.findIndex(s => !s.bot), vi = look != null ? look : my ? G.cur : G.over ? G.winner : hum >= 0 ? hum : G.cur, p = G.players[vi], self = my && vi === G.cur, [t, d, b] = guide();
     return `<div class="et-game"><div class="et-bar" role="status"><div><h2>${t}</h2><p>${d}</p></div><div class="row">${b}</div></div>
-      ${playersHTML(vi)}${trackHTML(my)}
+      ${playersHTML(vi)}<div class="et-head">${trackHTML(my)}${goalHTML()}</div>
       <div class="et-cols"><section class="panel et-play"><div class="et-take">${smallHTML(my)}${patchesHTML(my)}</div>
         <div class="et-zone"><div class="et-bh"><h3>${p.name === 'Vous' ? 'Votre cuisine' : `Cuisine de ${esc(p.name)}`}</h3><span class="mute small">Manche ${G.turn}</span></div>
           <div class="et-desk">${wheelHTML(p, vi, self)}${postsHTML(p)}</div>${cookRow(p, self)}</div></section>
@@ -296,7 +295,9 @@
     clearTimeout(timer); if (!G || G.over || !seats[G.cur].bot) return;
     timer = setTimeout(() => { if (!G || G.over || !seats[G.cur].bot) return; const c = G.cur, before = rots(); X.botStep(G); if (c === G.cur && rots() > before) spin = true; if (G.phase === 'end' && seats[G.cur].bot) { const q = G.cur; paint(); timer = setTimeout(() => { if (G && G.cur === q && G.phase === 'end') X.botStep(G); save(); paint(); bots(); }, speed * .6); return; } save(); paint(); bots(); }, speed);
   }
-  function start(list) { seats = list; G = X.newGame(list.map(s => s.label)); undo = []; sel = joker = pick = look = null; save(); }
+  // objectif commun au hasard, mais jamais deux fois de suite le même sur cet appareil
+  function nextGoal() { let last = null; try { last = localStorage.getItem('rds-etoiles-objectif'); } catch (e) { } const L = X.GOALS.filter(g => g.id !== last), id = L[Math.floor(Math.random() * L.length)].id; try { localStorage.setItem('rds-etoiles-objectif', id); } catch (e) { } return id; }
+  function start(list) { seats = list; G = X.newGame(list.map(s => s.label), { goal: nextGoal() }); undo = []; sel = joker = pick = look = null; save(); }
   function cycle(slot) { // change le cuisinier d'un poste de la recette choisie, parmi ceux d'un niveau suffisant
     const p = G.players[G.cur], a = sel.assign, S = X.CARD[G.river[sel.L][sel.i]].slots, min = S[slot].g, free = p.cooks.map((c, i) => [c, i]).filter(([c]) => !c.pos && c.g >= min), gr = [...new Set(free.map(([c]) => c.g))].sort(), cur = p.cooks[a[slot]].g;
     for (let k = 1; k < gr.length; k++) { const next = gr[(gr.indexOf(cur) + k) % gr.length], spare = free.find(([c, i]) => c.g === next && !a.includes(i));
