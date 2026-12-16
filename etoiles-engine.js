@@ -414,7 +414,7 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
       else if (o.k === 'U') { if (p.cooks.some(c => !c.pos && c.g < 5)) G.pending = { t: 'up', n, src: o.src }; } // seulement les cuisiniers disponibles
       else if (o.k === 'L') G.pending = { t: 'line' };
       else if (o.k === 'P') { if (G.perks.length) G.pending = { t: 'perk' }; }
-      else if (o.k === 'T') { if (p.wheel.some(w => w.length < MAXPATCH) && [1, 2, 3].some(t => t <= o.n && G.patches[t].length)) G.pending = { t: 'patch', max: o.n, src: o.src }; else { p.spice += 2; log(G, 'aucun patch à prendre ou à poser : +2 épices'); } }
+      else if (o.k === 'T') { if (p.wheel.some(w => w.length < MAXPATCH) && [1, 2, 3].some(t => t <= o.n && G.patches[t].length)) G.pending = { t: 'patch', max: o.n, src: o.src }; }
       starCheck(G, p);
     }
     if (G.over) return;
