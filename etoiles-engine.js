@@ -76,7 +76,7 @@ a14|Thé à la menthe|C|1.5|1|0||p:tour
 a49|Vin chaud|CC|2.5 1.4|2|0||i:S2+S1*f
 a50|Casse-croûte|J|1.4 1.2|0|0||
 a45|Croque-monsieur|J|1.4 1.3|0|0||i:A1
-a25|Ratatouille||1.4|1|1||p:troc
+a25|Ratatouille||1.4|0|1||p:troc
 a62|Pain de campagne||1.2|0|1||`;
   const RAW2 = `
 b5|Saint-Jacques à la bretonne|P|2.5 1.4 1.3|1|1|P|i:U1;1:H2
@@ -275,7 +275,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     { id: 'chefs', name: 'Brigade d’élite', n: 4, step: 1, txt: k => `Avoir ${k} chefs dans votre brigade` },
     { id: 'epices', name: 'Cuisine épicée', n: 10, step: 1, txt: k => `Avoir ${k} épices au total dans le coût des recettes de votre menu` },
     { id: 'service', name: 'Grand service', n: 5, step: 1, txt: k => `Faire sortir ${k} cuisiniers ensemble, en une seule rotation` },
-    { id: 'signature', name: 'Cuisine d’auteur', n: 3, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent ou Sortie dans votre menu` },
+    { id: 'signature', name: 'Cuisine d’auteur', n: 2, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent ou Sortie dans votre menu` },
   ], GOAL = Object.fromEntries(GOALS.map(g => [g.id, g]));
   const hasPerm = (p, k) => p.menu.some(id => id && CARD[id].perm === k);
   const nPatch = p => p.wheel.reduce((s, w) => s + w.length, 0);
