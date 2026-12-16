@@ -10,9 +10,9 @@
   const TIERS = ['', 'bronze', 'argent', 'or'];
   const DEF = {
     // Une étoile se gagne de trois façons : piste de renommée, recette de niveau 3, menu complet (9 recettes)
-    seuils: [10, 17],         // cases étoile de la piste commune, les mêmes pour tous
+    seuils: [7, 15],          // cases étoile de la piste commune, les mêmes pour tous
     bonus: true,              // un bonus tiré au sort sur chaque case étoile, pour le premier joueur qui l'atteint
-    track: 20,                // dernière case de la piste
+    track: 15,                // dernière case de la piste (elle finit sur la 2e étoile)
     third: 'roue',            // 3e façon : 'roue' (wheelStar secteurs complets) ou 'menu' (9 recettes)
     wheelStar: 4,             // secteurs complets (2 patchs) qui donnent l'étoile de la roue, une seule fois par joueur
     menuBonus: 2,             // renommée d'un menu complet (hors 3e façon 'menu')
