@@ -8,7 +8,7 @@
   const GC = ['', '#6b5a46', '#3f7a2c', '#c9540f', '#7b3fa0', '#a01c1c'], TC = ['', '#a8622c', '#7d8790', '#c08a00'];
   const TI = { P: 'prosperite', M: 'devotion', S: 'connaissance', C: 'arts' };
   let version = 'saveurs'; try { version = localStorage.getItem(VKEY) || 'saveurs'; const q = new URLSearchParams(location.search).get('jeu'); if (q) version = q === 'etoiles' ? 'etoiles' : 'saveurs'; } catch (e) { }
-  let G = null, seats = [], undo = [], sel = null, joker = null, pick = null, look = null, timer = null, root = null, filter = 'all', lastRot = {}, spin = false, speed = 650;
+  let G = null, seats = [], undo = [], sel = null, joker = null, pick = null, look = null, timer = null, root = null, filter = 'all', perksOpen = false, lastRot = {}, spin = false, speed = 650;
 
   /* ---------- Petits éléments ---------- */
   const toque = (g, w = 24, cls = '') => `<svg class="et-toque ${cls}" width="${w}" height="${w * 1.1}" viewBox="0 0 20 22" role="img" aria-label="${X.GRADES[g]} (grade ${g})"><path d="${TOQUE}" fill="${GC[g]}" stroke="#2f2015" stroke-width="1"/><path d="M4.200 16.200h11.600" stroke="#fff" stroke-opacity=".55"/><text x="10" y="13.600" text-anchor="middle" font-size="9.500" font-weight="700" fill="#fff">${g}</text></svg>`;
@@ -21,6 +21,7 @@
   const WORDS = [[/Entrées?/g, 'P'], [/Plats?(?![a-zà-ÿ])/g, 'M'], [/Desserts?/g, 'S'], [/Boissons?/g, 'C']];
   const rich = s => { let h = esc(s); for (const [re, k] of WORDS) h = h.replace(re, m => `${tag(k, 15)} <b>${m}</b>`); return h; };
   const clock = n => `<span class="et-t" title="Placé sur le secteur ${n} : libre après ${n} rotation${n > 1 ? 's' : ''}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/><path d="M11 0l6 3.400-6 4z" fill="currentColor"/></svg>${n}</span>`;
+  const outIco = (g, w = 22) => `<span class="et-outs" title="Départ : ce cuisinier quitte votre brigade">${toque(g, w)}<svg viewBox="0 0 12 12" width="13" height="13" role="img" aria-label="quitte la brigade"><circle cx="6" cy="6" r="6" fill="#c0201c"/><path d="M3.500 3.500l5 5M8.500 3.500l-5 5" stroke="#fff" stroke-width="1.700" stroke-linecap="round"/></svg></span>`;
   const patchFx = id => X.opsTxt(X.PATCH[id].ops);
   const patchMark = (id, w = 30) => { const q = X.PATCH[id], o = q.ops[0]; return `<svg width="${w}" height="${w}" viewBox="-15 -15 30 30" role="img" aria-label="Patch ${X.TIERS[q.tier]} : ${esc(patchFx(id))}">${patchG(id)}</svg>`; };
   function patchG(id) { // dessin centré sur 0,0 (rayon 13)
@@ -48,7 +49,7 @@
     const req = Object.keys(c.req).flatMap(k => Array(c.req[k]).fill(tag(k, 17))).join('');
     return `<${o.btn ? 'button type="button"' : 'div'} class="et-card l${c.lvl} ${o.cls || ''}" ${o.attr || ''}>
       <span class="et-h">${c.lvl === 3 ? star(true, 18, 0) : ''}<b>${esc(c.name)}</b></span>${o.msg ? `<span class="et-msg ${o.ok ? 'ok' : ''}">${o.msg}</span>` : ''}${art(id)}
-      <span class="et-cost">${c.slots.map(s => `<span class="et-slot">${toque(s.g, 22)}${clock(s.t)}</span>`).join('')}${c.sp ? spice(c.sp, 22) : ''}${c.star ? `<span class="et-req" title="Prérequis : posséder l’${X.STARS[c.star]}">${star(true, 20, c.star)}</span>` : ''}${req ? `<span class="et-req" title="Prérequis : tags déjà dans votre menu">${req}</span>` : ''}</span>
+      <span class="et-cost">${c.slots.map(s => s.out ? outIco(s.g) : `<span class="et-slot">${toque(s.g, 22)}${clock(s.t)}</span>`).join('')}${c.sp ? spice(c.sp, 22) : ''}${c.star ? `<span class="et-req" title="Prérequis : posséder l’${X.STARS[c.star]}">${star(true, 20, c.star)}</span>` : ''}${req ? `<span class="et-req" title="Prérequis : tags déjà dans votre menu">${req}</span>` : ''}</span>
       <span class="et-fx">${b.join('')}</span><span class="et-f"><span>${tags(c.t, 20)}</span>${c.ren ? ren(c.ren) : ''}</span></${o.btn ? 'button' : 'div'}>`;
   }
 
@@ -90,8 +91,10 @@
     if (G.over) { const w = G.players[G.winner]; return [`${esc(w.name)} remporte la partie`, w.stars >= G.opts.stars ? 'Étoile d’or décrochée : la partie s’arrête immédiatement.' : `${w.stars} étoiles, renommée ${X.renown(w)}.`, `<button type="button" class="pri" data-et="replay">Rejouer</button>`]; }
     if (!mine()) return [`Au tour de ${esc(p.name)}`, 'Le bot joue…', ''];
     const u = undo.length ? '<button type="button" data-et="undo">Annuler</button>' : '', sk = '<button type="button" data-et="skip">Passer l’effet</button>';
-    if (P && P.t === 'patch') return [pick ? 'Choisissez un secteur de votre roue' : `Choisissez un patch${P.max > 1 ? ` (${X.TIERS[P.max]} ou moins)` : ' de bronze'}`, `Posez-le sur un secteur ${G.opts.patchFrom} à 6, deux patchs maximum par secteur. Son bonus se déclenche quand le secteur passe la sortie.`, u + sk];
+    if (P && P.t === 'patch') return [pick ? 'Choisissez un secteur de votre roue' : `Choisissez un patch${P.max > 1 ? ` (${X.TIERS[P.max]} ou moins)` : ' de bronze'}`, 'Au choix, deux patchs maximum par secteur. Son bonus se déclenche quand le secteur passe la sortie.', u + sk];
     if (P && P.t === 'adv') return [`Avancez vos cuisiniers : ${P.n} secteur${P.n > 1 ? 's' : ''}`, `Cliquez sur un cuisinier de la roue ; chaque clic l’avance d’un secteur.${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
+    if (P && P.t === 'perk') return [`${X.STARS[P.tier][0].toUpperCase() + X.STARS[P.tier].slice(1)} ! Choisissez une distinction`, 'Ce pouvoir est à vous pour toute la partie, et les autres ne pourront plus le prendre.', u];
+    if (P && P.t === 'line') return ['Menu complet : renouvelez votre carte', `Vous avez gagné ${G.opts.menuBonus} renommées. Retirez maintenant une rangée ou une colonne entière de votre menu.`, u + ['Rangée 1', 'Rangée 2', 'Rangée 3', 'Colonne 1', 'Colonne 2', 'Colonne 3'].map((l, i) => `<button type="button" data-et="line:${i}">${l}</button>`).join('')];
     if (P && P.t === 'eject') return [`Éjectez ${P.n} cuisinier${P.n > 1 ? 's' : ''}`, 'Cliquez sur un cuisinier de la roue : il redevient disponible tout de suite.', u + sk];
     if (P && P.t === 'post') return ['Refaites le bonus d’un poste', 'Vous gagnez à nouveau le bonus de votre rang actuel sur ce poste.', u + ['emb', 'epi', 'tec'].filter(k => p.posts[k]).map(k => `<button type="button" class="pri" data-et="post:${k}">${X.POSTS[k]} (rang ${p.posts[k]})</button>`).join('')];
     if (P && P.t === 'up') return [`Promotion : ${P.n} grade${P.n > 1 ? 's' : ''} à donner`, `Cliquez sur un cuisinier, sur la roue ou en cuisine.${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
@@ -105,9 +108,9 @@
   function cookRow(p, my) {
     const P = my && G.pending, used = my && sel && sel.assign ? sel.assign : [];
     const c = my && sel ? X.CARD[G.river[sel.L][sel.i]] : null;
-    const plan = c && sel.assign ? `<div class="et-plan">${c.slots.map((s, i) => { const k = p.cooks[sel.assign[i]]; return `<button type="button" data-et="slot:${i}" title="Changer de cuisinier"><span>Poste ${i + 1} : grade ${s.g}</span>${toque(k.g, 26)}${clock(X.slotTime(G, p, c, s, k.g))}${k.g < s.g ? `<span class="et-pay">+${spice((s.g - k.g) * G.opts.gradeUp, 18)}</span>` : ''}</button>`; }).join('')}</div>` : '';
+    const plan = c && sel.assign ? `<div class="et-plan">${c.slots.map((s, i) => { const k = p.cooks[sel.assign[i]]; return `<button type="button" data-et="slot:${i}" title="Changer de cuisinier"><span>${s.out ? 'Quitte la brigade' : `Poste ${i + 1}`} : grade ${s.g}</span>${s.out ? outIco(k.g, 26) : toque(k.g, 26) + clock(X.slotTime(G, p, c, s, k.g))}${X.slotDef(p, s, k.g) ? `<span class="et-pay">+${spice(X.slotDef(p, s, k.g) * G.opts.gradeUp, 18)}</span>` : ''}</button>`; }).join('')}</div>` : '';
     const free = p.cooks.map((k, i) => [k, i]).filter(([k]) => !k.pos).sort((a, b) => a[0].g - b[0].g);
-    return `${plan}<div class="et-free"><span class="et-lab">Disponibles</span>${free.map(([k, i]) => P && P.t === 'up' && k.g < 5 ? `<button type="button" class="et-hot" data-et="chef:${i}" aria-label="Promouvoir : ${X.GRADES[k.g]}">${toque(k.g, 28)}</button>` : `<span class="${used.includes(i) ? 'used' : ''}">${toque(k.g, 28)}</span>`).join('') || '<span class="mute small">tous sur la roue</span>'}<span class="et-lab" style="margin-left:auto">Brigade ${p.cooks.length}/${G.opts.maxCooks}</span>${spice(p.spice, 30)}</div>`;
+    return `${plan}<div class="et-free"><span class="et-lab">Disponibles</span>${free.map(([k, i]) => P && P.t === 'up' && k.g < 5 ? `<button type="button" class="et-hot" data-et="chef:${i}" aria-label="Promouvoir : ${X.GRADES[k.g]}">${toque(k.g, 28)}</button>` : `<span class="${used.includes(i) ? 'used' : ''}">${toque(k.g, 28)}</span>`).join('') || '<span class="mute small">tous sur la roue</span>'}<span class="et-lab" style="margin-left:auto">Brigade ${p.cooks.length}/${X.maxCooks(G, p)}</span>${spice(p.spice, 30)}</div>`;
   }
   function riverHTML(L, my) {
     const p = G.players[G.cur], T = ['', 'Recettes de niveau 1', 'Recettes de niveau 2', 'Recettes étoilées (niveau 3)'][L];
@@ -128,34 +131,43 @@
   function playersHTML(vi) {
     return `<div class="et-players">${G.players.map((p, i) => `<button type="button" data-et="look:${i}" class="${i === vi ? 'on' : ''}" aria-pressed="${i === vi}"><i style="background:${seats[i].color}"></i><b>${esc(p.name)}</b>${i === G.cur && !G.over ? '<em>joue</em>' : ''}<span class="et-stars" aria-label="${p.stars} étoiles sur ${G.opts.stars}">${Array.from({ length: Math.max(G.opts.stars, p.stars) }, (_, k) => star(k < p.stars, 18, Math.min(3, k + 1))).join('')}</span>${ren(X.renown(p))}${spice(p.spice, 20)}</button>`).join('')}</div>`;
   }
+  function trackHTML(my) {
+    const n = G.players.length, S = G.opts.seuils, at = {}; [1, 2, 3].forEach(t => { for (let i = 0; i < (t === 3 ? 1 : n); i++) at[S[t - 1] + i] = { t, i }; });
+    const owner = (t, i) => G.players.map((p, k) => [p.rank && p.rank[t], k]).find(([x]) => x === i), max = Math.max(S[2] + 2, ...G.players.map(p => p.ren));
+    const P = my && G.pending && G.pending.t === 'perk' ? G.pending.tier : 0;
+    const perk = (id, t, i) => { const k = X.PERK[id]; return P === t ? `<button type="button" class="et-perk can" data-et="perk:${i}"><b>${esc(k.name)}</b><span>${esc(k.txt)}</span></button>` : `<div class="et-perk"><b>${esc(k.name)}</b><span>${esc(k.txt)}</span></div>`; };
+    return `<section class="panel et-tr"><h3>Piste de renommée</h3><div class="et-scroll"><div class="et-track" style="--n:${max + 1}">${Array.from({ length: max + 1 }, (_, v) => { const a = at[v], o = a && owner(a.t, a.i); return `<div class="${a ? 's' + a.t : ''} ${o ? 'taken' : ''}" ${a ? `title="${X.STARS[a.t]}${o ? ` : ${esc(G.players[o[1]].name)}` : ''}"` : ''}><span class="pw">${G.players.map((p, k) => p.ren === v ? `<i style="background:${seats[k].color}" title="${esc(p.name)} : ${v}"></i>` : '').join('')}</span><em>${v}</em>${a ? o ? `<u style="background:${seats[o[1]].color}"></u>` : star(true, 16, a.t) : ''}</div>`; }).join('')}</div></div>
+      <details class="et-perks" ${P || perksOpen ? 'open' : ''}><summary>Distinctions à choisir avec l’étoile de bronze (${G.perks[1].length}) et d’argent (${G.perks[2].length})</summary><div class="et-pgrid">${[1, 2].map(t => `<div><h4>${star(true, 18, t)} Avec l’${X.STARS[t]}</h4>${G.perks[t].map((id, i) => perk(id, t, i)).join('') || '<span class="mute small">Toutes prises.</span>'}</div>`).join('')}</div></details></section>`;
+  }
   function gameHTML() {
     const my = mine(), hum = seats.findIndex(s => !s.bot), vi = look != null ? look : my ? G.cur : G.over ? G.winner : hum >= 0 ? hum : G.cur, p = G.players[vi], self = my && vi === G.cur, [t, d, b] = guide(), th = X.seuil(G, p), rn = X.renown(p);
     return `<div class="et-game"><div class="et-bar" role="status"><div><h2>${t}</h2><p>${d}</p></div><div class="row">${b}</div></div>
-      ${playersHTML(vi)}
+      ${playersHTML(vi)}${trackHTML(my)}
       <div class="et-cols"><section class="panel et-market"><div>${smallHTML(my)}</div><div class="et-two"><div>${riverHTML(3, my)}</div><div>${patchesHTML(my)}</div></div><div>${riverHTML(2, my)}</div><div>${riverHTML(1, my)}</div></section>
       <section class="panel et-board"><div class="et-bh"><h3>${p.name === 'Vous' ? 'Votre cuisine' : `Cuisine de ${esc(p.name)}`}</h3><span class="mute small">Manche ${G.turn}</span></div>
         ${G.opts.renown ? `<div class="et-goal"><span>Renommée <b>${rn}</b> / ${th} pour l’${X.STARS[Math.min(3, p.stars + 1)]}</span><div><i style="width:${Math.min(100, rn / th * 100)}%"></i></div></div>` : ''}
-        ${wheelHTML(p, vi, self)}${cookRow(p, self)}${menuHTML(p, self)}${postsHTML(p)}
+        ${p.perks.length ? `<ul class="et-mine">${p.perks.map(id => `<li title="${esc(X.PERK[id].txt)}">${star(true, 15, X.PERK[id].s)} <b>${esc(X.PERK[id].name)}</b> <span>${esc(X.PERK[id].txt)}</span></li>`).join('')}</ul>` : ''}${wheelHTML(p, vi, self)}${cookRow(p, self)}${menuHTML(p, self)}${postsHTML(p)}
         <details class="et-log" open><summary>Journal</summary><ol>${G.log.slice(-40).reverse().map(l => `<li><b style="--c:${seats[l.p].color}">${esc(G.players[l.p].name)}</b> ${esc(l.t)}</li>`).join('')}</ol></details></section></div>
       ${G.over ? overHTML() : ''}<p class="row"><button type="button" data-et="quit">Quitter la partie</button></p></div>`;
   }
   function overHTML() {
-    return `<section class="panel et-over"><h2>Classement</h2><div class="et-scroll"><table><thead><tr><th>Restaurant</th><th>Étoiles</th><th>Renommée</th><th>Recettes</th><th>Rotations choisies</th><th>Par colonne</th><th>Par effet</th><th>Patchs déclenchés</th><th>Effets Sortie</th><th>Étoiles aux manches</th></tr></thead><tbody>${G.rank.map(r => { const p = G.players[r.i], s = p.st; return `<tr><td>${esc(p.name)}</td><td>${p.stars}</td><td>${r.ren}</td><td>${s.cook}</td><td>${s.turn}</td><td>${s.col}</td><td>${s.fx}</td><td>${s.trig}</td><td>${s.exit}</td><td>${s.starAt.join(', ') || '–'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
+    return `<section class="panel et-over"><h2>Classement</h2><div class="et-scroll"><table><thead><tr><th>Restaurant</th><th>Étoiles</th><th>Renommée</th><th>Recettes</th><th>Rotations choisies</th><th>Par colonne</th><th>Par effet</th><th>Patchs déclenchés</th><th>Départs</th><th>Menus complets</th><th>Étoiles aux manches</th></tr></thead><tbody>${G.rank.map(r => { const p = G.players[r.i], s = p.st; return `<tr><td>${esc(p.name)}</td><td>${p.stars}</td><td>${r.ren}</td><td>${s.cook}</td><td>${s.turn}</td><td>${s.col}</td><td>${s.fx}</td><td>${s.trig}</td><td>${s.gone}</td><td>${s.full}</td><td>${s.starAt.join(', ') || '–'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
   }
 
   /* ---------- Règles et catalogue ---------- */
   function rulesHTML() {
     const D = X.DEF;
     return `<article class="panel et-rules"><h2>La Course aux Étoiles</h2><p class="lead">Faites tourner votre cuisine et soyez le premier à décrocher <b>l’étoile d’or</b>. Chaque recette immobilise des cuisiniers sur votre roue ; ils ne reviennent que lorsque la roue les fait sortir.</p>
-      <h3>Mise en place</h3><p>Chaque joueur reçoit une roue de 6 secteurs vide, 3 commis ${toque(1, 20)} et 1 demi-chef ${toque(2, 20)}. Le premier joueur commence avec 1 épice. Chaque joueur suivant commence avec 1 épice et 1 renommée de plus que le précédent. Au centre : 4 recettes de niveau 1, 3 de niveau 2, 2 de niveau 3, 4 petites cartes et 2 patchs de chaque métal.</p>
+      <h3>Mise en place</h3><p>Chaque joueur reçoit une roue de 6 secteurs vide, 3 commis ${toque(1, 20)} et 1 demi-chef ${toque(2, 20)}. Le premier joueur commence avec 1 épice. Chaque joueur suivant commence avec 1 épice et 1 renommée de plus que le précédent. À 2 joueurs, le deuxième commence avec 3 épices et 2 renommées. Au centre : 4 recettes de niveau 1, 3 de niveau 2, 2 de niveau 3, 4 petites cartes et 2 patchs de chaque métal.</p>
       <h3>À votre tour</h3><ol><li><b>Prenez une petite carte</b> et posez-la sur son poste. Le bonus dépend du nombre de cartes sur ce poste.
         <div class="et-scroll"><table><thead><tr><th>Rang</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>Embauche</td>${[1, 2, 3, 4, 5].map(g => `<td>${toque(g, 24)}</td>`).join('')}</tr><tr><td>Épices</td>${[1, 2, 3, 4, 5].map(g => `<td>${spice(g, 24)}</td>`).join('')}</tr><tr><td>Technique</td><td>bronze</td><td>bronze</td><td>argent</td><td>argent</td><td>or</td></tr></tbody></table></div>
         Quand une colonne est complète (une carte sur chacun des trois postes), votre roue tourne. Le Chef invité se pose sur le poste de votre choix, avec le bonus du rang inférieur. Au-delà de 5 cartes, vous gagnez le bonus du rang 5 et défaussez la carte.</li>
         <li><b>Cuisinez une recette</b> ou <b>tournez votre roue</b>.</li></ol><p>Une fois par tour, avant de cuisiner ou de tourner, vous pouvez payer 1 épice pour remplacer une recette visible.</p>
-      <h3>Cuisiner</h3><ul><li>Chaque poste de la recette indique un grade et un secteur. ${toque(3, 20)}${clock(4)} : un chef de partie, placé sur le secteur 4, sera libre après 4 rotations.</li><li>Un cuisinier plus gradé va plus vite : <b>1 secteur de moins par grade en trop</b> (secteur 1 au minimum).</li><li>Un cuisinier moins gradé peut remplacer : <b>1 épice par grade manquant</b>.</li><li>Les recettes de niveau 2 demandent des tags dans votre menu. Chaque tag manquant peut être remplacé par 2 épices. Certaines demandent à la place l’étoile de bronze ${star(true, 18, 1)} ou d’argent ${star(true, 18, 2)}, qui ne se remplace pas.</li><li>La première recette se pose dans la colonne de gauche du menu ; les suivantes touchent une recette par un côté. Menu plein : recouvrez une recette non étoilée.</li></ul>
+      <h3>Cuisiner</h3><ul><li>Chaque poste de la recette indique un grade et un secteur. ${toque(3, 20)}${clock(4)} : un chef de partie, placé sur le secteur 4, sera libre après 4 rotations.</li><li>Un cuisinier plus gradé va plus vite : <b>1 secteur de moins par grade en trop</b> (secteur 1 au minimum).</li><li>Un cuisinier moins gradé peut remplacer : <b>1 épice par grade manquant</b>.</li><li>Les recettes de niveau 2 demandent des tags dans votre menu. Chaque tag manquant peut être remplacé par 2 épices. Certaines demandent à la place l’étoile de bronze ${star(true, 18, 1)} ou d’argent ${star(true, 18, 2)}, qui ne se remplace pas.</li><li>La première recette se pose dans la colonne de gauche du menu ; les suivantes touchent une recette par un côté.</li><li>${outIco(1, 20)} Un cuisinier entouré de rouge ne va pas sur la roue : il <b>quitte votre brigade</b> définitivement.</li><li>Recette posée sur la 9<sup>e</sup> case : gagnez ${D.menuBonus} renommées, puis retirez une rangée ou une colonne entière de votre choix. Vous continuez à cuisiner dans les cases libérées. Les effets permanents des recettes retirées sont perdus, pas la renommée ni les étoiles.</li></ul>
       <h3>Tourner la roue</h3><p>Tout avance d’un secteur : les cuisiniers et les patchs. Les cuisiniers du secteur 1 sortent et redeviennent disponibles, et les patchs de ce secteur donnent leur bonus. Le secteur repart ensuite en position 6 avec ses patchs.</p><p>Les effets <i class="et-k rd">Sortie</i> de votre menu sont permanents. Ils regardent seulement ce qui se trouve sur le secteur que la rotation fait sortir, par exemple « quand un commis sort ». Avancer ou éjecter un cuisinier par un effet ne les déclenche pas.</p>
-      <h3>Les patchs</h3><p>Posez chaque patch sur un secteur de ${D.patchFrom} à 6, deux au maximum par secteur. Si ces secteurs sont pleins, posez-le sur le plus éloigné de la sortie qui reste. Un patch ne donne rien à la pose : il donne son bonus chaque fois que son secteur passe la sortie.</p>
-      <h3>Les étoiles</h3><p>Chaque recette de niveau 3 rapporte votre prochaine étoile : bronze, puis argent, puis or. Sa condition doit être remplie quand vous la cuisinez, et il vous faut assez de <b>renommée</b> ${ren('')} :</p><ul><li>${star(true, 20, 1)} bronze : <b>${D.seuils[0]}</b></li><li>${star(true, 20, 2)} argent : <b>${D.seuils[1]}</b></li><li>${star(true, 20, 3)} or : <b>${D.seuils[2]}</b></li></ul><p>La renommée est le total affiché par votre menu, plus celle gagnée au départ et par vos patchs. Une recette recouverte ne compte plus. Certains effets donnent un bonus en plus à qui possède déjà l’étoile de bronze ou d’argent.</p>
+      <h3>Les patchs</h3><p>Posez chaque patch sur le secteur de votre choix, deux au maximum par secteur. Un patch ne donne rien à la pose : il donne son bonus chaque fois que son secteur passe la sortie. Certaines recettes comptent vos <b>secteurs complets</b> (2 patchs), d’autres vos secteurs avec <b>au moins 1 patch</b>.</p>
+      <h3>La renommée et les étoiles</h3><p>Tous les pions avancent sur la même <b>piste de renommée</b> ${ren('')}. Quand vous cuisinez, avancez du nombre indiqué. On ne recule jamais.</p><p>Chaque recette de niveau 3 rapporte votre prochaine étoile : bronze, puis argent, puis or. Sa condition doit être remplie quand vous la cuisinez, et vous devez avoir atteint la première case libre de cette étoile :</p><ul><li>${star(true, 20, 1)} bronze : cases ${D.seuils[0]}, ${D.seuils[0] + 1}, ${D.seuils[0] + 2}, ${D.seuils[0] + 3}</li><li>${star(true, 20, 2)} argent : cases ${D.seuils[1]}, ${D.seuils[1] + 1}, ${D.seuils[1] + 2}, ${D.seuils[1] + 3}</li><li>${star(true, 20, 3)} or : case ${D.seuils[2]}</li></ul><p>Le premier à obtenir le bronze occupe la case ${D.seuils[0]}, le deuxième devra atteindre la case ${D.seuils[0] + 1}, et ainsi de suite.</p>
+      <h3>Les distinctions</h3><p>En recevant l’étoile de bronze, puis celle d’argent, choisissez une distinction parmi celles qui restent pour cette étoile. Il y en a une de plus que de joueurs.</p><ul>${X.PERKS.map(k => `<li>${star(true, 17, k.s)} <b>${esc(k.name)}</b> : ${esc(k.txt)}</li>`).join('')}</ul><p>Certaines recettes exigent une étoile, ou donnent un bonus en plus à qui la possède.</p>
       <h3>Fin de partie</h3><p>La partie s’arrête net dès qu’un joueur décroche l’étoile d’or. Il l’emporte aussitôt.</p></article>`;
   }
   function cardsHTML() {
@@ -180,13 +192,14 @@
     { t: 'Terminez votre tour', x: () => 'Cliquez sur <b>Fin du tour</b>. Le bot jouera ensuite le sien.', h: '.et-bar', ok: is('end'), done: () => G.turn > 1 && G.cur === 0 },
     { t: 'Prenez une carte Technique', x: () => 'Elle donne un <b>patch</b> pour améliorer votre roue : bronze aux rangs 1 et 2, argent aux rangs 3 et 4, or au rang 5.', h: '.et-small.tec', ok: isSmall('tec'), done: () => me().posts.tec > 0 },
     { t: 'Choisissez un patch', x: () => 'Prenez l’un des deux patchs de bronze visibles.', h: '.et-patches', ok: is('patch'), done: () => !!pick || X.nPatch(me()) > 0 },
-    { t: 'Posez-le sur la roue', x: () => 'Un patch se pose loin de la sortie : sur le secteur <b>4, 5 ou 6</b>. Il avancera avec la roue et donnera son bonus chaque fois que son secteur passera la sortie.', h: '.et-wheel', ok: is('sector'), done: () => X.nPatch(me()) > 0 },
+    { t: 'Posez-le sur la roue', x: () => 'Posez-le où vous voulez : il donnera son bonus chaque fois que son secteur passera la sortie. Sur le <b>secteur 1</b>, il se déclenche dès la prochaine rotation.', h: '.et-wheel', ok: is('sector'), done: () => X.nPatch(me()) > 0 },
     { t: 'Tournez la roue', x: () => 'Au lieu de cuisiner, vous pouvez tourner la roue. Cliquez sur son centre, ou sur le bouton <b>Tourner la roue</b>.', h: '.et-bar', ok: is('turn'), done: () => me().st.turn > 0 },
-    { t: 'Tout a avancé', x: () => 'Vos commis sont maintenant sur le secteur 1, et votre patch s’est rapproché de la sortie. Après son bonus, il repartira en position 6 : un patch reste sur votre roue toute la partie.', h: '.et-wheel' },
+    { t: 'Tout a avancé', x: () => G.pending ? 'Votre patch vient de se déclencher. Suivez le bandeau pour appliquer son bonus.' : 'Vos commis sont maintenant sur le secteur 1. Un patch qui passe la sortie donne son bonus, puis repart en position 6 : il reste sur votre roue toute la partie.', h: '.et-wheel', ok: d => !!G.pending && ['chef', 'sector', 'patch', 'skip'].includes(d[0]), wait: () => !!G.pending },
     { t: 'Terminez votre tour', x: () => 'Au prochain tour, vous complétez votre première colonne.', h: '.et-bar', ok: is('end'), done: () => G.turn > 2 && G.cur === 0 },
     { t: 'Complétez la colonne', x: () => 'Vous avez une carte Embauche et une carte Technique. Prenez une <b>Livraison d’épices</b> : avec une carte sur chacun des trois postes, votre roue tourne gratuitement.', h: '.et-small.epi', ok: isSmall('epi'), done: () => me().st.col > 0 },
     { t: 'Vos commis sont sortis', x: () => 'La roue a tourné, et les deux commis sont de nouveau disponibles. Certaines recettes ont un effet <i class="et-k rd">Sortie</i>, qui se déclenche à ces moments-là : par exemple quand un commis sort, ou quand deux cuisiniers sortent ensemble.', h: '.et-free' },
-    { t: 'Viser les étoiles', x: () => 'Chaque recette de niveau 3 donne votre prochaine étoile. Il faut remplir sa <b>condition</b>, et avoir assez de <b>renommée</b> : 5 pour le bronze, 12 pour l’argent, 20 pour l’or. L’étoile d’or arrête la partie net.', h: '.r3' },
+    { t: 'Viser les étoiles', x: () => 'Chaque recette de niveau 3 donne votre prochaine étoile. Il faut remplir sa <b>condition</b>, et avoir assez de <b>renommée</b>. L’étoile d’or arrête la partie net.', h: '.r3' },
+    { t: 'La piste de renommée', x: () => 'Tout le monde avance sur la même piste. La première étoile de bronze demande 5 renommées, la suivante 6. Et chaque étoile vous laisse choisir une <b>distinction</b>, un pouvoir unique : les premiers ont plus de choix.', h: '.et-tr' },
     { t: 'Deux coups de pouce', x: () => `Un cuisinier plus gradé que demandé gagne 1 secteur par grade en trop. Un cuisinier moins gradé peut dépanner, contre 1 épice par grade manquant. Et une fois par tour, ${spice(1, 20)} remplace une recette visible.`, h: '.r2' },
     { t: 'À vous de jouer', x: () => 'Vous connaissez l’essentiel. La partie continue librement : cuisinez, tournez, et décrochez l’étoile d’or !', last: true },
   ];
@@ -217,7 +230,7 @@
 
   /* ---------- Cycle de jeu ---------- */
   function save() { if (tuto >= 0) return; try { if (G && !G.over) localStorage.setItem(KEY, JSON.stringify({ G, seats })); else localStorage.removeItem(KEY); } catch (e) { } }
-  function saved() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.G && s.G.v === 3 && s.G.players.every(p => p.menu.every(id => !id || X.CARD[id])) ? s : null; } catch (e) { return null; } }
+  function saved() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.G && s.G.v === 6 && s.G.players.every(p => p.menu.every(id => !id || X.CARD[id])) ? s : null; } catch (e) { return null; } }
   function paint() { if (root && G) { const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.et : null; put(root, gameHTML()); spin = false; if (f) { const n = [...root.querySelectorAll('[data-et]')].find(e => e.dataset.et === f); if (n) n.focus({ preventScroll: true }); } tutoSync(); } }
   function put(el, html) { const r = document.createRange(); r.selectNodeContents(el); el.replaceChildren(r.createContextualFragment(html)); } // sans le filtre de vocabulaire de skins.js
   const rots = () => { const s = G.players[G.cur].st; return s.turn + s.col + s.fx; };
@@ -225,7 +238,7 @@
     const c = G.cur, before = rots(), ok = X.act(G, a); if (!ok) return false;
     if (G.cur === c && rots() > before) spin = true; sel = null; joker = null; pick = null; return true;
   }
-  function human(a) { const snap = JSON.stringify(G); if (!go(a)) return; if (a.type === 'end') { undo = []; look = null; } else undo.push(snap); save(); paint(); bots(); }
+  function human(a) { const snap = JSON.stringify(G); if (!go(a)) return; if (a.type === 'end') { undo = []; look = null; } else undo.push(snap); save(); paint(); const c = G.pending && G.pending.t === 'perk' && root && root.querySelector('.et-perk.can'); if (c) c.closest('.et-tr').scrollIntoView({ block: 'center', behavior: 'smooth' }); bots(); }
   function bots() {
     clearTimeout(timer); if (!G || G.over || !seats[G.cur].bot) return;
     timer = setTimeout(() => { if (!G || G.over || !seats[G.cur].bot) return; const c = G.cur, before = rots(); X.botStep(G); if (c === G.cur && rots() > before) spin = true; if (G.phase === 'end' && seats[G.cur].bot) { const q = G.cur; paint(); timer = setTimeout(() => { if (G && G.cur === q && G.phase === 'end') X.botStep(G); save(); paint(); bots(); }, speed * .6); return; } save(); paint(); bots(); }, speed);
@@ -261,11 +274,14 @@
     if (k === 'patch') { pick = { tier: +a, i: +b }; look = null; return paint(); }
     if (k === 'sector') return human({ type: 'patch', tier: pick.tier, i: pick.i, s: +a });
     if (k === 'chef') return human({ type: G.pending.t, c: +a });
+    if (k === 'perk') return human({ type: 'perk', i: +a });
+    if (k === 'line') return human({ type: 'line', l: +a });
     if (k === 'post') return human({ type: 'post', post: a });
     if (k === 'turn' || k === 'end' || k === 'skip') return human({ type: k });
   }
   function toast(m) { const t = document.getElementById('toast'); if (!t || !m) return; t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
   document.addEventListener('click', onClick);
+  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.et-perks') && !(G && G.pending && G.pending.t === 'perk')) perksOpen = e.target.open; }, true);
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-et]')) { e.preventDefault(); onClick(e); } });
 
   const ETUI = window.ETUI = {

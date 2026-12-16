@@ -263,12 +263,18 @@ Coût = créativité à payer (+ épices). Les effets complets sont dans l'app (
 - Petites cartes : Embauche (cuisinier de grade 1 à 5), Épices (1 à 5), Technique (patch bronze aux rangs 1-2, argent 3-4, or 5). Chef invité : poste au choix, un rang de moins.
 - Recettes visibles : 4 de niveau 1, 3 de niveau 2, 2 de niveau 3. Pas de carte en main.
 - Roue : 6 secteurs. Chaque poste d'une recette indique un grade et un secteur. Un grade en trop = 1 secteur de moins ; un grade manquant = 1 épice.
-- Étoiles : bronze, puis argent, puis or, avec 5 / 12 / 20 de renommée. Chaque recette de niveau 3 donne la suivante, sous condition. **Arrêt net à l'étoile d'or.**
+- Renommée : **piste commune**, on ne recule jamais. Étoiles aux cases 5-6-7-8 (bronze), 12-13-14-15 (argent), 20 (or) : chaque joueur passé repousse la case du suivant de 1.
+- Distinctions : à l'étoile de bronze puis d'argent, choisir un pouvoir unique parmi ceux qui restent (nombre de joueurs + 1 par étoile ; `PERKS`).
+- Départ : poste noté `grade.x` dans les données ; le cuisinier (entouré de rouge, croix) quitte la brigade au lieu d'aller sur la roue.
+- Menu complet (9 recettes) : +2 renommées, puis retirer une rangée ou une colonne entière.
+- Étoiles : bronze, puis argent, puis or. Chaque recette de niveau 3 donne la suivante, sous condition. **Arrêt net à l'étoile d'or.**
 - Certaines recettes de niveau 2 exigent l'étoile de bronze ou d'argent ; certains effets ont un bonus en plus avec l'étoile.
 - Départ : 1er joueur 1 épice ; chaque suivant a 1 épice et 1 renommée de plus (équilibré par simulation).
-- Patchs : 2 visibles de chaque métal, 2 maximum par secteur, posés sur les secteurs 4 à 6 (`patchFrom`). Bonus quand le secteur passe la sortie ; le patch reste sur la roue. **Aucun patch ne doit faire tourner la roue** : avec le patch or « secteur suivant », cela crée une boucle infinie (trouvée en simulation).
+- Patchs : 2 visibles de chaque métal, 2 maximum par secteur, pose libre (`patchFrom: 1` ; limite testée puis retirée). Bonus quand le secteur passe la sortie ; le patch reste sur la roue. **Aucun patch ne doit faire tourner la roue** : avec le patch or « secteur suivant », cela crée une boucle infinie (trouvée en simulation).
 - **Rien ne doit obliger à retenir quel pion a fait quelle recette** : pas d'effet « quand la recette est finie ». Les effets « Sortie » ne lisent que les pions du secteur qui sort (grade, nombre, secteur vide).
 
-**Propositions de Claude, à valider par les auteurs** : pose des patchs sur les secteurs 4 à 6, remplacement d'une recette visible pour 1 épice, compensation d'un grade par une épice, brigade limitée à 6, recouvrement d'une recette quand le menu est plein.
+- Combos de patchs : secteurs complets (`f`, 2 patchs) ou secteurs avec au moins 1 patch (`v`), en bonus, en conditions d'étoile (Tournedos Rossini, Fontaine de champagne) et en gain de renommée au moment de cuisiner.
+
+**Propositions de Claude, à valider par les auteurs** : remplacement d'une recette visible pour 1 épice, compensation d'un grade par une épice, brigade limitée à 6, distinctions, renouvellement de la carte quand le menu est complet.
 
 **Pas encore fait** : traductions EN/IT, PDF, Google Sheet, TTS, jeu à distance.
