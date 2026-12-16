@@ -111,18 +111,18 @@ b19|Fondue||2.4 1.5 1.3|2|1|PMSC|p:gradeM
 b32|Pâté en croûte||3.5 1.3|2|1|M|p:plus`;
   // Niveau 3 : l'étoile attend sur la carte jusqu'à ce que la condition soit remplie (option later)
   const RAW3 = `
-c1|Lièvre à la royale|M|3.6 2.6 1.4|3|0|count.M.4
-c2|Vol-au-vent financière|P|3.6 2.5 1.4 1.3|3|0|around.3
-c3|Soufflé au Grand Marnier|S|3.4 1.3 1.2|4|0|few.2
-c4|Poularde en vessie|M|3.6 2.6 1.5|2|0|adj2.2
-c5|Gâteau Opéra|S|3.6 2.5 1.4|3|0|count.S.4
-c6|Accord mets et vins|C|3.5 2.5 1.3|5|0|count.C.4
-c7|Homard en Bellevue|P|3.5 2.6 1.4|4|0|count.P.4
-c8|Banquet de Carême|J|3.6 2.6 1.4 1.3|4|0|corners.4
-c9|Tournedos Rossini|M|3.5 2.5 1.4|4|0|full.2
-c10|Omelette norvégienne|S|3.6 2.5 1.3 1.3|3|0|sectors.6
-c11|Consommé Célestine|P|3.6 2.4 1.3|3|0|sets.2
-c12|Fontaine de champagne|C|3.4 2.6 1.4|4|0|cover.4`;
+c1|Lièvre à la royale|M|3.6 2.6 1.4|3|0|count.M.4|PC
+c2|Vol-au-vent financière|P|3.6 2.5 1.4 1.3|3|0|around.3|PM
+c3|Soufflé au Grand Marnier|S|3.4 1.3 1.2|4|0|few.2|SC
+c4|Poularde en vessie|M|3.6 2.6 1.5|2|0|adj2.2|PM
+c5|Gâteau Opéra|S|3.6 2.5 1.4|3|0|count.S.4|SC
+c6|Accord mets et vins|C|3.5 2.5 1.3|5|0|count.C.4|PM
+c7|Homard en Bellevue|P|3.5 2.6 1.4|4|0|count.P.4|PC
+c8|Banquet de Carême|J|3.6 2.6 1.4 1.3|4|0|corners.4|PS
+c9|Tournedos Rossini|M|3.5 2.5 1.4|4|0|full.2|PC
+c10|Omelette norvégienne|S|3.6 2.5 1.3 1.3|3|0|sectors.6|S
+c11|Consommé Célestine|P|3.6 2.4 1.3|3|0|sets.2|PM
+c12|Fontaine de champagne|C|3.4 2.6 1.4|4|0|cover.4|SC`;
 
   function parseOps(s) {
     return s.split('+').map(o => { const m = /^([SHAUTWREBY])(\d)(?:\*(\w+))?$/.exec(o); if (!m) throw new Error('effet illisible : ' + o); return { k: m[1], n: +m[2], x: m[3] || null }; });
@@ -132,7 +132,7 @@ c12|Fontaine de champagne|C|3.4 2.6 1.4|4|0|cover.4`;
       const [id, name, tags, slots, sp, ren, req, fx] = l.split('|');
       const c = { id, name, lvl, t: {}, slots: slots.split(' ').map(s => { const [g, t] = s.split('.'); return { g: +g, t: +t }; }).sort((a, b) => a.g - b.g || a.t - b.t), sp: +sp, ren: +ren, req: {} };
       for (const k of tags) c.t[k] = (c.t[k] || 0) + 1;
-      if (lvl === 3) { const [t, a, b] = req.split('.'); c.cond = b ? { t, tag: a, n: +b } : { t, n: +a }; }
+      if (lvl === 3) { for (const k of fx || '') c.req[k] = (c.req[k] || 0) + 1; const [t, a, b] = req.split('.'); c.cond = b ? { t, tag: a, n: +b } : { t, n: +a }; }
       else { for (const k of req) if (+k) c.star = +k; else c.req[k] = (c.req[k] || 0) + 1; if (fx) { const [main, extra] = fx.split(';'), ty = main[0], v = main.slice(2); if (extra) c.bonus = { s: +extra[0], ops: parseOps(extra.slice(2)) }; if (ty === 'p') c.perm = v; else if (ty === 's') { const [w, o] = v.split(':'); c.exit = { w, ops: parseOps(o) }; } else c.imm = v ? parseOps(v) : []; } }
       return c;
     });
