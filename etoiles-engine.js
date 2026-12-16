@@ -361,7 +361,8 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
 
   /* ---------- Effets ---------- */
   function log(G, t) { if (G.quiet) return; G.log.push({ p: G.cur, turn: G.turn, t }); if (G.log.length > 250) G.log.shift(); }
-  function hire(G, p, g, src) { if (hasPerm(p, 'plus')) g++; if (hasPerk(p, 'brig') && src !== PERK.brig.name) g++; g = Math.min(5, g); if (p.cooks.length >= maxCooks(G, p)) { const w = p.cooks.filter(c => !c.pos && c.g < g).sort((a, b) => a.g - b.g)[0]; if (w) { w.g = g; log(G, `brigade complète : un cuisinier devient ${GRADES[g].toLowerCase()}`); } return; } p.cooks.push({ g, pos: 0 }); log(G, `embauche 1 ${GRADES[g].toLowerCase()}`); }
+  const hireLevel = (p, g, src) => Math.min(5, g + (hasPerm(p, 'plus') ? 1 : 0) + (hasPerk(p, 'brig') && src !== PERK.brig.name ? 1 : 0)); // niveau réellement embauché
+  function hire(G, p, g, src) { g = hireLevel(p, g, src); if (p.cooks.length >= maxCooks(G, p)) { const w = p.cooks.filter(c => !c.pos && c.g < g).sort((a, b) => a.g - b.g)[0]; if (w) { w.g = g; log(G, `brigade complète : un cuisinier devient ${GRADES[g].toLowerCase()}`); } return; } p.cooks.push({ g, pos: 0 }); log(G, `embauche 1 ${GRADES[g].toLowerCase()}`); }
   function rotate(G, p, why) {
     p.st[why]++; const out = p.cooks.filter(c => c.pos === 1); p.st.rel += out.length; if (!out.length && !p.wheel[0].length) p.st.idle++;
     const s = p.wheel.shift(), nOut = onWheel(p); p.wheel.push(s);
@@ -535,6 +536,6 @@ s6|3|U3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   }
   function playout(names, opts, seed) { const G = newGame(names, opts, seed); G.botRandomPerk = !!(opts && opts.randomPerk); let g = 0; while (!G.over && g++ < 2000) botStep(G); return G; }
 
-  const API = { SECT, MAXPATCH, MAXRANK, GRADES, TAGS, POSTS, TIERS, DEF, CARDS, CARD, PATCHES, PATCH, PERMS, NB, opsTxt, exitTxt, opTxt, condTxt, newGame, act, canCook, autoAssign, slotTime, spiceCost, missing, deficit, condVal, legalCells, LINES, lineKind, lineGain, renown, seuil, nPatch, nFull, nCover, patchSpots, TBONUS, PERKS, PERK, hasPerk, maxCooks, slotDef, onWheel, xval, tagN, tierAt, postOps, ranking, botStep, resolveBot, playout, hasPerm };
+  const API = { SECT, MAXPATCH, MAXRANK, GRADES, TAGS, POSTS, TIERS, DEF, CARDS, CARD, PATCHES, PATCH, PERMS, NB, opsTxt, exitTxt, opTxt, condTxt, newGame, act, canCook, autoAssign, slotTime, spiceCost, missing, deficit, condVal, legalCells, LINES, lineKind, lineGain, renown, seuil, nPatch, nFull, nCover, patchSpots, TBONUS, PERKS, PERK, hasPerk, maxCooks, slotDef, onWheel, xval, tagN, tierAt, postOps, hireLevel, ranking, botStep, resolveBot, playout, hasPerm };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else window.Etoiles = API;
 })();

@@ -27,7 +27,8 @@
   const tags = (t, w) => Object.keys(t).flatMap(k => Array(t[k]).fill(tag(k, w))).join('');
   const WORDS = [[/Entrées?/g, 'P'], [/Plats?(?![a-zà-ÿ])/g, 'M'], [/Desserts?/g, 'S'], [/Boissons?/g, 'C']];
   const rich = s => { let h = esc(s); for (const [re, k] of WORDS) h = h.replace(re, m => `${tag(k, 15)} <b>${m}</b>`); return h; };
-  const clock = n => `<span class="et-t" title="Placé sur le secteur ${n} : libre après ${n} rotation${n > 1 ? 's' : ''}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/><path d="M11 0l6 3.400-6 4z" fill="currentColor"/></svg>${n}</span>`;
+  // secteur de la roue : un chiffre dans un cercle blanc, collé au bas de la toque
+  const clock = n => `<span class="et-t" title="À placer sur le secteur ${n}">${n}</span>`;
   const outIco = (g, w = 22) => `<span class="et-outs" title="Départ : ce cuisinier quitte votre brigade">${toque(g, w)}<svg viewBox="0 0 12 12" width="13" height="13" role="img" aria-label="quitte la brigade"><circle cx="6" cy="6" r="6" fill="#c0201c"/><path d="M3.500 3.500l5 5M8.500 3.500l-5 5" stroke="#fff" stroke-width="1.700" stroke-linecap="round"/></svg></span>`;
   const patchFx = id => X.opsTxt(X.PATCH[id].ops);
   const patchMark = (id, w = 30) => { const q = X.PATCH[id], o = q.ops[0]; return `<svg width="${w}" height="${w}" viewBox="-15 -15 30 30" role="img" aria-label="Patch ${X.TIERS[q.tier]} : ${esc(patchFx(id))}">${patchG(id)}</svg>`; };
@@ -55,8 +56,8 @@
     if (c.perm) b.push(`<p><i class="et-k pm">Permanent</i> ${rich(X.PERMS[c.perm])}</p>`); if (c.cond) b.push(`<p><i class="et-k cd">Condition</i> ${rich(X.condTxt(c.cond))}</p>`);
     const req = Object.keys(c.req).flatMap(k => Array(c.req[k]).fill(tag(k, 17))).join('');
     return `<${o.btn ? 'button type="button"' : 'div'} class="et-card l${c.lvl} ${o.cls || ''}" ${o.attr || ''}>
+      <span class="et-top"><span class="et-cost${c.slots.length > 3 || Object.values(c.req).reduce((x, y) => x + y, 0) > 3 ? ' cx' : ''}">${c.slots.map(s => s.out ? outIco(s.g, 18) : `<span class="et-slot">${toque(s.g, 22)}${clock(s.t)}</span>`).join('')}${c.sp ? spice(c.sp, 22) : ''}${c.star ? `<span class="et-req" title="Prérequis : avoir déjà ${c.star} étoile">${star(true, 20)}</span>` : ''}${req ? `<span class="et-req" title="Prérequis : tags déjà dans votre menu">${req}</span>` : ''}</span></span>
       <span class="et-h">${c.lvl === 3 ? star(true, 18) : ''}<b>${esc(c.name)}</b></span>${o.msg ? `<span class="et-msg ${o.ok ? 'ok' : ''}">${o.msg}</span>` : ''}${art(id)}
-      <span class="et-cost">${c.slots.map(s => s.out ? outIco(s.g) : `<span class="et-slot">${toque(s.g, 22)}${clock(s.t)}</span>`).join('')}${c.sp ? spice(c.sp, 22) : ''}${c.star ? `<span class="et-req" title="Prérequis : avoir déjà ${c.star} étoile">${star(true, 20)}</span>` : ''}${req ? `<span class="et-req" title="Prérequis : tags déjà dans votre menu">${req}</span>` : ''}</span>
       <span class="et-fx">${b.join('')}</span><span class="et-f"><span>${tags(c.t, 20)}</span>${c.ren ? ren(c.ren) : ''}</span></${o.btn ? 'button' : 'div'}>`;
   }
 
@@ -103,9 +104,9 @@
     if (P && P.t === 'perk') return ['Nouvelle étoile ! Choisissez une distinction', 'Ce pouvoir est à vous pour toute la partie, et les autres ne pourront plus le prendre.', u];
     if (P && P.t === 'line') return ['Menu complet : renouvelez votre carte', `Retirez maintenant une rangée ou une colonne entière de votre menu.`, u + ['Rangée 1', 'Rangée 2', 'Rangée 3', 'Colonne 1', 'Colonne 2', 'Colonne 3'].map((l, i) => `<button type="button" data-et="line:${i}">${l}</button>`).join('')];
     if (P && P.t === 'eject') return [`Éjectez ${P.n} cuisinier${P.n > 1 ? 's' : ''}`, 'Cliquez sur un cuisinier de la roue : il redevient disponible tout de suite.', u + sk];
-    if (P && P.t === 'post') return ['Déclenchez le bonus d’un de vos postes', 'Vous gagnez le bonus de votre rang actuel sur ce poste, sans prendre de carte.', u + ['emb', 'epi', 'tec'].filter(k => p.posts[k]).map(k => `<button type="button" class="pri" data-et="post:${k}">${X.POSTS[k]} (rang ${p.posts[k]})</button>`).join('')];
+    if (P && P.t === 'post') return ['Déclenchez le bonus d’un de vos postes', 'Vous gagnez le bonus de votre rang actuel sur ce poste, sans prendre de carte.', u + ['emb', 'epi', 'tec'].filter(k => p.posts[k]).map(k => `<button type="button" class="pri" data-et="post:${k}">${X.POSTS[k]} <span class="et-gj">${rankIco(p, k, p.posts[k], 22)}</span></button>`).join('')];
     if (P && P.t === 'up') return [`Augmentez un cuisinier disponible de ${P.n} niveau${P.n > 1 ? 'x' : ''}`, `Cliquez sur lui dans la rangée « Disponibles ».${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
-    if (G.phase === 'small') return joker != null ? ['Chef invité : sur quel poste ?', 'Il donne le bonus du rang inférieur.', ['emb', 'epi', 'tec'].map(k => `<button type="button" class="pri" data-et="joker:${k}">${X.POSTS[k]}</button>`).join('') + '<button type="button" data-et="nojoker">Retour</button>'] : ['1. Prenez une petite carte', 'Posez-la sur son poste : plus la rangée est longue, plus le bonus est fort.', u];
+    if (G.phase === 'small') return joker != null ? ['Chef invité : sur quel poste ?', 'Il donne le bonus du rang inférieur.', ['emb', 'epi', 'tec'].map(k => `<button type="button" class="pri" data-et="joker:${k}">${X.POSTS[k]} <span class="et-gj">${gainIco(p, k, true, 22)}</span></button>`).join('') + '<button type="button" data-et="nojoker">Retour</button>'] : ['1. Prenez une petite carte', 'Posez-la sur son poste : plus la rangée est longue, plus le bonus est fort.', u];
     if (G.phase === 'main') {
       if (sel) { const id = G.river[sel.L][sel.i], c = X.CARD[id], r = X.canCook(G, p, id, sel.assign); return [esc(c.name), r.ok ? `Cliquez sur une case du menu pour cuisiner${r.spice ? ` (${r.spice} épice${r.spice > 1 ? 's' : ''}${r.miss || r.def ? ', compensations comprises' : ''})` : ''}. Pour changer de cuisinier, cliquez sur son poste sous la roue.` : `Impossible : ${esc(r.why).toLowerCase()}.`, (G.opts.swap && !G.swapped ? `<button type="button" data-et="swap" ${p.spice < G.opts.swap ? 'disabled' : ''}>Remplacer cette recette (${G.opts.swap} épice)</button>` : '') + '<button type="button" data-et="unsel">Désélectionner</button>']; }
       return ['2. Cuisinez une recette, ou tournez la roue', 'Les recettes réalisables sont entourées de vert.', u + '<button type="button" class="pri" data-et="turn">Tourner la roue</button>'];
@@ -126,10 +127,16 @@
       return cardHTML(id, { btn: true, ok: r.ok, msg: m, cls: (r.ok && G.phase === 'main' ? 'can ' : '') + (on ? 'sel' : ''), attr: `data-et="card:${L}:${i}" aria-pressed="${!!on}"` }); }).join('')}</div>`;
   }
   const SM = { emb: ['Candidature', 'mar'], epi: ['Livraison d’épices', 'eru'], tec: ['Technique', 'art'], joker: ['Chef invité', 'voy'] };
+  // gain d'une petite carte pour ce joueur : en icônes (cuisinier, épices, patch, et rotation si la carte complète une colonne)
+  const medal = (t, w) => `<svg width="${w}" height="${w}" viewBox="-14 -14 28 28" role="img" aria-label="1 patch ${t === 1 ? 'de bronze' : t === 2 ? 'd’argent' : 'd’or'}"><circle r="13" fill="${TC[t]}" stroke="#2f2015"/><circle r="9" fill="#fffaf0"/><path d="M0-5v10M-5 0h10" stroke="#2f2015" stroke-width="2.600"/></svg>`;
+  const turnIco = w => `<svg width="${w}" height="${w}" viewBox="-14 -14 28 28" role="img" aria-label="votre roue tourne"><title>Colonne complète : votre roue tourne</title><path d="M8-8A11 11 0 1 0 11 3" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/><path d="M3-10h11V1z" fill="currentColor"/></svg>`;
+  const postRank = (p, k) => Math.min(X.MAXRANK, p.posts[k] + 1), postCol = (p, k) => p.posts[k] < X.MAXRANK && ['emb', 'epi', 'tec'].every(q => q === k || p.posts[q] > p.posts[k]);
+  const rankIco = (p, k, r, w) => r < 1 ? '<b class="et-no" title="Aucun bonus au rang 1">–</b>' : k === 'emb' ? toque(X.hireLevel(p, r), w) : k === 'epi' ? spice(r, w) : medal(X.tierAt(r), w - 2);
+  const gainIco = (p, k, jk, w) => rankIco(p, k, postRank(p, k) - (jk ? 1 : 0), w) + (postCol(p, k) ? `<u class="et-gt">${turnIco(w * .7)}</u>` : '');
+  const gainTxt = (p, k) => { const r = postRank(p, k); return (k === 'emb' ? `1 ${X.GRADES[X.hireLevel(p, r)].toLowerCase()}` : k === 'epi' ? `${r} épice${r > 1 ? 's' : ''}` : X.opTxt({ k: 'T', n: X.tierAt(r) })) + (postCol(p, k) ? ', la roue tourne' : ''); };
   function smallHTML(my) {
     const p = G.players[G.cur], act = my && G.phase === 'small' && !G.pending;
-    const gain = (k) => { if (k === 'joker') return 'poste au choix, 1 rang de moins'; const r = Math.min(X.MAXRANK, p.posts[k] + 1); return k === 'emb' ? `1 ${X.GRADES[r].toLowerCase()}` : k === 'epi' ? `${r} épice${r > 1 ? 's' : ''}` : X.opTxt({ k: 'T', n: X.tierAt(r) }); };
-    return `<h3>Petites cartes <small class="mute">pioche ${G.smallDeck.length}</small></h3><div class="et-smalls">${G.small.map((k, i) => `<button type="button" class="et-small ${k} ${joker === i ? 'sel' : ''}" data-et="small:${i}" ${act ? '' : 'disabled'}><img src="img/cuisine/${SM[k][1]}.svg" width="34" height="34" alt=""><b>${SM[k][0]}</b><span>${gain(k)}</span></button>`).join('')}</div>`;
+    return `<h3>Petites cartes <small class="mute">pioche ${G.smallDeck.length}</small></h3><div class="et-smalls">${G.small.map((k, i) => `<button type="button" class="et-small ${k} ${joker === i ? 'sel' : ''}" data-et="small:${i}" ${act ? '' : 'disabled'}><img src="img/cuisine/${SM[k][1]}.svg" width="34" height="34" alt=""><b>${SM[k][0]}</b>${k === 'joker' ? `<span class="et-gj">${['emb', 'epi', 'tec'].map(q => `<i>${gainIco(p, q, true, 24)}</i>`).join('<em>ou</em>')}</span><small>Au choix, 1 rang de moins</small>` : `<span class="et-gj">${gainIco(p, k, false, 30)}</span><small>${gainTxt(p, k)}</small>`}</button>`).join('')}</div>`;
   }
   function patchesHTML(my) {
     const P = my && G.pending && G.pending.t === 'patch' ? G.pending : null;
