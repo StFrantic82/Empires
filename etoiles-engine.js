@@ -26,7 +26,7 @@
     bypassMax: 1,             // tags remplaçables par tour (la Ratatouille lève cette limite)
     river: [0, 4, 3, 2],      // recettes visibles par niveau
     lineSame: 2,              // renommée d'une rangée ou colonne complétée qui contient 3 tags identiques
-    lineDiff: 2,              // … et d'une ligne qui contient les 4 tags différents (les deux se cumulent)
+    lineDiff: 1,              // … et avec 3 tags différents (choix des auteurs ; les deux gains se cumulent)
     excess: 1,                // secteurs gagnés par grade en trop sur un poste
     slow: 0,                  // secteurs ajoutés à toutes les recettes (réglage de rythme)
     gradeUp: 0,               // épices par niveau manquant sur un poste (0 = interdit, choix des auteurs)
@@ -264,11 +264,11 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   const sumTag = (ids, k) => ids.reduce((s, id) => s + (id ? tagN(id, k) : 0), 0);
   function diffTags(ids) { const set = new Set(); let j = 0; for (const id of ids) if (id) for (const k in CARD[id].t) if (k === 'J') j += CARD[id].t.J; else set.add(k); return Math.min(4, set.size + j); }
   const nFull = p => p.wheel.filter(w => w.length >= MAXPATCH).length, nCover = p => p.wheel.filter(w => w.length).length;
-  // Ligne complète (3 recettes) : 3 tags identiques et / ou 4 tags différents parmi tous les tags de la ligne (Joker = n'importe quel tag)
+  // Ligne complète (3 recettes) : 3 tags identiques et / ou 3 tags différents parmi tous les tags de la ligne (Joker = n'importe quel tag)
   function lineKind(ids) {
     if (ids.some(id => !id)) return null;
     const n = { P: 0, M: 0, S: 0, C: 0, J: 0 }; for (const id of ids) for (const k in CARD[id].t) n[k] += CARD[id].t[k];
-    const v = [n.P, n.M, n.S, n.C]; return { same: Math.max(...v) + n.J >= 3, diff: v.filter(Boolean).length + n.J >= 4 };
+    const v = [n.P, n.M, n.S, n.C]; return { same: Math.max(...v) + n.J >= 3, diff: v.filter(Boolean).length + n.J >= 3 };
   }
   // Renommée des lignes complétées en posant la recette id sur la case cell
   function lineGain(G, p, id, cell) { const m = p.menu.slice(); m[cell] = id; const plus = m.some(x => x && CARD[x].perm === 'ligne') ? 1 : 0; let v = 0; for (const l of LINES) if (l.includes(cell)) { const k = lineKind(l.map(i => m[i])); const g = k ? (k.same ? G.opts.lineSame : 0) + (k.diff ? G.opts.lineDiff : 0) : 0; if (g) v += g + plus; } return v; }
@@ -490,7 +490,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   }
   function patchVal(G, p, id) { const q = PATCH[id], o = q.ops[0], low = p.ts < G.opts.seuils.length;
     return [0, 4.5, 7.5, 11][q.tier] + (o.k === 'R' ? (p.plan === 'ren' ? 9 : low ? 1.5 : -3) : o.k === 'T' ? (nPatch(p) < 8 ? 0 : -4) : o.k === 'S' ? -1 : 0); }
-  function linesValue(p) { let v = 0; for (const l of LINES) { const f = l.map(i => p.menu[i]).filter(Boolean); if (f.length === 2) { const n = { P: 0, M: 0, S: 0, C: 0, J: 0 }; for (const id of f) for (const k in CARD[id].t) n[k] += CARD[id].t[k]; const a = [n.P, n.M, n.S, n.C]; v += [0, .2, 1.4, 2.6][Math.min(3, Math.max(...a) + n.J)] + (a.filter(Boolean).length + n.J >= 4 ? 2.6 : a.filter(Boolean).length + n.J === 3 ? 1.4 : 0); } } return v; }
+  function linesValue(p) { let v = 0; for (const l of LINES) { const f = l.map(i => p.menu[i]).filter(Boolean); if (f.length === 2) { const n = { P: 0, M: 0, S: 0, C: 0, J: 0 }; for (const id of f) for (const k in CARD[id].t) n[k] += CARD[id].t[k]; const a = [n.P, n.M, n.S, n.C]; v += [0, .2, 1.4, 2.6][Math.min(3, Math.max(...a) + n.J)] + (a.filter(Boolean).length + n.J >= 3 ? 1.3 : a.filter(Boolean).length + n.J === 2 ? .7 : 0); } } return v; }
   function evalP(G, p, noise) {
     let v = p.stars * 130; if (p.stars >= G.opts.stars) return 1e6;
     for (const c of p.cooks) v += CV[c.g] - c.pos * 1.15;
