@@ -16,7 +16,8 @@
     third: 'objectif',        // 3e façon : 'objectif' (GOALS, un objectif commun tiré au sort), 'roue' (wheelStar secteurs complets) ou 'menu' (9 recettes)
     wheelStar: 4,             // secteurs complets (2 patchs) qui donnent l'étoile de la roue, une seule fois par joueur
     later: true,              // true : une recette étoilée se cuisine sans sa condition ; l'étoile attend sur la carte et se gagne dès que la condition est remplie
-    menuBonus: 2,             // renommée d'un menu complet (hors 3e façon 'menu')
+    menuBonus: 0,             // renommée d'un menu complet (0 : aucune)
+    menuEnd: 'fin',           // 9e recette posée : 'fin' = la partie s'arrête une fois ses effets résolus ; 'stop' = ce joueur ne cuisine plus (essai)
     stars: 3,                 // étoiles qui donnent la victoire (arrêt net)
     patchFrom: 1,             // un patch se pose sur un secteur de ce numéro à 6 (1 = n'importe lequel, 6 = le plus éloigné de la sortie) ; s'ils sont pleins, sur le plus éloigné qui reste
     // départ selon l'ordre du tour : g = grades de la brigade, s = épices, r = renommée
@@ -43,16 +44,16 @@
   // Niveaux 1 et 2 : tags et prérequis repris tels quels de engine.js (données des auteurs). NE PAS LES MODIFIER. « 1 étoile » remplace « une toque sur un Restaurant étoilé ».
   const RAW1 = `
 a29|Soupe au pistou|P|1.3|1|0||i:H1
-a5|Rillettes|P|1.5 1.2|1|0||i:U1;1:U1
+a5|Rillettes|P|1.5 1.2|0|0||i:U1;1:U1
 a56|Quiche lorraine|P|1.4|0|0||s:n2:U1
-a27|Œufs mimosa|P|1.3 1.4|0|0||i:U1
+a27|Œufs mimosa|P|1.3 1.4|0|0||i:U2
 a28|Salade niçoise|P|1.3 1.3|0|1||
 a7|Soupe à l’oignon|P|1.6 1.3|0|0||p:accueil
 a11|Poireaux vinaigrette|P|1.3|0|0||i:H1*aP
 a6|Plateau de charcuterie|PP|1.4 1.3|1|0||
 a55|Steak-frites|M|1.4 1.2|0|0||i:R1*aM
 a9|Cassoulet|M|1.5 1.4|1|1||i:;1:R1
-a57|Couscous|M|1.6 1.4 1.2|2|1||s:n2:R1
+a57|Couscous|M|1.6 1.4 1.2|2|0||s:n2:R1
 a38|Hachis parmentier|M|1.4|1|1||
 a60|Blanquette de veau|M|2.5 1.4|1|2||
 a10|Tartiflette|M|1.5 1.3|1|1||i:R1*f
@@ -61,7 +62,7 @@ a12|Potée auvergnate|MM|2.6 1.4 1.2|1|1||
 a61|Clafoutis aux cerises|S|1.4|0|0||i:A1;1:A2
 a53|Profiteroles|S|1.4 1.2|1|0||i:W1;1:W1
 a42|Crème brûlée|S|1.3|1|0||p:colonne
-a1|Crêpes|S|1.3|0|0||i:A1
+a1|Crêpes|S|1.3|0|0||i:A2
 a34|Mousse au chocolat|S|1.5 1.2|0|0||s:n0:A2
 a44|Riz au lait|S|1.4 1.3|1|0||i:A1*aS
 a40|Tarte Tatin|S|1.5 1.2|1|0||i:A1*w
@@ -77,13 +78,13 @@ a49|Vin chaud|CC|2.5 1.4|2|0||i:S2+S1*f
 a50|Casse-croûte|J|1.4 1.2|1|0||i:D1*dc
 a45|Croque-monsieur|J|1.4 1.3|0|0||i:A1
 a25|Ratatouille||1.4|0|2||p:troc
-a62|Pain de campagne||1.2|0|1||`;
+a62|Pain de campagne||1.2|0|2||`;
   const RAW2 = `
-b5|Saint-Jacques à la bretonne|P|2.5 1.4 1.3|1|1|P|i:U1;1:H2
+b5|Saint-Jacques à la bretonne|P|2.5 1.4 1.3|1|2|P|i:U2;1:H2
 b38|Caviar d’Aquitaine|P|2.3 1.4|4|1|PC|i:H3+U2
-b8|Plateau de fruits de mer|P|2.5 1.4 1.3 1.2|1|1|P|i:U2
+b8|Plateau de fruits de mer|P|2.5 1.4 1.3 1.2|1|2|P|i:U2
 b12|Trilogie d’amuse-bouches|PPP|2.5 1.4 1.3|1|2|1|
-b56|Œuf parfait à la truffe||3.4 1.3|2|1|P|i:H3
+b56|Œuf parfait à la truffe||3.4 1.3|1|2|P|i:H3
 b33|Bœuf bourguignon|M|2.5 1.3 1.4|2|2|M|p:plat
 b44|Méchoui|M|2.5 1.3 1.4 1.3|3|1|1|i:R1*lM
 b6|Aligot géant|M|2.4 1.3 1.3|1|1|M|p:ligne
@@ -92,7 +93,7 @@ b13|Coq au vin|MC|2.5 1.3 1.3|2|1|1|i:T3
 b14|Baba au rhum|S|2.4 1.4 1.2|2|1|SC|i:W1
 b28|Saint-Honoré|S|2.5 1.3 1.2|1|1|S|i:A1*tS
 b45|Fraisier|S|2.5 1.4 1.2|2|1|S|i:W1;1:W1
-b3|Croquembouche|SSS|3.5 1.5 1.5|1|1|S|i:W1
+b3|Croquembouche|SSS|3.5 1.5 1.5|1|2|S|i:W1
 b4|Cocktail moléculaire|C|3.4 1.3|2|0|C|i:T2
 b60|Kir royal|C|2.4 1.3 1.2|1|1|MC|i:S1*tC
 b51|Hypocras|C|2.5 1.3|3|1|C|i:S1*v
@@ -113,14 +114,14 @@ b32|Pâté en croûte||3.5 1.3|2|1|M|p:plus`;
   const RAW3 = `
 c1|Lièvre à la royale|M|3.6 2.6 1.4|3|0|count.M.4|PC
 c2|Vol-au-vent financière|P|3.6 2.5 1.4 1.3|3|0|around.3|PM
-c3|Soufflé au Grand Marnier|S|3.4 1.3 1.2|4|0|few.2|SC
+c3|Soufflé au Grand Marnier|S|3.4 1.3 1.2|3|0|few.2|SC
 c4|Poularde en vessie|M|3.6 2.6 1.5|2|0|adj2.2|PM
 c5|Gâteau Opéra|S|3.6 2.5 1.4|3|0|count.S.4|SC
 c6|Accord mets et vins|C|3.5 2.5 1.3|5|0|count.C.4|PM
 c7|Homard en Bellevue|P|3.5 2.6 1.4|4|0|count.P.4|PC
 c8|Banquet de Carême|J|3.6 2.6 1.4 1.3|4|0|corners.4|PS
 c9|Tournedos Rossini|M|3.5 2.5 1.4|4|0|full.2|PC
-c10|Omelette norvégienne|S|3.6 2.5 1.3 1.3|3|0|sectors.6|S
+c10|Omelette norvégienne|S|3.6 2.5 1.3 1.3|3|0|sectors.5|S
 c11|Consommé Célestine|P|3.6 2.4 1.3|3|0|sets.2|PM
 c12|Fontaine de champagne|C|3.4 2.6 1.4|4|0|cover.4|SC`;
 
@@ -233,7 +234,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
 
   /* ---------- Mise en place ---------- */
   function newGame(names, opts, seed) {
-    const G = { v: 27, opts: { ...DEF, ...(opts || {}) }, rng: (seed ?? Date.now()) | 0, seed, players: [], cur: 0, turn: 1, phase: 'small', q: [], pending: null, over: false, last: false, winner: null, log: [], swapped: false };
+    const G = { v: 28, opts: { ...DEF, ...(opts || {}) }, rng: (seed ?? Date.now()) | 0, seed, players: [], cur: 0, turn: 1, phase: 'small', q: [], pending: null, over: false, last: false, winner: null, log: [], swapped: false };
     G.deck = [null, 1, 2, 3].map(l => l ? shuffle(G, CARDS.filter(c => c.lvl === l).map(c => c.id)) : null);
     G.river = [null, [], [], []]; for (const l of [1, 2, 3]) while (G.river[l].length < G.opts.river[l]) G.river[l].push(G.deck[l].pop());
     const sm = []; for (const [k, n] of [['emb', 16], ['epi', 16], ['tec', 16], ['joker', 6]]) for (let i = 0; i < n; i++) sm.push(k);
@@ -278,7 +279,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   const GOALS = [ // un par poste (Technique, Embauche, Épices), un pour la roue, un pour le menu ; jamais la même condition qu'une recette de niveau 3
     { id: 'or', name: 'Maître des techniques', n: 2, step: 1, txt: k => `Avoir ${k} patchs Or sur votre roue` },
     { id: 'chefs', name: 'Brigade d’élite', n: 4, step: 1, txt: k => `Avoir ${k} chefs dans votre brigade` },
-    { id: 'epices', name: 'Cuisine épicée', n: 10, step: 1, txt: k => `Avoir ${k} épices au total dans le coût des recettes de votre menu` },
+    { id: 'epices', name: 'Cuisine épicée', n: 9, step: 1, txt: k => `Avoir ${k} épices au total dans le coût des recettes de votre menu` },
     { id: 'service', name: 'Grand service', n: 5, step: 1, txt: k => `Faire sortir ${k} cuisiniers ensemble, en une seule rotation` },
     { id: 'signature', name: 'Cuisine d’auteur', n: 2, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent dans votre menu` },
   ], GOAL = Object.fromEntries(GOALS.map(g => [g.id, g]));
@@ -402,7 +403,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
       else if (o.k === 'B') { if (p.posts.emb + p.posts.epi + p.posts.tec) G.pending = { t: 'post', n: 1, src: o.src }; }
       else if (o.k === 'A') { if (onWheel(p)) G.pending = { t: 'adv', n, src: o.src }; }
       else if (o.k === 'U') { if (p.cooks.some(c => c.g < MAXG)) G.pending = { t: 'up', n, src: o.src }; } // disponible ou sur la roue
-      else if (o.k === 'L') G.pending = { t: 'line' };
+      else if (o.k === 'F') { starCheck(G, p); if (!G.over) { log(G, 'complète son menu : fin de la partie'); G.full = G.cur; finish(G); } }
       else if (o.k === 'T') { if (p.wheel.some(w => w.length < MAXPATCH) && [1, 2, 3].some(t => t <= o.n && G.patches[t].length)) G.pending = { t: 'patch', max: o.n, src: o.src }; }
       starCheck(G, p);
     }
@@ -418,7 +419,6 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     if (G.over) return false; const p = G.players[G.cur];
     if (G.pending) {
       const P = G.pending;
-      if (P.t === 'line') { const l = a.type === 'line' && LINES[a.l]; if (!l) return false; log(G, `renouvelle sa carte : retire ${l.map(i => CARD[p.menu[i]].name).join(', ')}`); for (const i of l) p.menu[i] = null; p.wait = p.wait.filter(id => p.menu.includes(id)); G.pending = null; run(G); return true; }
       if (a.type === 'skip') { G.pending = null; run(G); return true; }
       if (P.t === 'patch' && a.type === 'patch') {
         const id = G.patches[a.tier] && G.patches[a.tier][a.i]; if (!id || a.tier > P.max || !patchSpots(G, p).includes(a.s)) return false;
@@ -462,7 +462,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
       if (card.lvl === 3) { if (G.opts.later) { p.wait = p.wait.concat(id); starCheck(G, p); } else addStar(G, p, 'recette'); } if (G.over) return true;
       addRen(G, p, card.ren + lg); if (G.over) return true;
       if (card.imm) G.q.push(...fxOps(p, card, card.imm).map(o => ({ ...o, cell: a.cell, src: card.name })));
-      if (p.menu.every(Boolean)) { p.st.full++; if (G.opts.third === 'menu') addStar(G, p, 'menu'); else addRen(G, p, G.opts.menuBonus); if (G.over) return true; G.q.push({ k: 'L', n: 1 }); }
+      if (p.menu.every(Boolean)) { p.st.full++; if (G.opts.third === 'menu') addStar(G, p, 'menu'); else if (G.opts.menuBonus) addRen(G, p, G.opts.menuBonus); if (G.over) return true; if (G.opts.menuEnd === 'fin') G.q.push({ k: 'F', n: 1 }); }
       G.phase = 'mainq'; run(G); return true;
     }
     return false;
@@ -517,8 +517,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     const p = G.players[G.cur]; let guard = 0;
     while (G.pending && guard++ < 80) {
       const P = G.pending;
-      if (P.t === 'line') { const m = p.menu; let b = 0, bv = -1e9; LINES.forEach((l, i) => { p.menu = m.map((x, k) => l.includes(k) ? null : x); const v = evalP(G, p); if (v > bv) { bv = v; b = i; } }); p.menu = m; act(G, { type: 'line', l: b }); }
-      else if (P.t === 'patch') {
+      if (P.t === 'patch') {
         let b = null; for (let t = P.max; t >= 1; t--) { G.patches[t].forEach((id, i) => { const s = botSpot(G, p); const val = patchVal(G, p, id); if (s >= 0 && (!b || val > b.val)) b = { type: 'patch', tier: t, i, s, val }; }); }
         if (!b || !act(G, b)) act(G, { type: 'skip' });
       } else if (P.t === 'spend') { let b = 0, bv = -1e9; for (let k = 0; k <= P.n; k++) { const q = { ...p, spice: p.spice - k, ren: p.ren + k }; const th = seuil(G, p), v = evalP(G, q) + (th != null && q.ren >= th ? 110 : 0); if (v > bv) { bv = v; b = k; } } act(G, b ? { type: 'spend', n: b } : { type: 'skip' });
@@ -536,7 +535,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     for (const L of [3, 2, 1]) G.river[L].forEach((id, i) => { const r = canCook(G, p, id); if (!r.ok) return; for (const cell of r.cells) out.push({ type: 'cook', L, i, cell, assign: r.assign }); const f = autoAssign(p, CARD[id], true); if (f && f.join() !== r.assign.join()) { const r2 = canCook(G, p, id, f); if (r2.ok) out.push({ type: 'cook', L, i, cell: r2.cells[0], assign: f }); } });
     return out;
   }
-  function bestMain(G, noise) { let b = null; for (const a of mains(G)) { const H = cloneFor(G); if (!act(H, a)) continue; resolveBot(H); const v = evalP(H, H.players[H.cur], noise) + (a.type === 'turn' ? .5 : 0); if (!b || v > b.v) b = { v, a }; } return b; }
+  function bestMain(G, noise) { let b = null; for (const a of mains(G)) { const H = cloneFor(G); if (!act(H, a)) continue; resolveBot(H); const v = (H.over ? (H.winner === G.cur ? 1e6 : -1e6) : 0) + evalP(H, H.players[H.cur], noise) + (a.type === 'turn' ? .5 : 0); if (!b || v > b.v) b = { v, a }; } return b; }
   function botStep(G, lvl) { // joue une étape du bot : petite carte, puis action, puis fin
     if (G.over) return; const p = G.players[G.cur], noise = lvl === 'zen' ? () => Math.random() * 8 : null;
     if (G.pending) return resolveBot(G);

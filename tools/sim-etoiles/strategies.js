@@ -6,6 +6,7 @@ const S = {
   'Embauche d’abord': small(() => ['emb']), 'Épices d’abord': small(() => ['epi']), 'Technique d’abord': small(() => ['tec']),
   'sans Embauche': small(p => ['tec', 'epi']), 'sans Épices': small(() => ['tec', 'emb']), 'sans Technique': small(() => ['emb', 'epi']),
   'colonnes (3 postes égaux)': small(p => ['emb', 'epi', 'tec'].sort((a, b) => p.posts[a] - p.posts[b])),
+  'rue : cuisine dès que possible': (G, p) => { if (G.phase !== 'main' || G.pending) return false; let b = null; for (const L of [1, 2, 3]) G.river[L].forEach((id, i) => { const r = E.canCook(G, p, id); if (r.ok) for (const cell of r.cells) { const v = E.lineGain(G, p, id, cell) * 3 + E.CARD[id].ren * 2 - L; if (!b || v > b.v) b = { v, a: { type: 'cook', L, i, cell, assign: r.assign } }; } }); return b ? E.act(G, b.a) : false; },
   'tourne 1 tour sur 2': (G, p) => G.phase === 'main' && !G.pending && G.turn % 2 === 0 && E.act(G, { type: 'turn' }),
 };
 for (const [name, f] of Object.entries(S)) {

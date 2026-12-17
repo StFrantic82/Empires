@@ -110,12 +110,11 @@
   const mine = () => G && !G.over && !seats[G.cur].bot;
   function guide() {
     const p = G.players[G.cur], P = G.pending;
-    if (G.over) { const w = G.players[G.winner]; return [`${esc(w.name)} remporte la partie`, w.stars >= G.opts.stars ? 'Trois étoiles : la partie s’arrête immédiatement.' : `${w.stars} étoiles, renommée ${X.renown(w)}.`, `<button type="button" class="pri" data-et="replay">Rejouer</button>`]; }
+    if (G.over) { const w = G.players[G.winner]; return [`${esc(w.name)} remporte la partie`, w.stars >= G.opts.stars ? 'Trois étoiles : la partie s’arrête immédiatement.' : `${G.full != null ? esc(G.players[G.full].name) + ' a posé sa 9e recette : la partie s’arrête. ' : ''}${w.stars} ${w.stars > 1 ? 'étoiles' : 'étoile'}, renommée ${X.renown(w)}.`, `<button type="button" class="pri" data-et="replay">Rejouer</button>`]; }
     if (!mine()) return [`Au tour de ${esc(p.name)}`, 'Le bot joue…', ''];
     const u = undo.length ? '<button type="button" data-et="undo">Annuler</button>' : '', sk = '<button type="button" data-et="skip">Passer l’effet</button>';
     if (P && P.t === 'patch') return [pick ? 'Choisissez un secteur de votre roue' : `Choisissez un patch${P.max > 1 ? ` (${X.TIERS[P.max]} ou moins)` : ' Bronze'}`, 'Au choix, deux patchs maximum par secteur. Son bonus se déclenche quand le secteur passe la sortie.', u + sk];
     if (P && P.t === 'adv') return [`Avancez un cuisinier de ${P.n} secteur${P.n > 1 ? 's' : ''}`, `Cliquez sur lui, sur la roue.${P.src ? ` (${esc(P.src)})` : ''}`, u + sk];
-    if (P && P.t === 'line') return ['Menu complet : renouvelez votre carte', `Retirez maintenant une rangée ou une colonne entière de votre menu.`, u + ['Rangée 1', 'Rangée 2', 'Rangée 3', 'Colonne 1', 'Colonne 2', 'Colonne 3'].map((l, i) => `<button type="button" data-et="line:${i}">${l}</button>`).join('')];
     if (P && P.t === 'eject') return [`Éjectez ${P.n} cuisinier${P.n > 1 ? 's' : ''}`, 'Cliquez sur un cuisinier de la roue : il redevient disponible tout de suite.', u + sk];
     if (P && P.t === 'spend') return ['Dépensez des épices', `Vous gagnez 1 renommée par épice dépensée.${P.src ? ` (${esc(P.src)})` : ''}`, u + Array.from({ length: P.n }, (_, i) => `<button type="button" class="pri" data-et="spend:${i + 1}">${i + 1} épice${i ? 's' : ''} → ${i + 1} renommée${i ? 's' : ''}</button>`).join('') + sk];
     if (P && P.t === 'post') return ['Déclenchez le bonus d’un de vos postes', 'Vous gagnez le bonus de votre rang actuel sur ce poste, sans prendre de carte.', u + ['emb', 'epi', 'tec'].filter(k => p.posts[k]).map(k => `<button type="button" class="pri" data-et="post:${k}">${X.POSTS[k]} <span class="et-gj">${fullEmb(p, k) ? upIco(22) : rankIco(p, k, p.posts[k], 22)}</span></button>`).join('')];
@@ -220,7 +219,7 @@
   const me = () => G.players[0], isSmall = k => d => d[0] === 'small' && G.small[+d[1]] === k, is = (...k) => d => k.includes(d[0]);
   // Étape : titre, texte, zone mise en valeur, clics permis et condition de réussite (sans condition : bouton « Suivant »)
   const TUTO = [
-    { t: 'Bienvenue en cuisine', x: () => 'Votre but : décrocher <b>3 étoiles</b> avant les autres. Pour cela, vous cuisinez des recettes qui occupent vos cuisiniers, et vous faites tourner la roue pour les libérer.' },
+    { t: 'Bienvenue en cuisine', x: () => 'Votre but : décrocher <b>3 étoiles</b> avant les autres. La partie s’arrête aussi dès qu’un joueur pose sa 9e recette : le plus étoilé l’emporte. Pour cela, vous cuisinez des recettes qui occupent vos cuisiniers, et vous faites tourner la roue pour les libérer.' },
     { t: 'La roue', x: () => 'Voici votre roue, avec ses 6 secteurs. Un cuisinier posé sur le secteur 3 sera libre après 3 rotations. Le secteur 1 est le prochain à passer la <b>sortie</b>.', h: '.et-wheel' },
     { t: 'Votre brigade', x: () => `Vos cuisiniers disponibles attendent ici. Leur toque montre leur expérience : ${[1, 2, 3].map(g => toque(g, 18)).join(' › ')} (commis, sous-chef, chef). Le pot indique vos épices.`, h: '.et-free' },
     { t: 'Lire une recette', x: () => `${toque(1, 20)}${clock(3)} signifie : un commis, posé sur le secteur 3. En bas, les tags ${tag('P', 18)}${tag('M', 18)}${tag('S', 18)}${tag('C', 18)} et la renommée ${ren(2)} que la recette apporte à votre menu.`, h: '.r1' },
@@ -283,7 +282,7 @@
 
   /* ---------- Cycle de jeu ---------- */
   function save() { if (tuto >= 0) return; try { if (G && !G.over) localStorage.setItem(KEY, JSON.stringify({ G, seats })); else localStorage.removeItem(KEY); } catch (e) { } }
-  function saved() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.G && s.G.v === 27 && s.G.players.every(p => p.menu.every(id => !id || X.CARD[id])) ? s : null; } catch (e) { return null; } }
+  function saved() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.G && s.G.v === 28 && s.G.players.every(p => p.menu.every(id => !id || X.CARD[id])) ? s : null; } catch (e) { return null; } }
   function paint() { hideTip(); if (root && G) { const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.et : null; put(root, gameHTML()); spin = false; if (f) { const n = [...root.querySelectorAll('[data-et]')].find(e => e.dataset.et === f); if (n) n.focus({ preventScroll: true }); } tutoSync(); } }
   function put(el, html) { const r = document.createRange(); r.selectNodeContents(el); el.replaceChildren(r.createContextualFragment(html)); } // sans le filtre de vocabulaire de skins.js
   const rots = () => { const s = G.players[G.cur].st; return s.turn + s.col + s.fx; };
@@ -331,7 +330,6 @@
     if (k === 'patch') { pick = { tier: +a, i: +b }; look = null; return paint(); }
     if (k === 'sector') return human({ type: 'patch', tier: pick.tier, i: pick.i, s: +a });
     if (k === 'chef') return human({ type: G.pending.t, c: +a });
-    if (k === 'line') return human({ type: 'line', l: +a });
     if (k === 'post') return human({ type: 'post', post: a });
     if (k === 'spend') return human({ type: 'spend', n: +a });
     if (k === 'turn' || k === 'end' || k === 'skip') return human({ type: k });
