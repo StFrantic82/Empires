@@ -278,13 +278,13 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
   function lineGain(G, p, id, cell) { const m = p.menu.slice(); m[cell] = id; const plus = m.some(x => x && CARD[x].perm === 'ligne') ? 1 : 0; let v = 0; for (const l of LINES) if (l.includes(cell)) { const k = lineKind(l.map(i => m[i])); const g = k ? (k.same ? G.opts.lineSame : 0) + (k.diff ? G.opts.lineDiff : 0) : 0; if (g) v += g + plus; } return v; }
   const renown = p => p.ren; // position sur la piste commune : elle ne recule jamais
   const fxOps = (p, c, ops) => c.bonus && p.stars >= c.bonus.s ? ops.concat(c.bonus.ops) : ops; // effet, avec le bonus d'étoile s'il est acquis
-  // Objectif commun, tiré au sort : 1 étoile par joueur au maximum. n = seuil du premier joueur, step = hausse à chaque réussite
+  // Objectif commun, tiré au sort : 1 étoile par joueur au maximum. n = seuil, le même pour tous les joueurs
   const GOALS = [ // un par poste (Technique, Embauche, Épices), un pour la roue, un pour le menu ; jamais la même condition qu'une recette de niveau 3
-    { id: 'or', name: 'Maître des techniques', n: 2, step: 1, txt: k => `Avoir ${k} patchs Or sur votre roue` },
-    { id: 'chefs', name: 'Brigade d’élite', n: 4, step: 1, txt: k => `Avoir ${k} chefs dans votre brigade` },
-    { id: 'epices', name: 'Cuisine épicée', n: 9, step: 1, txt: k => `Avoir ${k} épices au total dans le coût des recettes de votre menu` },
-    { id: 'service', name: 'Grand service', n: 5, step: 1, txt: k => `Faire sortir ${k} cuisiniers ensemble, en une seule rotation` },
-    { id: 'signature', name: 'Cuisine d’auteur', n: 3, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent dans votre menu` },
+    { id: 'or', name: 'Maître des techniques', n: 2, txt: k => `Avoir au moins ${k} patchs Or sur votre roue` },
+    { id: 'chefs', name: 'Brigade d’élite', n: 4, txt: k => `Avoir au moins ${k} chefs dans votre brigade` },
+    { id: 'epices', name: 'Cuisine épicée', n: 9, txt: k => `Avoir au moins ${k} épices au total dans le coût des recettes de votre menu` },
+    { id: 'service', name: 'Grand service', n: 5, txt: k => `Faire sortir au moins ${k} cuisiniers ensemble, en une seule rotation` },
+    { id: 'signature', name: 'Cuisine d’auteur', n: 3, txt: k => `Avoir au moins ${k} recettes à effet Permanent dans votre menu` },
   ], GOAL = Object.fromEntries(GOALS.map(g => [g.id, g]));
   const hasPerm = (p, k) => p.menu.some(id => id && CARD[id].perm === k);
   const nPatch = p => p.wheel.reduce((s, w) => s + w.length, 0);
@@ -383,7 +383,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     G.q.unshift(...ops);
   }
   // recettes étoilées en attente : l'étoile posée sur la carte est gagnée dès que la condition est remplie
-  const goalNeed = G => GOAL[G.goal.id].n + G.goal.done * GOAL[G.goal.id].step; // le seuil monte à chaque joueur qui réussit l'objectif
+  const goalNeed = G => GOAL[G.goal.id].n; // seuil fixe, le même pour tous
   function goalVal(p, id, out) {
     if (id === 'or') return p.wheel.reduce((n, w) => n + w.filter(q => PATCH[q].tier === 3).length, 0); // un objectif par poste, un pour la roue, un pour le menu
     if (id === 'chefs') return p.cooks.filter(c => c.g === MAXG).length; if (id === 'epices') return p.menu.reduce((n, x) => n + (x ? CARD[x].sp : 0), 0); // coût imprimé sur les cartes, donc vérifiable à tout moment

@@ -169,7 +169,7 @@
   const goalNow = p => G.goal.id === 'service' ? Math.max(...[1, 2, 3, 4, 5, 6].map(k => p.cooks.filter(c => c.pos === k).length)) : X.goalVal(p, G.goal.id);
   function goalHTML() {
     const g = X.GOAL[G.goal.id];
-    return `<div class="et-obj"><span class="et-gs">${star(true, 26)}</span><div><b><small>Objectif commun</small>${esc(g.name)}</b><p>${rich(g.txt(X.goalNeed(G)))}.${G.players.length > 1 ? ' <span class="mute" title="Le seuil augmente de ' + g.step + ' chaque fois qu’un joueur réussit.">Puis ' + (X.goalNeed(G) + g.step) + ' pour le suivant.</span>' : ''}</p></div><ul>${G.players.map((p, i) => `<li title="${esc(p.name)}"><i style="background:${seats[i].color}"></i>${p.gstar ? star(true, 18) : `${goalNow(p)}/${X.goalNeed(G)}`}</li>`).join('')}</ul></div>`;
+    return `<div class="et-obj"><span class="et-gs">${star(true, 26)}</span><div><b><small>Objectif commun</small>${esc(g.name)}</b><p>${rich(g.txt(X.goalNeed(G)))}.</p></div><ul>${G.players.map((p, i) => `<li title="${esc(p.name)}"><i style="background:${seats[i].color}"></i>${p.gstar ? star(true, 18) : `${goalNow(p)}/${X.goalNeed(G)}`}</li>`).join('')}</ul></div>`;
   }
   function trackHTML(my) {
     const S = G.opts.seuils;
@@ -212,7 +212,7 @@
     const F = [['all', 'Toutes'], ['1', 'Niveau 1'], ['2', 'Niveau 2'], ['3', 'Étoilées'], ['p', 'Patchs']];
     return `<section class="panel"><h2 class="et-ic">${star(true, 22)}Cartes de La Course aux Étoiles</h2><div class="row" role="group" aria-label="Filtrer">${F.map(([k, l]) => `<button type="button" data-et="filter:${k}" class="${filter === k ? 'pri' : ''}" aria-pressed="${filter === k}">${l}${k !== 'all' ? ` (${k === 'p' ? X.PATCHES.length : X.CARDS.filter(c => String(c.lvl) === k).length})` : ''}</button>`).join('')}</div>
       ${filter !== 'p' ? `<div class="et-row wrap">${X.CARDS.filter(c => filter === 'all' || String(c.lvl) === filter).map(c => cardHTML(c.id)).join('')}</div>` : ''}
-      ${filter === 'all' || filter === 'p' ? `<h3 style="margin-top:18px">Patchs</h3><div class="et-patches all">${X.PATCHES.map(q => `<div class="et-pl">${patchMark(q.id, 40)}<span>${metal(q.tier, 17)} <b>Patch ${X.TIERS[q.tier]}</b> : ${rich(patchFx(q.id))} <small class="mute">× ${q.nb}</small></span></div>`).join('')}</div><h3 style="margin-top:18px">Objectifs communs</h3><div class="et-pgrid">${X.GOALS.map(g => `<div class="et-ob"><b>${esc(g.name)}</b><span>${rich(g.txt([0, 1, 2, 3].map(k => g.n + k * g.step).join(' / ')))}</span></div>`).join('')}</div>` : ''}</section>`;
+      ${filter === 'all' || filter === 'p' ? `<h3 style="margin-top:18px">Patchs</h3><div class="et-patches all">${X.PATCHES.map(q => `<div class="et-pl">${patchMark(q.id, 40)}<span>${metal(q.tier, 17)} <b>Patch ${X.TIERS[q.tier]}</b> : ${rich(patchFx(q.id))} <small class="mute">× ${q.nb}</small></span></div>`).join('')}</div><h3 style="margin-top:18px">Objectifs communs</h3><div class="et-pgrid">${X.GOALS.map(g => `<div class="et-ob"><b>${esc(g.name)}</b><span>${rich(g.txt(g.n))}</span></div>`).join('')}</div>` : ''}</section>`;
   }
 
   /* ---------- Tutoriel ---------- */
@@ -239,7 +239,7 @@
     { t: 'Soigner son menu', x: () => `Complétez une rangée ou une colonne et comptez ses tags : <b>+${X.DEF.lineSame} renommées</b> pour 3 tags identiques, <b>+${X.DEF.lineDiff}</b> pour 3 tags différents. Les deux se cumulent. Chaque tag a son style : ${tag('P', 17)} brigade, ${tag('M', 17)} renommée, ${tag('S', 17)} roue, ${tag('C', 17)} épices et patchs.`, h: '.et-menu' },
     { t: 'Étoile n° 1 : la piste', x: () => `Il y a trois façons de gagner une étoile. La première : avancer sur la piste commune. Elle porte une étoile aux cases <b>${X.DEF.seuils.join('</b>, <b>')}</b> : on peut même gagner par la renommée seule. Le premier joueur sur les deux premières gagne aussi le bonus affiché.`, h: '.et-tr' },
     { t: 'Étoile n° 2 : les recettes', x: () => 'Quand vous cuisinez une recette de niveau 3, une étoile est posée dessus. Vous la gagnez dès que sa <b>condition</b> est remplie, tout de suite ou plus tard.', h: '.r3' },
-    { t: 'Étoile n° 3 : l’objectif commun', x: () => `Il est tiré au sort à chaque partie. Ici : ${X.GOAL[G.goal.id].txt(X.goalNeed(G)).replace(/^A/, 'a')}. Chaque joueur peut le réussir une fois, mais le seuil augmente de ${X.GOAL[G.goal.id].step} après chaque réussite : mieux vaut être le premier.`, h: '.et-obj' },
+    { t: 'Étoile n° 3 : l’objectif commun', x: () => `Il est tiré au sort à chaque partie. Ici : ${X.GOAL[G.goal.id].txt(X.goalNeed(G)).replace(/^A/, 'a')}. Chaque joueur peut le réussir une fois, même si un adversaire l’a déjà réussi.`, h: '.et-obj' },
     { t: 'Deux coups de pouce', x: () => `Un cuisinier plus expérimenté que demandé gagne 1 secteur par niveau en trop. Et s’il vous manque un seul prérequis, tag ou étoile, vous pouvez le remplacer par ${spice(X.DEF.bypass, 20)}, une fois par tour.`, h: '.r2' },
     { t: 'À vous de jouer', x: () => 'Vous connaissez l’essentiel. La partie continue librement : cuisinez, tournez, et décrochez vos trois étoiles !', last: true },
   ];
