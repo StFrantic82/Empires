@@ -82,7 +82,7 @@ a62|Pain de campagne||1.2|0|2||`;
   const RAW2 = `
 b5|Saint-Jacques à la bretonne|P|2.5 1.4 1.3|1|2|P|i:U2;1:H2
 b38|Caviar d’Aquitaine|P|2.3 1.4|4|1|PC|i:H3+U2
-b8|Plateau de fruits de mer|P|2.5 1.4 1.3 1.2|1|2|P|i:U2
+b8|Plateau de fruits de mer|P|2.5 1.4 1.3 1.2|1|2|P|p:entree
 b12|Trilogie d’amuse-bouches|PPP|2.5 1.4 1.3|1|2|1|
 b56|Œuf parfait à la truffe||3.4 1.3|1|2|P|i:H3
 b33|Bœuf bourguignon|M|2.5 1.3 1.4|2|2|M|p:plat
@@ -91,11 +91,11 @@ b6|Aligot géant|M|2.4 1.3 1.3|1|1|M|p:ligne
 b16|Bouillabaisse|MMM|2.4 1.4 1.3|3|1|1|s:g2:R1
 b13|Coq au vin|MC|2.5 1.3 1.3|2|1|1|i:T3
 b14|Baba au rhum|S|2.4 1.4 1.2|2|1|SC|i:W1
-b28|Saint-Honoré|S|2.5 1.3 1.2|1|1|S|i:A1*tS
+b28|Saint-Honoré|S|2.5 1.3 1.2|1|2|S|p:dessert
 b45|Fraisier|S|2.5 1.4 1.2|2|1|S|i:W1;1:W1
 b3|Croquembouche|SSS|3.5 1.5 1.5|1|2|S|i:W1
 b4|Cocktail moléculaire|C|3.4 1.3|2|0|C|i:T2
-b60|Kir royal|C|2.4 1.3 1.2|1|1|MC|i:S1*tC
+b60|Kir royal|C|2.4 1.3 1.2|1|1|MC|p:boisson
 b51|Hypocras|C|2.5 1.3|3|1|C|i:S1*v
 b18|Café brûlot flambé|CCC|2.4 2.4 1.4|3|2|1|i:T3
 b26|Pot-au-feu|PM|2.6 1.5 1.4|2|1|PM|i:H2;1:H3
@@ -203,6 +203,9 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     gradeM: 'Vos cuisiniers passent 1 secteur de moins sur les Plats.',
     plus: 'Vos cuisiniers sont embauchés avec 1 niveau de plus.',
     plat: 'Chaque fois que vous cuisinez une autre recette avec un Plat, gagnez 1 renommée.',
+    entree: 'Chaque fois que vous cuisinez une autre recette avec une Entrée, améliorez un cuisinier de 1 niveau.',
+    dessert: 'Chaque fois que vous cuisinez une autre recette avec un Dessert, avancez un cuisinier de 1 secteur.',
+    boisson: 'Chaque fois que vous cuisinez une autre recette avec une Boisson, gagnez 1 épice.',
     accueil: 'Chaque fois que vous embauchez un cuisinier, gagnez 1 épice.',
     ligne: 'Vos lignes de menu rapportent 1 renommée de plus.',
     colonne: 'Quand vous complétez une colonne de postes, avancez aussi un cuisinier de 2 secteurs.',
@@ -281,7 +284,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     { id: 'chefs', name: 'Brigade d’élite', n: 4, step: 1, txt: k => `Avoir ${k} chefs dans votre brigade` },
     { id: 'epices', name: 'Cuisine épicée', n: 9, step: 1, txt: k => `Avoir ${k} épices au total dans le coût des recettes de votre menu` },
     { id: 'service', name: 'Grand service', n: 5, step: 1, txt: k => `Faire sortir ${k} cuisiniers ensemble, en une seule rotation` },
-    { id: 'signature', name: 'Cuisine d’auteur', n: 2, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent dans votre menu` },
+    { id: 'signature', name: 'Cuisine d’auteur', n: 3, step: 1, txt: k => `Avoir ${k} recettes à effet Permanent dans votre menu` },
   ], GOAL = Object.fromEntries(GOALS.map(g => [g.id, g]));
   const hasPerm = (p, k) => p.menu.some(id => id && CARD[id].perm === k);
   const nPatch = p => p.wheel.reduce((s, w) => s + w.length, 0);
@@ -457,7 +460,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
       const r = canCook(G, p, id, as); if (!r.ok || !r.cells.includes(a.cell)) return false;
       p.spice -= r.spice; if (r.miss) p.st.bypass++; if (r.def) p.st.def += r.def; const times = card.slots.map((s, i) => slotTime(G, p, card, s, p.cooks[as[i]].g));
       as.forEach((ci, i) => { p.cooks[ci].pos = times[i]; });
-      const lg = lineGain(G, p, id, a.cell); p.menu[a.cell] = id; p.st.lines += lg; p.st.cook++; if (card.t.M && p.menu.some((x, i) => x && i !== a.cell && CARD[x].perm === 'plat')) G.q.push({ k: 'R', n: 1, src: 'Bœuf bourguignon' }); G.river[a.L].splice(a.i, 1); if (G.deck[a.L].length) G.river[a.L].splice(a.i, 0, G.deck[a.L].pop());
+      const lg = lineGain(G, p, id, a.cell); p.menu[a.cell] = id; p.st.lines += lg; p.st.cook++; for (const [t, k, o] of TAGPERM) if (card.t[t] || card.t.J) { const h = p.menu.find((x, i) => x && i !== a.cell && CARD[x].perm === k); if (h) G.q.push({ k: o, n: 1, src: CARD[h].name }); } G.river[a.L].splice(a.i, 1); if (G.deck[a.L].length) G.river[a.L].splice(a.i, 0, G.deck[a.L].pop());
       log(G, `cuisine ${card.name}${card.ren ? ` (+${card.ren} renommée)` : ''}`); if (lg) log(G, `complète une ligne de son menu : +${lg} renommée`);
       if (card.lvl === 3) { if (G.opts.later) { p.wait = p.wait.concat(id); starCheck(G, p); } else addStar(G, p, 'recette'); } if (G.over) return true;
       addRen(G, p, card.ren + lg); if (G.over) return true;
@@ -467,6 +470,7 @@ s6|3|H3|2`.trim().split('\n').map(l => { const [id, tier, fx, nb] = l.split('|')
     }
     return false;
   }
+  const TAGPERM = [['P', 'entree', 'U'], ['M', 'plat', 'R'], ['S', 'dessert', 'A'], ['C', 'boisson', 'S']]; // permanents « chaque fois que vous cuisinez une autre recette avec… » (le Joker compte)
   function endTurn(G) {
     G.cur = (G.cur + 1) % G.players.length; if (G.cur === G.start) { if (G.turn >= 60) return finish(G); G.turn++; }
     G.phase = 'small'; G.swapped = false;
