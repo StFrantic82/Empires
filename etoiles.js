@@ -59,10 +59,17 @@
   /* ---------- Cartes ---------- */
   function art(id) { const s = window.SCENES_cuisine_etoiles && window.SCENES_cuisine_etoiles[id] || window.SCENES && window.SCENES[id]; return s ? `<svg class="et-art" viewBox="0 0 186 74" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s()}</svg>` : '<div class="et-art"></div>'; }
   function cardHTML(id, o = {}) {
-    const c = X.CARD[id], b = [];
+    const c = X.CARD[id], b = fxList(c);
+    return cardBody(c, id, b, o);
+  }
+  function fxList(c) {
+    const b = [];
     if (c.imm && c.imm.length) b.push(`<p><i class="et-k im">Immédiat</i> ${rich(X.opsTxt(c.imm))}</p>`); if (c.exit) b.push(`<p><i class="et-k pm">Permanent</i> ${rich(X.exitTxt(c.exit))}</p>`);
     if (c.bonus) b.push(`<p class="et-bonus">${star(true, 17)} <b>Si vous avez ${c.bonus.s} étoile</b> : ${rich(X.opsTxt(c.bonus.ops).replace(/^./, m => m.toLowerCase()))}</p>`);
     if (c.perm) b.push(`<p><i class="et-k pm">Permanent</i> ${rich(X.PERMS[c.perm])}</p>`); if (c.cond) b.push(`<p><i class="et-k cd">Condition</i> ${rich(X.condTxt(c.cond))}</p>`);
+    return b;
+  }
+  function cardBody(c, id, b, o) {
     const req = Object.keys(c.req).flatMap(k => Array(c.req[k]).fill(tag(k, 17))).join('');
     return `<${o.btn ? 'button type="button"' : 'div'} class="et-card l${c.lvl} ${o.cls || ''}" ${o.attr || ''}>
       <span class="et-top"><span class="et-cost${c.slots.length > 3 || c.slots.length + !!c.sp + !!c.star + Object.values(c.req).reduce((x, y) => x + y, 0) > 5 ? ' cx' : ''}">${c.slots.map(s => `<span class="et-slot">${toque(s.g, 22)}${clock(s.t)}</span>`).join('')}${c.sp ? spice(c.sp, 22) : ''}${c.star ? `<span class="et-req" title="Prérequis : avoir déjà ${c.star} étoile">${star(true, 20)}</span>` : ''}${req ? `<span class="et-req" title="Prérequis : tags déjà dans votre menu">${req}</span>` : ''}</span></span>
@@ -103,7 +110,7 @@
     const r = my && sel && G.phase === 'main' ? X.canCook(G, p, G.river[sel.L][sel.i], sel.assign) : null;
     return `<div class="et-menu">${p.menu.map((id, i) => { const hot = r && r.ok && r.cells.includes(i), c = id && X.CARD[id], lg = hot ? X.lineGain(G, p, G.river[sel.L][sel.i], i) : 0;
       const inner = c ? `${art(id)}<span class="et-mn">${esc(c.name)}</span>${waitHTML(p, id, i)}<span class="et-mf"><span>${tags(c.t, 16)}</span>${c.ren ? ren(c.ren) : ''}</span>` : hot ? `<span class="et-plus">Cuisiner ici${lg ? `<em>Ligne : +${lg}</em>` : ''}</span>` : '';
-      return hot ? `<button type="button" class="et-cell hot" data-et="cell:${i}" aria-label="Cuisiner sur la case ${i + 1}">${inner}</button>` : `<div class="et-cell ${c ? 'l' + c.lvl : ''}" ${c ? `title="${esc([c.name, c.cond && p.wait.includes(id) && `Étoile à gagner : ${X.condTxt(c.cond)}`, c.exit && X.exitTxt(c.exit), c.perm && X.PERMS[c.perm]].filter(Boolean).join(' — '))}"` : ''}>${inner}</div>`; }).join('')}</div>`;
+      return hot ? `<button type="button" class="et-cell hot" data-et="cell:${i}" aria-label="Cuisiner sur la case ${i + 1}">${inner}</button>` : `<div class="et-cell ${c ? 'l' + c.lvl : ''}" ${c ? `data-recipe="${id}" data-pl="${G.players.indexOf(p)}" tabindex="0"` : ''}>${inner}</div>`; }).join('')}</div>`;
   }
 
   /* ---------- Partie ---------- */
@@ -178,9 +185,9 @@
   }
   // fiche d'un joueur : étoiles, renommée, brigade, tags, postes, patchs et mini-menu coloré par tag
   const TAGC = { P: '#2c7a55', M: '#b3282d', S: '#d9a51c', C: '#2b5cad', J: '#6f6f74' };
-  function miniCell(p, id) {
+  function miniCell(p, id, pi) {
     if (!id) return '<span></span>'; const c = X.CARD[id], k = Object.keys(c.t), bg = k.length > 1 ? `linear-gradient(100deg, ${k.map((t, i) => `${TAGC[t]} ${i / k.length * 100}% ${(i + 1) / k.length * 100}%`).join(', ')})` : k.length ? TAGC[k[0]] : '#e9dcc0';
-    return `<span class="on" style="background:${bg};color:${!k.length || k.length === 1 && k[0] === 'S' ? '#2a1c0c' : '#fff'}" title="${esc(c.name)}">${p.wait.includes(id) ? star(true, 12) : ''}<i>${esc(c.name)}</i></span>`;
+    return `<span class="on" style="background:${bg};color:${!k.length || k.length === 1 && k[0] === 'S' ? '#2a1c0c' : '#fff'}" data-recipe="${id}" data-pl="${pi}">${p.wait.includes(id) ? star(true, 12) : ''}<i>${esc(c.name)}</i></span>`;
   }
   function sheetHTML(p, i, vi) {
     const cnt = [1, 2, 3].map(g => [g, p.cooks.filter(c => c.g === g).length]), on = p.cooks.filter(c => c.pos).length, pat = [1, 2, 3].map(t => [t, p.wheel.flat().filter(q => X.PATCH[q].tier === t).length]);
@@ -188,7 +195,7 @@
       <span class="chips">${cnt.map(([g, n]) => `<span class="${n ? '' : 'zero'}">${toque(g, 18)}${n}</span>`).join('')}<small>${p.cooks.length - on} disponible${p.cooks.length - on > 1 ? 's' : ''}, ${on} sur la roue</small>${spice(p.spice, 22)}</span>
       <span class="chips">${['P', 'M', 'S', 'C', 'J'].filter(k => k !== 'J' || tagCount(p, k)).map(k => `<span class="${tagCount(p, k) ? '' : 'zero'}">${tag(k, 17)}${tagCount(p, k)}</span>`).join('')}</span>
       <span class="chips">${[['emb', 'mar'], ['epi', 'eru'], ['tec', 'art']].map(([k, im]) => `<span class="${p.posts[k] ? '' : 'zero'}" title="${X.POSTS[k]} : rang ${p.posts[k]}"><img src="img/cuisine/${im}.svg" width="18" height="18" alt="${X.POSTS[k]}">${p.posts[k]}</span>`).join('')}${pat.map(([t, n]) => `<span class="${n ? '' : 'zero'}">${metal(t, 18)}${n}</span>`).join('')}</span>
-      <span class="mini" aria-label="Menu">${p.menu.map(id => miniCell(p, id)).join('')}</span></button>`;
+      <span class="mini" aria-label="Menu">${p.menu.map(id => miniCell(p, id, i)).join('')}</span></button>`;
   }
   function gameHTML() {
     const my = mine(), hum = seats.findIndex(s => !s.bot), vi = look != null ? look : my ? G.cur : G.over ? G.winner : hum >= 0 ? hum : G.cur, p = G.players[vi], self = my && vi === G.cur, [t, d, b] = guide();
@@ -271,13 +278,22 @@
   /* ---------- Bulle d'un patch de la roue (souris, toucher, clavier) ---------- */
   let tip = null;
   function hideTip() { if (tip) tip.hidden = true; }
+  function recipeTip(el) {
+    const id = el.dataset.recipe, c = X.CARD[id], p = G && G.players[+el.dataset.pl], b = fxList(c);
+    const st = c.lvl === 3 && p ? (p.wait.includes(id) ? `<small>${star(true, 14)} Étoile posée dessus, pas encore gagnée</small>` : `<small>${star(true, 14)} Étoile gagnée</small>`) : '';
+    return `<div class="et-rt"><b>${esc(c.name)}</b> <small>niveau ${c.lvl}</small>${b.length ? `<div class="et-fx">${b.join('')}</div>` : '<p class="mute">Pas d’effet.</p>'}<span class="et-rtf">${tags(c.t, 18)}${c.ren ? ren(c.ren) : ''}</span>${st}</div>`;
+  }
   function showTip(el) {
-    const id = el.dataset.patch, q = X.PATCH[id], k = +el.dataset.sec; if (!tip) { tip = document.createElement('div'); tip.id = 'etTip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
-    put(tip, `${patchMark(id, 84)}<div><b>Patch ${X.TIERS[q.tier]}</b><p>${rich(patchFx(id))}</p><small>Secteur ${k} : ${k === 1 ? 'à la prochaine rotation' : `dans ${k} rotations`}</small></div>`);
+    if (!tip) { tip = document.createElement('div'); tip.id = 'etTip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+    if (el.dataset.recipe) put(tip, recipeTip(el)); else patchTip(el);
     tip.hidden = false; const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = (r.top - h - 10 > 8 ? r.top - h - 10 : r.bottom + 10) + 'px';
   }
-  for (const ev of ['pointerover', 'focusin']) document.addEventListener(ev, e => { const el = e.target.closest && e.target.closest('[data-patch]'); if (el) showTip(el); else hideTip(); });
+  function patchTip(el) {
+    const id = el.dataset.patch, q = X.PATCH[id], k = +el.dataset.sec; if (!tip) { tip = document.createElement('div'); tip.id = 'etTip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+    put(tip, `${patchMark(id, 84)}<div><b>Patch ${X.TIERS[q.tier]}</b><p>${rich(patchFx(id))}</p><small>Secteur ${k} : ${k === 1 ? 'à la prochaine rotation' : `dans ${k} rotations`}</small></div>`);
+  }
+  for (const ev of ['pointerover', 'focusin']) document.addEventListener(ev, e => { const el = e.target.closest && e.target.closest('[data-patch],[data-recipe]'); if (el) showTip(el); else hideTip(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); }); addEventListener('scroll', hideTip, { passive: true });
 
   /* ---------- Cycle de jeu ---------- */
